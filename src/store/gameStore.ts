@@ -56,7 +56,10 @@ interface GameActions {
   touch: () => void;
   collectOffline: (reward: OfflineReward) => void;
   setSettings: (patch: Partial<Settings>) => void;
-  cheat: (kind: 'gold' | 'letter' | 'unlock' | 'chapter' | 'restart') => void;
+  /** 처음부터 다시 시작. 설정은 그대로 둔다 */
+  restart: () => void;
+  /** 확인용. 설정의 테스트 도구에서만 부른다 */
+  cheat: (kind: 'gold' | 'letter' | 'unlock' | 'chapter') => void;
 }
 
 export type GameState = SaveState & GameActions;
@@ -199,6 +202,7 @@ export const useGame = create<GameState>()(
         if (patch.unit) setUnitMode(patch.unit);
         set((s) => ({ settings: { ...s.settings, ...patch } }));
       },
+      restart: () => set((s) => ({ ...initialState(), settings: s.settings })),
       cheat: (kind) =>
         set((s) => {
           switch (kind) {
@@ -217,8 +221,6 @@ export const useGame = create<GameState>()(
               const fresh = featuresAt(stage - 1).filter((f) => !s.unlocked.includes(f));
               return { stage, waves: 0, relics: giveTrophies(s.relics, trophies), unlocked: [...s.unlocked, ...fresh], tutorials: [...TUTORIAL_IDS] };
             }
-            case 'restart':
-              return { ...initialState(), settings: s.settings };
           }
         }),
     }),

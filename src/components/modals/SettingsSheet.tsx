@@ -18,11 +18,43 @@ const CHEATS: { kind: Cheat; icon: CurrencyIcon; label: string; done: string }[]
   { kind: 'chapter', icon: 'exp', label: '다음 장으로 건너뛰기', done: '다음 장의 첫 스테이지로 넘어갔습니다.' },
 ];
 
+/** 확인용 버튼. `npm run dev`에서만 나오고 배포판에는 들어가지 않는다. */
+function TestTools({ close }: { close: () => void }) {
+  const cheat = useGame((s) => s.cheat);
+  const toast = useUi((s) => s.toast);
+  return (
+    <section className="mt-5">
+      <h3 className="font-display text-base font-bold">테스트 도구</h3>
+      <p className="mt-0.5 text-[13px] text-bone-mute">개발 실행에서만 보입니다. 누를 때마다 바로 적용됩니다.</p>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        {CHEATS.map((c) => (
+          <Button key={c.kind} className="!justify-start !px-3 text-left !text-[13px]" sfx="coin" onClick={() => { cheat(c.kind); if (c.kind === 'chapter') battleController.restart(); toast(c.done, 'good'); }}>
+            <GameIcon name={c.icon} size={20} />
+            {c.label}
+          </Button>
+        ))}
+        <Button
+          className="!justify-start !px-3 text-left !text-[13px]"
+          onClick={() => {
+            const now = Date.now();
+            const reward = offlineReward({ ...useGame.getState(), lastSeen: now - 2 * 3600 * 1000 }, now);
+            close();
+            useUi.setState({ offline: reward });
+          }}
+        >
+          <GameIcon name="exp" size={20} />
+          방치 2시간 보상
+        </Button>
+      </div>
+      <Button className="mt-2 w-full" sfx="win" onClick={() => { cheat('unlock'); toast('모든 콘텐츠를 해금했습니다.', 'good'); }}>모든 콘텐츠 즉시 해금</Button>
+    </section>
+  );
+}
+
 export function SettingsSheet() {
   const settings = useGame((s) => s.settings);
   const set = useGame((s) => s.setSettings);
-  const cheat = useGame((s) => s.cheat);
-  const toast = useUi((s) => s.toast);
+  const restart = useGame((s) => s.restart);
   const [arming, setArming] = useState<'wipe' | 'restart' | null>(null);
   const close = () => useUi.setState({ settingsOpen: false });
 
@@ -97,36 +129,16 @@ export function SettingsSheet() {
         <Button className="mb-1.5 w-full" onClick={() => useUi.setState({ settingsOpen: false, powerSave: true })}><Moon size={16} aria-hidden="true" />절전 모드 켜기</Button>
       </div>
 
+      {import.meta.env.DEV && <TestTools close={close} />}
+
       <section className="mt-5">
-        <h3 className="font-display text-base font-bold">테스트 도구</h3>
-        <p className="mt-0.5 text-[13px] text-bone-mute">확인용입니다. 누를 때마다 바로 적용됩니다.</p>
-        <div className="mt-2 grid grid-cols-2 gap-2">
-          {CHEATS.map((c) => (
-            <Button key={c.kind} className="!justify-start !px-3 text-left !text-[13px]" sfx="coin" onClick={() => { cheat(c.kind); if (c.kind === 'chapter') battleController.restart(); toast(c.done, 'good'); }}>
-              <GameIcon name={c.icon} size={20} />
-              {c.label}
-            </Button>
-          ))}
-          <Button
-            className="!justify-start !px-3 text-left !text-[13px]"
-            onClick={() => {
-              const now = Date.now();
-              const reward = offlineReward({ ...useGame.getState(), lastSeen: now - 2 * 3600 * 1000 }, now);
-              close();
-              useUi.setState({ offline: reward });
-            }}
-          >
-            <GameIcon name="exp" size={20} />
-            방치 2시간 보상
-          </Button>
-        </div>
-        <Button className="mt-2 w-full" sfx="win" onClick={() => { cheat('unlock'); toast('모든 콘텐츠를 해금했습니다.', 'good'); }}>모든 콘텐츠 즉시 해금</Button>
+        <h3 className="font-display text-base font-bold">진행</h3>
         <Button
           variant="danger"
           className="mt-2 w-full"
           onClick={() => {
             if (arming !== 'restart') return setArming('restart');
-            cheat('restart');
+            restart();
             battleController.restart();
             useUi.setState({ settingsOpen: false, tab: 'growth', gained: null });
           }}

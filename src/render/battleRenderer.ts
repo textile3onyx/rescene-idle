@@ -10,11 +10,10 @@ import { clamp } from '../lib/math';
 import type { DamageTextMode } from '../store/types';
 import { buildBackdrop, HORIZON, lanternArt, PALETTES, stoneTile } from './backdrop';
 import { drawLoot, drawSmear, moveLoot, newLoot, newParticle, newSmear, Pool, type LootKind, type Smear, type SmearKind } from './fx';
-import type { PoseId } from './heroSprite';
 import { dither, Grid, ink, pixelBuffer, toCanvas } from './pixel';
 import { loadPixelFont, pixelText, textWidth, type TextColor } from './pixelText';
 import { ELEMENT_PALETTES } from './pixelArtKit';
-import { dissolve, drawFrame, ghost, KIT, motionOf, POSES, TALL, unitFrame, weaponGlow, wispFrames, type KitElement } from './sprites';
+import { bodyGlow, dissolve, drawFrame, ghost, KIT, motionOf, POSES, TALL, unitFrame, wispFrames, type KitElement, type PoseId } from './sprites';
 import { dot, drawVfx, fine, pixelBolt, pixelDisc, pixelFlame, pixelRing } from './vfx';
 
 type Ctx = CanvasRenderingContext2D;
@@ -956,7 +955,7 @@ export class BattleRenderer {
       const far = v.act.rush ? 0.5 : 0.4;
       for (const [q, density] of [[far, 0.26], [far + 0.27, 0.5]] as [number, number][]) put(ghost(f, v.act.color, density), Math.round(v.x + v.act.dx * q), Math.round(v.y + v.act.dy * q));
     }
-    if (tier > 0 && u.init.sprite.type === 'hero') put(weaponGlow(u.init.sprite.id, u.init.sprite.look, pose, Math.sin(this.time * 7) > 0.2 ? this.auraColor : mix(this.auraColor, '#ffffff', 0.45), tier), x, y);
+    if (tier > 0 && u.init.sprite.type === 'hero') put(bodyGlow(f, Math.sin(this.time * 7) > 0.2 ? this.auraColor : mix(this.auraColor, '#ffffff', 0.45), tier), x, y);
     if (v.flash > 0) put(f.white, x, y);
     else put(v.born < 1 ? dissolve(f, Math.max(1, Math.ceil(v.born * 5))) : f.img, x, y);
 

@@ -1,8 +1,8 @@
 # 무대까지 키우기: 작업 기준서
 
-리센느(RESCENE) **비공식 팬게임**. 세로형 방치 RPG 웹 게임이다. 혼자 카메라를 세운 원이가 방해꾼을 정리하며 멤버를 한 명씩 만나 다섯 명의 무대까지 간다. 합류한 멤버가 모두 함께 싸우는 오토배틀이고, 플레이어가 하는 일은 하트로 연습을 올리고 팬레터로 별을 올리는 것 둘뿐이다. 여덟 장의 이야기를 따라 스테이지를 넘는다. 전투와 화면의 그림은 모두 코드 안의 매트릭스 도트다.
+리센느(RESCENE) **비공식 팬게임**. 세로형 방치 RPG 웹 게임이다. 혼자 카메라를 세운 원이가 방해꾼을 정리하며 멤버를 한 명씩 만나 다섯 명의 무대까지 간다. 합류한 멤버가 모두 함께 싸우는 오토배틀이고, 플레이어가 하는 일은 하트로 연습을 올리고 팬레터로 별을 올리는 것 둘뿐이다. 여덟 장의 이야기를 따라 스테이지를 넘는다. 멤버·방해꾼·인물은 디자인 시트에서 옮긴 도트 그림이고, 배경과 아이콘은 코드 안의 매트릭스 도트다.
 
-도깨비 대장간 키우기의 소스에서 출발했다. 코드의 필드 이름과 일부 파일 이름(`gold` `relics` `shards` `yokai`)은 그때 것이 남아 있다.
+도깨비 대장간 키우기의 소스에서 출발했다. 코드의 필드 이름과 재화·기념품 이름(`gold` `relics` `shards`)은 그때 것이 남아 있다.
 
 설계 원칙 일곱 가지:
 
@@ -19,7 +19,7 @@
 ## 팬게임으로서 지키는 것
 
 - 게임의 이름은 '무대까지 키우기'이고 어디에서나 '리센느 비공식 팬게임'이라고 밝힌다. 공식 로고·사진·영상·음원·가사는 쓰지 않는다.
-- **그림은 전부 직접 그린 도트다.** 다른 사람의 팬아트나 도트를 옮기거나 따라 그리지 않는다. 멤버는 머리 모양과 옷 색 같은 일반적인 인상만 담은 2등신 캐릭터다.
+- **그림은 이 게임을 위해 만든 것만 쓴다.** 멤버 시트 다섯 장과, `art/sheets/prompts.md`의 글로 뽑은 방해꾼·인물 시트가 원본이다. 다른 사람의 팬아트나 도트, 다른 작품의 캐릭터를 옮기지 않는다. 리브와 메이 시트의 작은 인형 둘은 다른 작품의 캐릭터라 잘라 내고 쓰지 않는다. 멤버는 머리 모양과 옷 색 같은 일반적인 인상만 담은 2등신 캐릭터다.
 - **글은 전부 지어낸 것이다.** 장의 줄거리는 영상의 소재(곰, 갸루, 사투리, 거제, 대기실의 두 사람, 신라공주)만 빌리고, 영상 속 대사·자막은 옮기지 않는다.
 - 퀘스트를 건네는 사람은 이름 없는 가상의 인물이다(PD님, 통닭집 이모, 해녀 할머니…). 실존하는 가게 주인, 출연자, 스태프의 이름을 쓰지 않는다.
 - 멤버의 유형·빛깔·기술·소개 글은 이 게임의 설정이다. 실제 포지션이나 성격을 단정하는 문장으로 쓰지 않는다.
@@ -38,7 +38,7 @@
 
 ## 기술 스택
 
-Vite, React 19, TypeScript strict(`noUncheckedIndexedAccess` 포함), Tailwind CSS 4, Zustand persist, lucide-react. 멤버·방해꾼·배경·아이콘은 코드의 매트릭스 도트이고, 참격 이펙트만 스프라이트 시트(`smear_vfx`) 한 장에서 나온다. 글꼴은 npm 패키지를 쓴다: 본문과 UI는 Pretendard, 제목과 대사는 Noto Serif KR, 제목 속 숫자와 로마자는 `Pretendard Figures`, 전투와 등장 장면의 글자는 `src/assets/fonts/Galmuri11-Bold.woff2`(SIL OFL 1.1, 허가문은 같은 폴더).
+Vite, React 19, TypeScript strict(`noUncheckedIndexedAccess` 포함), Tailwind CSS 4, Zustand persist, lucide-react. 멤버와 인물(`heroes`), 방해꾼(`foes`), 참격 이펙트(`smear_vfx`)는 스프라이트 시트 세 장에서 나오고, 배경과 아이콘은 코드의 매트릭스 도트다. 글꼴은 npm 패키지를 쓴다: 본문과 UI는 Pretendard, 제목과 대사는 Noto Serif KR, 제목 속 숫자와 로마자는 `Pretendard Figures`, 전투와 등장 장면의 글자는 `src/assets/fonts/Galmuri11-Bold.woff2`(SIL OFL 1.1, 허가문은 같은 폴더).
 
 ## 화면 용어
 
@@ -91,10 +91,10 @@ src/
   engine/     stats battle battleController encounterBuilder
               formation(칸의 줄과 어그로)
               progress(카운터·보상 지급·기념품·빨간 점·장 소개 판정)
-  render/     heroParts(몸·머리 모양·소품 매트릭스) heroSprite(자세 조립) sprites(프레임 캐시)
-              yokaiParts(방해꾼 생김새) yokaiSprite backdrop(장마다 다른 배경)
-              pixelArtKit(굽기·팔레트·참격) sheet(매트릭스 조립) pixel pixelStage pixelText(도트 글꼴)
-              spriteAssets(smear_vfx 불러오기) smear(참격 도장) vfx(기술 이펙트)
+  render/     spriteMap(시트의 칸 자리. 도구가 쓰는 파일이라 손으로 고치지 않는다)
+              sprites(자세 만들기·프레임 캐시) backdrop(장마다 다른 배경)
+              pixelArtKit(굽기·팔레트·참격) sheet(매트릭스 도구) pixel pixelStage pixelText(도트 글꼴)
+              spriteAssets(시트 불러오기) smear(참격 도장) vfx(기술 이펙트)
               fx(풀·입자·전리품·폭죽) battleRenderer cutscene summonCircle
   store/      types(저장 스키마) initial(초깃값·복구) storage(지연 저장)
               gameStore(모든 액션) uiStore(저장하지 않는 화면 상태)
@@ -107,9 +107,11 @@ src/
               summon/(DrawReveal Cutscene) modals/(Celebrations OfflineSheet SettingsSheet)
               hero/(HeroSheet heroBits) tour/ ui/
   lib/        math(NaN 방지·지수 합) format(숫자 표기) time color scroll
-public/sprites/   smear_vfx.webp 한 장
-art/sprites/      그 원본. 배포에는 들어가지 않는다
-tools/            sim.ts(진행 속도 시뮬레이션) pack-sprites.py(원본 → webp)
+public/sprites/   heroes.webp foes.webp smear_vfx.webp
+art/sprites/      그 원본. cut/에는 시트에서 오려 낸 그림이 있다. 배포에는 들어가지 않는다
+art/sheets/       방해꾼·인물 시트를 뽑은 글(prompts.md)
+tools/            sim.ts(진행 속도 시뮬레이션) pack-sprites.py(참격 원본 → webp)
+                  sprites/(시트 → 게임 도트. 아래 '그림 만들기')
 ```
 
 ## 저장 스키마 (`store/types.ts`의 `SaveState`)
@@ -153,7 +155,7 @@ LocalStorage 키 `rescene-idle-save`, 버전 2. 처치마다 상태가 바뀌므
 - 이름과 사람은 `THEMES`·`MONSTERS`·`BOSSES`·`NPCS`가 기준이다. 표는 요약이므로 데이터를 바꾸면 함께 고친다.
 - **장 소개 카드.** 새 장의 첫 스테이지에 들어서면 곳·줄거리·만날 사람과 그 장에서 열리는 확정 뽑기를 한 번 보여 준다(`storyCard`, `seenChapter`). 해금 축하가 남아 있거나 연출 중이면 기다린다.
 - **엔딩.** 8-10을 넘기면 엔딩 카드가 폭죽(`Confetti`)과 함께 한 번 뜬다(`ended`). 그 뒤는 **앙코르**다. 스테이지 번호는 81부터 이어지고 9장은 1장의 배경과 방해꾼을 다시 쓰며, 적 곡선은 그대로 자란다.
-- **퀘스트를 건네는 사람.** 길잡이 막대의 말풍선은 지금 장의 두 사람이 번갈아 맡는다(`npcOf`). 말은 퀘스트의 성격(`GUIDE_MOOD`: 싸움·연습·팀)에 따라 고른다. 얼굴 대신 머리글자 배지를 쓴다.
+- **퀘스트를 건네는 사람.** 길잡이 막대의 말풍선은 지금 장의 두 사람이 번갈아 맡는다(`npcOf`). 말은 퀘스트의 성격(`GUIDE_MOOD`: 싸움·연습·팀)에 따라 고른다. 얼굴 그림(`NpcFace`)은 길잡이 막대, 장 소개, 이야기 탭에 나온다.
 - 이야기 탭(`StoryTab`)은 지나온 장과 지금 장의 줄거리·사람·기념품을 보여 준다. 아직 가지 않은 장은 이름을 가리고 열리는 조건만 적는다.
 
 ## 해금 (`data/features.ts`)
@@ -184,7 +186,7 @@ LocalStorage 키 `rescene-idle-save`, 버전 2. 처치마다 상태가 바뀌므
 
 - 결과를 먼저 저장한 뒤 연출(`DrawReveal` + `render/summonCircle.ts`)을 재생한다. 언제 건너뛰거나 새로고침해도 결과는 같다. 연출 중(`uiStore.revealing`)에는 전투력 토스트를 미룬다.
 - 멤버는 뽑는 즉시 싸우던 무대에 끼어든다(`syncAllies`). 의상은 바로 입는다. 고를 것이 없다.
-- **의상은 모습만 바꾼다.** 능력치는 건드리지 않는다. `lookOf(id, wear)`가 기본 모습에 의상의 `look`을 덮어 돌려주고, 멤버 상세 창에서 갈아입는다(`wearCostume`).
+- **의상은 모습만 바꾼다.** 능력치는 건드리지 않는다. 의상 id가 곧 그림 이름(`HERO_ART`)이고, 멤버 상세 창에서 갈아입는다(`wearCostume`).
 - 뽑을 수 있는데 뽑지 않은 것이 있으면 퀘스트가 그것부터 알려 주고 뽑기 탭에 빨간 점이 켜진다.
 
 **합류 장면**(`data/cutscenes.ts`). 미나미·제나·리브·메이가 이명·대사·색·배경·참격 동작을 가진다. 뽑으면 결과를 보여 주기 전에 재생한다.
@@ -247,7 +249,7 @@ LocalStorage 키 `rescene-idle-save`, 버전 2. 처치마다 상태가 바뀌므
 
 ### 무대 위 자리 (`engine/formation.ts`)
 
-칸 번호 = 행 × 3 + 열. 화면 왼쪽이 뒷줄(0), 오른쪽이 앞줄(2)이다. 멤버의 칸은 `HeroDef.cell`에 고정되어 있고 플레이어가 바꾸지 않는다. 열은 능력치를 바꾸지 않는다. 방해꾼이 누구를 노릴지 정하는 가중치(뒷줄 1 · 가운데 1.5 · 앞줄 3)로만 쓰이고 화면에는 드러내지 않는다.
+칸 번호 = 행 × 3 + 열. 화면 왼쪽이 뒷줄(0), 오른쪽이 앞줄(2)이다. 멤버의 칸은 `HeroDef.cell`에 고정되어 있고 플레이어가 바꾸지 않는다. 열은 능력치를 바꾸지 않는다. 방해꾼이 누구를 노릴지 정하는 가중치(뒷줄 1 · 가운데 1.5 · 앞줄 3)로만 쓰이고 화면에는 드러내지 않는다. 원이는 한가운데, 미나미와 리브는 앞쪽 위아래, 메이와 제나는 뒤쪽 위아래다. 주사위의 다섯처럼 벌려 세워야 서로 얼굴을 가리지 않는다.
 
 ### 유형 패시브 (`data/classes.ts`)
 
@@ -285,9 +287,9 @@ LocalStorage 키 `rescene-idle-save`, 버전 2. 처치마다 상태가 바뀌므
 
 | 1-10 | 2-10 | 3-5 미나미 | 3-10 | 4-5 제나 | 4-10 | 5-10 | 6-5 리브·메이 | 6-10 | 7-10 | 8-10 엔딩 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 7분 | 14분 | 15분 | 19분 | 20분 | 27분 | 34분 | 36분 | 49분 | 62분 | 81분 |
+| 7분 | 13분 | 15분 | 18분 | 20분 | 27분 | 34분 | 36분 | 50분 | 66분 | 82분 |
 
-- 엔딩까지 74~85분으로 판마다 다르다. 벽은 챕터 보스에만 서고(3~6분에서 시작해 6-10부터 11~17분), 중보스는 멤버가 합류하는 곳이라 막히지 않게 둔다.
+- 엔딩까지 75~87분으로 판마다 다르다. 벽은 챕터 보스에만 서고(3~7분에서 시작해 6-10부터 14분 안팎), 중보스는 멤버가 합류하는 곳이라 막히지 않게 둔다.
 - 봇은 하트를 세 연습에 고르게 쓰고(공격력을 조금 더), 팬레터가 차면 바로 별을 올리고, 진 뒤에는 전투력이 6% 오를 때까지 스테이지를 돈다. 방치 보상은 받지 않는다.
 - `late`는 0.01만 올려도 엔딩이 수십 분 늦어진다. 곡선·보스 등급·단계 배율·팬레터·연습 수식을 바꾸면 이 표를 다시 잰다. `SIM='{…}'`으로 값을 덮어 쓰며 잴 수 있다(`tools/sim.ts` 머리말).
 
@@ -330,9 +332,9 @@ LocalStorage 키 `rescene-idle-save`, 버전 2. 처치마다 상태가 바뀌므
 ## 콘텐츠 추가 방법
 
 - **장**: `data/stages.ts`의 `THEMES`에 더하고(`LAST_STAGE`가 따라 늘어난다) 같은 id로 `data/monsters.ts`의 방해꾼 셋·중보스·보스, `data/story.ts`의 두 사람, `render/backdrop.ts`의 `PALETTES`와 배경 매트릭스, `data/relics.ts`의 기념품 둘과 `TROPHIES`를 채운다. 엔딩 장을 마지막에 두려면 그 앞에 끼운다. 진행 속도를 다시 잰다.
-- **방해꾼**: `data/monsters.ts`에 항목을, `render/yokaiParts.ts`에 생김새(`shape`)의 매트릭스를 더한다.
-- **멤버**: 다섯 명이 전부다. 모습을 바꾸려면 `render/heroParts.ts`의 머리 모양(`HEADS`)·소품(`WEAPONS`)과 `data/heroes.ts`의 `look`을 고친다.
-- **의상·뽑기**: `data/draws.ts`의 `COSTUMES`에 `look` 덮어쓰기를, `DRAWS`에 열리는 스테이지와 내용물을 적는다. 새 머리 모양이 필요하면 `HEADS`에 더한다.
+- **방해꾼**: `data/monsters.ts`에 항목을 더하고, 같은 id의 그림(정면·공격·피격)을 '그림 만들기'의 순서로 굽는다. 그림이 없으면 전투가 오류를 낸다.
+- **멤버**: 다섯 명이 전부다. 모습을 바꾸려면 시트를 바꾸고 다시 굽는다.
+- **의상·뽑기**: `data/draws.ts`의 `COSTUMES`에 의상을, `DRAWS`에 열리는 스테이지와 내용물을 적는다. 그림은 `tools/sprites/looks.py`에 같은 id(`멤버:의상`)로 더한다.
 - **합류 장면**: `data/cutscenes.ts`에 멤버 id로 적는다.
 - **재화·아이템**: `data/items.ts`의 `ItemId`와 `ITEMS`에 이름·색·쓰임·얻는 곳을 넣고 `GameIcon`에 그림을 더한다. 얻는 곳이나 쓰는 곳을 바꾸면 이 문구도 함께 고친다.
 - **기념품**: `RELICS`에 효과(`mods`)와 함께 넣고 `TROPHIES`에 얻는 곳을 반드시 함께 적는다.
@@ -343,8 +345,10 @@ LocalStorage 키 `rescene-idle-save`, 버전 2. 처치마다 상태가 바뀌므
 
 ## 도트 렌더러 (`render/`)
 
-- **멤버.** 몸은 2등신 하나(`IDOL_BODY`)이고 머리 모양(`HEADS`), 손에 든 것(`WEAPONS`: 마이크·응원봉·확성기·스패너·망치·부채), `look`의 색이 다섯 명을 가른다. `heroSprite.ts`가 자세 열네 가지(숨쉬기 4, 걷기 4, 준비 2, 타격 2, 잔심, 피격)를 조립하고 `sprites.ts`의 `heroFrame(id, 의상, 자세)`이 구워서 캐시한다. 초상화와 멤버 탭도 같은 그림을 쓴다(`HeroArt`, `HeroPortrait`).
-- **방해꾼.** 생김새(`shape`)마다 매트릭스가 하나이고 `color`·`accent`로 물들인다. `yokaiFrame(shape, color, accent, size, pose)`.
+- **멤버.** 의상마다 그림 다섯 장(정면·대기·달리기·기술·환호)이 있다. `sprites.ts`의 `HERO_MOVES`가 그것을 한 줄씩 기울이고 눌러 자세 열네 가지(숨쉬기 4, 걷기 4, 준비 2, 타격 2, 잔심, 피격)와 환호를 만들고 `heroFrame(id, 의상, 자세)`이 캐시한다. 정면 그림은 크게 구워 초상에 쓴다(`HeroArt`, `HeroPortrait`). 메이는 기술 그림이 없어 달리기로 대신한다.
+- **방해꾼.** 정면·공격·피격 세 장을 `FOE_MOVES`로 움직인다. 작은 방해꾼은 우두머리로 나올 때 쓰는 큰 그림(`FOE_BIG`배)을 따로 굽는다. `foeFrame(id, size, pose)`.
+- **그림의 결.** 그림 한 픽셀은 전투 도트의 3분의 1, 곧 CSS 1px이다(`Frame.k`). 합류 장면에서는 두 배로 키운다. 초상은 정수 배로 키운 뒤 줄여(`put`) 배율이 어중간해도 픽셀 굵기가 고르다.
+- **시트를 못 받으면** 두 번 다시 받아 보고, 그래도 없으면 둥근 그림자로 대신해 게임은 돌아간다.
 - **배경.** `buildBackdrop(theme, w, h)`가 장마다 다른 하늘·원경·중경·바닥을 그린다. 색은 `PALETTES`.
 - **참격.** `smear_vfx` 시트(2×2: 노을 참격, 바다 참격, 햇살 다섯 갈래 찌르기, 밤 불꽃)에서 나온다. `vite.config.ts`가 빌드할 때 `public/sprites/`를 이름으로 찾아 `__SHEETS__`에 넣고 `main.tsx`가 첫 화면 전에 `loadSheets()`를 기다린다. 받지 못하면 `pixelArtKit`의 매트릭스 참격이 대신한다. 다른 빛깔은 가장 가까운 그림에 색조를 입힌다.
 - **굽기.** 매트릭스는 `bakePixelSprite`가 캔버스로 굽고, 화면에는 `imageSmoothingEnabled = false`로 붙인다. `arc`로 그린 둥근 도형은 어디에도 쓰지 않는다.
@@ -357,6 +361,16 @@ LocalStorage 키 `rescene-idle-save`, 버전 2. 처치마다 상태가 바뀌므
 3. 적중과 잔심: 35ms 역경직, 순백 실루엣, 넉백, 네모 파편 뒤에 제자리로 돌아온다.
 
 이펙트를 끄면 참격·입자·흔들림·역경직을 만들지 않고 자세와 피격 플래시만 남긴다.
+
+### 그림 만들기 (`tools/sprites/`)
+
+Python의 Pillow, numpy, scipy가 필요하다. 게임 빌드에는 쓰이지 않는다.
+
+1. `cut.py <멤버 시트 폴더> <방해꾼·인물 시트 폴더>`: 도면 바탕과 격자, 말풍선을 걷어 내고 인물만 오려 `art/sprites/cut/`에 둔다. 시트 원본은 저장소에 없고 오려 낸 결과만 있다. 시트를 바꿨을 때만 돌린다.
+2. `chapter1.py`: 1장의 방해꾼 셋과 보스 둘은 시트 원본을 받지 못해 `prompts.md`의 디자인대로 코드로 그린다. 그림을 고쳤을 때만 돌린다.
+3. `build.py`: 게임 크기로 줄이며 선명하게 다듬고, 어두운 외곽선을 두르고, 색 수를 줄여 `public/sprites/`의 `heroes.webp`·`foes.webp`와 `src/render/spriteMap.ts`를 쓴다. 크기는 `HERO`·`MOB`·`BOSS`, 발밑 자리가 이펙트에 끌려 어긋나면 `AXIS`에 적는다.
+
+시트에 없는 의상은 `looks.py`가 만든다: 무대 의상과 거제 의상은 기본 의상을 다시 물들이고 모자를 얹은 것이고, 제나의 기본·무대 의상은 제나의 머리에 리브의 몸을 이은 것이다. PD님과 안무 선생님의 얼굴은 `faces.py`가 다른 인물의 얼굴을 고쳐 만든다.
 
 ## 화면 규칙
 

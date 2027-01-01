@@ -9,7 +9,7 @@ function sheets(): Record<string, string> {
   const dir = fileURLToPath(new URL('./public/sprites', import.meta.url));
   const files = existsSync(dir) ? readdirSync(dir) : [];
   const found: Record<string, string> = {};
-  const ids = ['smear_vfx'];
+  const ids = ['smear_vfx', 'heroes', 'foes'];
   for (const id of ids) {
     const file = files.find((f) => f.toLowerCase().startsWith(id) && /\.(png|jpe?g|webp)$/i.test(f));
     if (file) found[id] = file;

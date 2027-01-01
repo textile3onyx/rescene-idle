@@ -74,7 +74,7 @@ export function CutsceneScreen({ id, onEnd, hold = false }: { id: string; onEnd:
             <div className="relative bg-linear-to-b from-[#e2d0a4] via-[#f4e9cb] to-[#dcc897] px-5 pt-4 pb-4.5 text-[#22180f] shadow-[inset_12px_0_18px_-12px_rgba(92,58,33,0.65),inset_-12px_0_18px_-12px_rgba(92,58,33,0.65)]">
               <div className="flex items-center gap-3.5">
                 <span className="grid size-[58px] shrink-0 -rotate-3 place-items-center rounded-[5px] text-center font-display leading-none font-extrabold text-[#fff6e2]" style={{ background: '#b3122e', boxShadow: 'inset 0 0 0 2px #fff6e2aa, inset 0 0 0 4px #00000022' }}>
-                  <span><span className="block text-[19px]">합류</span><span className="mt-1 block text-[12px]">{hero.title}</span></span>
+                  <span><span className="block text-[17px]">합류</span><span className={`mt-1 block ${hero.title.length > 8 ? 'text-[10px]' : 'text-[12px]'}`}>{hero.title}</span></span>
                 </span>
                 <div className="min-w-0">
                   <p className="font-display text-[15px] leading-snug font-bold text-balance" style={{ color: mix(scene.color, '#22180f', 0.62) }}>{scene.epithet}</p>

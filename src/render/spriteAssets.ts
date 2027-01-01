@@ -96,8 +96,8 @@ export function sliceAndCleanCell(
 }
 
 // ── 시트와 칸 이름 ──────────────────────────────────────────────
-/** 지금 쓰는 시트는 참격 이펙트 한 장이다. 멤버·방해꾼·배경·아이콘은 모두 코드 안의 도트 매트릭스로 그린다. */
-export type SheetId = 'smear_vfx';
+/** 참격 이펙트, 멤버와 인물(heroes), 방해꾼(foes). 배경과 아이콘은 코드 안의 도트 매트릭스로 그린다. */
+export type SheetId = 'smear_vfx' | 'heroes' | 'foes';
 
 /** 실제 파일 이름(확장자 포함). vite.config.ts가 빌드할 때 public/sprites/를 읽어 채운다. */
 declare const __SHEETS__: Partial<Record<SheetId, string>>;
@@ -145,21 +145,32 @@ function fetchSheet(id: SheetId): Promise<void> {
   if (!file) return Promise.resolve();
   let job = fetching.get(id);
   if (!job) {
-    const img = new Image();
-    img.src = `${import.meta.env.BASE_URL}sprites/${encodeURIComponent(file)}`;
-    job = img.decode().then(() => {
-      images.set(id, img);
-    }, () => console.warn(`스프라이트 시트를 불러오지 못했습니다: ${file}`));
+    const load = (left: number): Promise<void> => {
+      const img = new Image();
+      img.src = `${import.meta.env.BASE_URL}sprites/${encodeURIComponent(file)}`;
+      return img.decode().then(() => {
+        images.set(id, img);
+      }, () => {
+        // 잠깐 끊긴 것일 수 있으니 두 번까지 다시 받는다.
+        if (left > 0) return new Promise<void>((next) => setTimeout(next, 600)).then(() => load(left - 1));
+        console.warn(`스프라이트 시트를 불러오지 못했습니다: ${file}`);
+        return undefined;
+      });
+    };
+    job = load(2);
     fetching.set(id, job);
   }
   return job;
 }
 
-const FIRST: readonly SheetId[] = ['smear_vfx'];
+const FIRST: readonly SheetId[] = ['smear_vfx', 'heroes', 'foes'];
+
+/** 불러온 시트 한 장. 없으면 null */
+export const sheetImage = (id: SheetId): HTMLImageElement | null => images.get(id) ?? null;
 
 let loading: Promise<void> | null = null;
 
-/** 첫 화면 전에 시트를 불러온다. 실패해도 게임은 매트릭스 참격으로 돌아간다. */
+/** 첫 화면 전에 시트를 불러온다. 실패해도 게임은 돌아간다: 참격은 매트릭스로, 멤버와 방해꾼은 둥근 그림자로 대신한다. */
 export function loadSheets(): Promise<void> {
   loading ??= Promise.all(FIRST.map(fetchSheet)).then(() => undefined);
   return loading;

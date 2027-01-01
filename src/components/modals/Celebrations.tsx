@@ -2,7 +2,7 @@ import { LockOpen } from 'lucide-react';
 import { useEffect } from 'react';
 import { FEATURE_MAP, unlockText } from '@/data/features';
 import { DRAWS } from '@/data/draws';
-import { ENDING, NPCS } from '@/data/story';
+import { ENDING, faceOf, NPCS } from '@/data/story';
 import { chapterOf, stageLabel, STAGES_PER_CHAPTER, THEMES } from '@/data/stages';
 import { storyCard } from '@/engine/progress';
 import { play } from '@/core/sound';
@@ -10,6 +10,7 @@ import { useGame } from '@/store/gameStore';
 import { useUi } from '@/store/uiStore';
 import { Button } from '../ui/Button';
 import { Confetti } from '../ui/Confetti';
+import { NpcFace } from '../ui/HeroPortrait';
 import { RewardTiles } from '../ui/rewardView';
 import { Popup } from '../ui/Sheet';
 
@@ -79,10 +80,9 @@ export function StoryCard() {
       <p className="text-[13px] font-bold text-ember">{chapter}장 · {theme.place}</p>
       <p className="mt-1 font-display text-[26px] leading-tight font-extrabold">{theme.name}</p>
       <p className="mt-3 text-left text-sm leading-relaxed break-keep text-bone-dim">{theme.story}</p>
-      <p className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[13px] font-bold">
-        <span className="text-bone-mute">만나는 사람</span>
-        <span style={{ color: a.color }}>{a.name}</span>
-        <span style={{ color: b.color }}>{b.name}</span>
+      <p className="mt-4 flex justify-center gap-8 text-[13px] font-bold" aria-label="만나는 사람">
+        <span className="flex flex-col items-center gap-2" style={{ color: a.color }}><NpcFace face={faceOf(theme.id, 0)} color={a.color} className="size-16" />{a.name}</span>
+        <span className="flex flex-col items-center gap-2" style={{ color: b.color }}><NpcFace face={faceOf(theme.id, 1)} color={b.color} className="size-16" />{b.name}</span>
       </p>
       {theme.joins && draw && (
         <p className="mt-2 text-[13px] font-bold text-gold">

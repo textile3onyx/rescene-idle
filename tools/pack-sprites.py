@@ -2,7 +2,7 @@
 
 쓰는 법: python3 tools/pack-sprites.py  (Pillow, numpy 필요)
 원본을 바꾼 뒤에만 다시 돌린다. 결과는 public/sprites/에 덮어쓴다.
-지금 쓰는 시트는 참격 이펙트(smear_vfx) 한 장이다. 멤버·방해꾼·배경은 코드의 매트릭스 도트로 그린다.
+여기서 다루는 시트는 참격 이펙트(smear_vfx) 한 장이다. 멤버·방해꾼·인물은 tools/sprites/build.py가 굽는다.
 """
 from pathlib import Path
 

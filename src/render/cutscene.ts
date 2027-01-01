@@ -2,10 +2,9 @@ import type { Cutscene, SceneryId } from '../data/cutscenes';
 import { getHero } from '../data/heroes';
 import { mix } from '../lib/color';
 import { drawSmear, newParticle, newSmear, Pool } from './fx';
-import type { PoseId } from './heroSprite';
 import { blend, dither, Grid, ink, toCanvas } from './pixel';
 import { ELEMENT_PALETTES } from './pixelArtKit';
-import { drawFrame, eyesOf, heroFigure, KIT, shade, wispFrames, type KitElement } from './sprites';
+import { drawFrame, eyesOf, heroFigure, KIT, shade, wispFrames, type KitElement, type PoseId } from './sprites';
 import { dot, pixelBolt, pixelDisc, pixelFlame, pixelLine } from './vfx';
 
 type Ctx = CanvasRenderingContext2D;
@@ -13,7 +12,7 @@ type Ctx = CanvasRenderingContext2D;
 /** 장면의 박자(초). 암전 → 섬광 → 실루엣 → 일격과 함께 본색 → 이름과 대사 */
 export const SCENE = { slash: 0.18, shape: 0.55, wind: 1.05, strike: 1.45, title: 1.75, line: 2.05, end: 3.6 } as const;
 
-/** 도트 멤버를 키우는 배수. 장면의 도트 하나가 3픽셀이라 화면에서는 여섯 배가 된다. */
+/** 멤버를 키우는 배수. 전투의 두 배라 그림 한 픽셀이 화면의 CSS 2픽셀이 된다. */
 const ZOOM = 2;
 /** 발밑에서 가슴까지의 높이 */
 const CHEST = 24;
@@ -157,8 +156,7 @@ export class CutsceneShow {
     if (t < SCENE.strike - 0.04) return t < SCENE.wind + 0.16 ? 'wind0' : 'wind1';
     const after = t - SCENE.strike;
     if (after < 0.34) return Math.floor((after + 0.04) / 0.09) % 2 ? 'smear1' : 'smear0';
-    if (after < 0.8) return 'follow';
-    return (['idle0', 'idle1', 'idle2', 'idle3'] as const)[Math.floor(t * 4) % 4] ?? 'idle0';
+    return after < 0.8 ? 'follow' : 'cheer';
   }
 
   private explode(x: number, y: number): void {
@@ -201,7 +199,7 @@ export class CutsceneShow {
     if (lit || pose.startsWith('wind')) return;
     // 어둠 속에서 먼저 눈만 켜진다.
     const glare = Math.min(1, (this.t - SCENE.shape) / 0.25);
-    for (const e of eyesOf(f)) {
+    for (const e of eyesOf(this.id, ZOOM)) {
       ctx.fillStyle = this.scene.color;
       dot(ctx, at + e.x - 1, y + rise + e.y - 1, e.w + 2, 4 * glare);
       ctx.fillStyle = '#FFFFFF';

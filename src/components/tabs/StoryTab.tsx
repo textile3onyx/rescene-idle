@@ -1,10 +1,11 @@
 import { Check, Lock, MapPin, Trophy } from 'lucide-react';
 import { useState } from 'react';
 import { RELICS, TROPHIES } from '@/data/relics';
-import { NPCS } from '@/data/story';
+import { faceOf, NPCS } from '@/data/story';
 import { chapterOf, LAST_STAGE, stageLabel, THEMES } from '@/data/stages';
 import { play } from '@/core/sound';
 import { useGame } from '@/store/gameStore';
+import { NpcFace } from '../ui/HeroPortrait';
 import { RelicBadge } from '../ui/RelicBadge';
 import { Bar } from '../ui/bits';
 
@@ -57,10 +58,9 @@ export function StoryTab() {
               {shown && (
                 <div className="animate-fade border-t border-soot-700 px-3 pt-2.5 pb-3">
                   <p className="text-[13px] leading-relaxed break-keep text-bone-dim">{t.story}</p>
-                  <p className="mt-2 flex flex-wrap gap-x-3 gap-y-0.5 text-[13px] font-bold">
-                    <span className="font-semibold text-bone-mute">만나는 사람</span>
-                    <span style={{ color: a.color }}>{a.name}</span>
-                    <span style={{ color: b.color }}>{b.name}</span>
+                  <p className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] font-bold" aria-label="만나는 사람">
+                    <span className="flex items-center gap-2" style={{ color: a.color }}><NpcFace face={faceOf(t.id, 0)} color={a.color} className="size-9" />{a.name}</span>
+                    <span className="flex items-center gap-2" style={{ color: b.color }}><NpcFace face={faceOf(t.id, 1)} color={b.color} className="size-9" />{b.name}</span>
                   </p>
                   <ul className="mt-2 space-y-1.5">
                     {souvenirs.map((r) => {

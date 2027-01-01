@@ -7,7 +7,7 @@ import { THEMES, type ThemeId } from './stages';
  */
 export interface NpcDef {
   name: string;
-  /** 얼굴 대신 쓰는 머리글자 배지의 색 */
+  /** 이름과 얼굴 테두리의 색 */
   color: string;
   lines: Record<GuideMood, string>;
 }
@@ -160,10 +160,14 @@ export const NPCS: Record<ThemeId, readonly [NpcDef, NpcDef]> = {
 };
 
 /** 그 장의 index번째 부탁을 건네는 사람. 두 사람이 번갈아 나온다 */
-export function npcOf(chapter: number, index: number): NpcDef {
+export function npcOf(chapter: number, index: number): NpcDef & { face: string } {
   const theme = THEMES[(Math.max(1, chapter) - 1) % THEMES.length]!;
-  return NPCS[theme.id][index % 2 === 0 ? 0 : 1];
+  const who = index % 2 === 0 ? 0 : 1;
+  return { ...NPCS[theme.id][who], face: faceOf(theme.id, who) };
 }
+
+/** 인물 얼굴 그림의 이름(render/spriteMap.ts의 FACE_ART) */
+export const faceOf = (theme: ThemeId, who: 0 | 1): string => `${theme}:${who}`;
 
 /** 8-10을 넘긴 뒤 한 번 나오는 엔딩 글 */
 export const ENDING: readonly string[] = [

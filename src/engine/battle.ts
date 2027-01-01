@@ -2,7 +2,6 @@ import { PASSIVE, type ClassId } from '../data/classes';
 import type { ElementId } from '../data/elements';
 import { FEVER } from '../data/fever';
 import type { SkillDef, SkillEffect, SkillVfx, StatusKind } from '../data/heroes';
-import type { MonsterShape } from '../data/monsters';
 import type { ModKey, Mods } from '../data/mods';
 import { pick, pickWeighted, safe, shuffle, type Rng } from '../lib/math';
 import { aggroOf, rowOf } from './formation';
@@ -18,7 +17,7 @@ export type Side = 0 | 1;
 export interface UnitInit {
   key: string;
   /** look은 지금 입은 의상 id(data/draws.ts) */
-  sprite: { type: 'hero'; id: string; look?: string } | { type: 'monster'; shape: MonsterShape; color: string; accent: string };
+  sprite: { type: 'hero'; id: string; look?: string } | { type: 'monster'; id: string; color: string };
   name: string;
   cls: ClassId | null;
   element: ElementId;

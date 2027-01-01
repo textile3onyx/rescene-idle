@@ -1,36 +1,27 @@
-import { getHero, type HeroLook } from './heroes';
 import type { Reward } from './rewards';
 import { stageLabel } from './stages';
 
-/** 의상. 모습만 바꾸고 능력치는 건드리지 않는다. id는 `멤버:의상` */
+/** 의상. 모습만 바꾸고 능력치는 건드리지 않는다. id는 `멤버:의상`이고, 그림도 이 이름으로 찾는다(render/spriteMap.ts의 HERO_ART) */
 export interface CostumeDef {
   id: string;
   hero: string;
   name: string;
   desc: string;
-  look: Partial<HeroLook>;
 }
 
 export const COSTUMES: readonly CostumeDef[] = [
-  { id: 'woni:geoje', hero: 'woni', name: '거제 나들이', desc: '밀짚모자와 바다색 원피스', look: { head: 'strawhat', hat: '#f2dc98', headTrim: '#e0443c', cloth: '#5ab8e8', trim: '#fff4b8' } },
-  { id: 'minami:geoje', hero: 'minami', name: '거제 나들이', desc: '햇볕에 지지 않는 꽃무늬', look: { head: 'strawhat', hat: '#fff4dc', headTrim: '#ff7ab0', cloth: '#ffb03c', trim: '#ff5a8a' } },
-  { id: 'zena:silla', hero: 'zena', name: '신라공주', desc: '금관과 붉은 비단', look: { head: 'tiara', hat: '#ffd24c', headTrim: '#5fd07a', cloth: '#e0443c', trim: '#ffd24c', weapon: 'fan', blade: '#f4f1ea', tassel: '#ffd24c' } },
-  { id: 'woni:stage', hero: 'woni', name: '무대 의상', desc: '막이 열리는 날의 옷', look: { cloth: '#20202e', trim: '#ff6a4a', metal: '#ffd24c' } },
-  { id: 'minami:stage', hero: 'minami', name: '무대 의상', desc: '막이 열리는 날의 옷', look: { cloth: '#20202e', trim: '#ff7ab0', metal: '#ffd24c' } },
-  { id: 'zena:stage', hero: 'zena', name: '무대 의상', desc: '막이 열리는 날의 옷', look: { cloth: '#20202e', trim: '#5fd07a', metal: '#ffd24c' } },
-  { id: 'liv:stage', hero: 'liv', name: '무대 의상', desc: '막이 열리는 날의 옷', look: { cloth: '#20202e', trim: '#5aa8f0', metal: '#ffd24c', weapon: 'mic', blade: '#CFD8E8' } },
-  { id: 'may:stage', hero: 'may', name: '무대 의상', desc: '막이 열리는 날의 옷', look: { cloth: '#20202e', trim: '#8fe0c8', metal: '#ffd24c', weapon: 'mic', blade: '#CFD8E8' } },
+  { id: 'woni:geoje', hero: 'woni', name: '거제 나들이', desc: '밀짚모자와 바다색 세일러' },
+  { id: 'minami:geoje', hero: 'minami', name: '거제 나들이', desc: '밀짚색 모자와 귤색 윗옷' },
+  { id: 'zena:silla', hero: 'zena', name: '신라공주', desc: '꽃 장식과 붉은 비단 치마' },
+  { id: 'woni:stage', hero: 'woni', name: '무대 의상', desc: '막이 열리는 날의 옷' },
+  { id: 'minami:stage', hero: 'minami', name: '무대 의상', desc: '막이 열리는 날의 옷' },
+  { id: 'zena:stage', hero: 'zena', name: '무대 의상', desc: '막이 열리는 날의 옷' },
+  { id: 'liv:stage', hero: 'liv', name: '무대 의상', desc: '막이 열리는 날의 옷' },
+  { id: 'may:stage', hero: 'may', name: '무대 의상', desc: '막이 열리는 날의 옷' },
 ];
 
 export const COSTUME_MAP: ReadonlyMap<string, CostumeDef> = new Map(COSTUMES.map((c) => [c.id, c]));
 export const costumesOf = (hero: string): CostumeDef[] => COSTUMES.filter((c) => c.hero === hero);
-
-/** 지금 입은 의상을 반영한 멤버의 모습 */
-export function lookOf(heroId: string, wear: Readonly<Record<string, string>> = {}): HeroLook {
-  const base = getHero(heroId).look;
-  const costume = COSTUME_MAP.get(wear[heroId] ?? '');
-  return costume && costume.hero === heroId ? { ...base, ...costume.look } : base;
-}
 
 /**
  * 확정 뽑기. 확률이 없다. 이야기가 그 스테이지를 넘기면 열리고, 뽑으면 적힌 멤버와 의상이 그대로 나온다.

@@ -29,7 +29,7 @@ export function partyUnits(party: Party, wear: Readonly<Record<string, string>> 
 export function monsterUnit(def: MonsterDef, scale: EnemyScale, cell: number, mult = { hp: 1, atk: 1 }, size = 1): UnitInit {
   return {
     key: def.id,
-    sprite: { type: 'monster', shape: def.shape, color: def.color, accent: def.accent },
+    sprite: { type: 'monster', id: def.id, color: def.color },
     name: def.name,
     cls: null,
     element: def.element,
@@ -50,7 +50,7 @@ export function bossUnit(id: string, scale: EnemyScale, mult: { hp: number; atk:
   const def = getBoss(id);
   return {
     key: def.id,
-    sprite: { type: 'monster', shape: def.shape, color: def.color, accent: def.accent },
+    sprite: { type: 'monster', id: def.id, color: def.color },
     name: def.name,
     cls: null,
     element: def.element,

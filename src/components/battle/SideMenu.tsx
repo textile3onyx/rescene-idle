@@ -1,54 +1,30 @@
-import { ChartColumn, ChevronDown, ChevronUp, ClipboardList, Gift, Moon, Shield, Sparkles, Trophy, Type, Volume2, VolumeX, type LucideIcon } from 'lucide-react';
-import type { FeatureId } from '@/data/features';
-import { ALERTS } from '@/engine/progress';
+import { BookHeart, ChartColumn, ChevronDown, ChevronUp, Moon, Sparkles, Type, Volume2, VolumeX } from 'lucide-react';
 import { openSheet } from '@/hooks/navigate';
 import { play } from '@/core/sound';
 import { useGame } from '@/store/gameStore';
 import type { DamageTextMode } from '@/store/types';
-import { useUi, type SheetId } from '@/store/uiStore';
-import { OnlineIcon } from '../event/OnlineIcon';
-import { OfferIcon } from '../offer/OfferIcon';
-import { RedDot } from '../ui/bits';
-
-type MenuId = 'quest' | 'achievement' | 'benefit' | 'guild';
-const MENU: { id: MenuId & SheetId; label: string; icon: LucideIcon; color: string; need: FeatureId }[] = [
-  { id: 'quest', label: '임무', icon: ClipboardList, color: '#ffb35c', need: 'menu' },
-  { id: 'achievement', label: '업적', icon: Trophy, color: '#ffc940', need: 'menu' },
-  { id: 'benefit', label: '혜택', icon: Gift, color: '#2ce6d8', need: 'menu' },
-  { id: 'guild', label: '문파', icon: Shield, color: '#8fc3ff', need: 'guild' },
-];
+import { useUi } from '@/store/uiStore';
 
 /** 도트 화면 위의 단추는 모서리를 둥글리지 않는다. */
 export const PILL = 'relative flex h-[34px] w-[42px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[3px] bg-soot-950/75 text-[11px] leading-none font-bold shadow-[inset_0_0_0_1px_rgba(255,240,220,0.12)] [@media(max-height:700px)]:h-[27px] [@media(max-height:700px)]:gap-px [@media(max-height:700px)]:text-[10px] [@media(max-height:700px)]:[&>svg]:size-[13px]';
 const COLUMN = 'absolute top-[44px] flex flex-col gap-1 [@media(max-height:700px)]:gap-[3px]';
 
-function MenuButton({ item }: { item: (typeof MENU)[number] }) {
-  const alert = useGame(ALERTS[item.id]);
-  const Icon = item.icon;
-  return (
-    <button
-      type="button"
-      data-tour={`side-${item.id}`}
-      onClick={() => {
-        play('tap');
-        openSheet(item.id);
-      }}
-      className={PILL}
-    >
-      <Icon size={16} color={item.color} aria-hidden="true" />
-      {item.label}
-      {alert && <RedDot className="-top-0.5 -right-0.5" />}
-    </button>
-  );
-}
-
-/** 전투 화면 왼쪽의 아이콘 열. 1-10을 클리어하면 나타나고, 2-5부터 문파가 붙는다. 특가는 열려 있을 때만 맨 아래에 불이 들어온다. */
+/** 전투 화면 왼쪽의 아이콘 열. 멤버 도감 하나만 둔다. */
 export function SideMenu() {
-  const unlocked = useGame((s) => s.unlocked);
   return (
-    <nav aria-label="숙제와 보상" className={`${COLUMN} left-1.5`}>
-      {MENU.filter((m) => unlocked.includes(m.need)).map((m) => <MenuButton key={m.id} item={m} />)}
-      <OfferIcon />
+    <nav aria-label="멤버" className={`${COLUMN} left-1.5`}>
+      <button
+        type="button"
+        data-tour="side-codex"
+        onClick={() => {
+          play('tap');
+          openSheet('codex');
+        }}
+        className={PILL}
+      >
+        <BookHeart size={16} color="#ffb0c8" aria-hidden="true" />
+        멤버
+      </button>
     </nav>
   );
 }
@@ -106,7 +82,7 @@ function Options() {
   );
 }
 
-/** 전투 화면 오른쪽: DPS와 절전만 늘 보이고, 나머지 토글은 [옵션]을 눌러야 옆으로 펼쳐진다. 맨 아래에 접속 보상 이벤트가 붙는다. */
+/** 전투 화면 오른쪽: DPS와 절전만 늘 보이고, 나머지 토글은 [옵션]을 눌러야 옆으로 펼쳐진다. */
 export function QuickToggles() {
   const open = useUi((s) => s.optionsOpen);
   const meter = useUi((s) => s.meterOn);
@@ -154,7 +130,6 @@ export function QuickToggles() {
           절전
         </button>
       </div>
-      <OnlineIcon />
     </div>
   );
 }

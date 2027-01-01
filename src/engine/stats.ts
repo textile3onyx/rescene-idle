@@ -5,21 +5,14 @@ import { enhanceMult, PART_IDS, subMods } from '../data/equipment';
 import { growthBonus, growthValue } from '../data/growth';
 import { getHero, HERO_MAP, ownedValue, RARITY, type HeroDef } from '../data/heroes';
 import { addMods, scaleMods, type ModKey, type Mods } from '../data/mods';
-import { guildSkill } from '../data/guild';
-import { TITLE_MAP } from '../data/profile';
-import { rankOf } from '../data/ranks';
 import { relicMods } from '../data/relics';
-import { lookKey, SKIN_PARTS, skinMods, skinOf } from '../data/skins';
 import { STAR_POWER, starIndex, starMods } from '../data/stars';
 import { TACTICS } from '../data/tactics';
 import { clamp, safe } from '../lib/math';
 import type { Preset, PresetId, SaveState, SlotGear } from '../store/types';
 import { columnDef } from './formation';
 
-export type StatSource = Pick<
-  SaveState,
-  'userLevel' | 'heroes' | 'presets' | 'gear' | 'growth' | 'tactics' | 'relics' | 'rank' | 'profile' | 'skins' | 'worn' | 'guild'
->;
+export type StatSource = Pick<SaveState, 'userLevel' | 'heroes' | 'presets' | 'gear' | 'growth' | 'tactics' | 'relics'>;
 
 export interface UnitStats {
   atk: number;
@@ -40,10 +33,6 @@ export interface PartyMember {
 }
 
 export interface Party {
-  /** 플레이어 닉네임. 전투 유닛의 이름표에 쓴다. */
-  name: string;
-  /** 주인공의 장비 외형 열쇠 */
-  look: string;
   members: PartyMember[];
   cp: number;
   /** 연쇄 번개·부활처럼 파티 단위로 발동하는 효과의 합 */
@@ -90,7 +79,7 @@ export function activeSynergies(heroes: readonly HeroDef[]): ActiveSynergy[] {
   return out;
 }
 
-/** 도감 보유 효과: 출격 여부와 무관하게 가진 모든 영웅이 기여한다. */
+/** 보유 효과: 출격 여부와 무관하게 합류한 모든 멤버가 기여한다. */
 export function collectionMods(heroes: SaveState['heroes']): Mods {
   const out: Mods = {};
   for (const [id, state] of Object.entries(heroes)) {
@@ -101,13 +90,7 @@ export function collectionMods(heroes: SaveState['heroes']): Mods {
   return out;
 }
 
-/** 1번 슬롯 장비의 외형. 형상변환을 고른 부위는 그쪽이 우선이다. */
-export function leaderLook(src: Pick<SaveState, 'gear' | 'worn'>): string {
-  const items = src.gear[0]?.items;
-  return lookKey(Object.fromEntries(SKIN_PARTS.map((p) => [p, src.worn[p] ?? skinOf(items?.[p])])));
-}
-
-/** 도감 인연: 구성원을 모두 가진 묶음만 별 합계에 따라 효과를 낸다. */
+/** 케미: 구성원이 모두 합류한 묶음만 별 합계에 따라 효과를 낸다. */
 export function bondMods(heroes: SaveState['heroes']): Mods {
   return addMods(...BONDS.map((b) => {
     const { level } = bondState(b, heroes);
@@ -157,11 +140,9 @@ export function buildStats(
   star: number,
   flat: { atk: number; hp: number; def: number; critRate: number; critDmg: number },
   mods: Mods,
-  /** 주인공 계급 배율 */
-  rank = 1,
 ): UnitStats {
   const cls = CLASSES[hero.cls];
-  const power = RARITY[hero.rarity].power * (STAR_POWER[starIndex(star)] ?? 1) * rank;
+  const power = RARITY[hero.rarity].power * (STAR_POWER[starIndex(star)] ?? 1);
   return {
     atk: Math.max(1, safe(flat.atk * cls.atk * hero.atk * power * (1 + (mods.atkPct ?? 0)))),
     hp: Math.max(1, safe(flat.hp * cls.hp * hero.hp * power * (1 + (mods.hpPct ?? 0)))),
@@ -192,9 +173,6 @@ export function computeParty(src: StatSource, presetId: PresetId): Party {
   const shared = addMods(
     collectionMods(src.heroes),
     bondMods(src.heroes),
-    TITLE_MAP.get(src.profile.title)?.mods,
-    skinMods(src.skins),
-    { bossDmg: guildSkill(src.guild.skills, 'boss') },
     tacticMods(src.tactics),
     presetRelicMods(preset, src.relics),
     ...synergies.map((s) => s.mods),
@@ -230,19 +208,18 @@ export function computeParty(src: StatSource, presetId: PresetId): Party {
         critDmg: grow.critDmg,
       },
       mods,
-      hero.leader ? rankOf(src.rank).mult : 1,
     );
     members.push({ slot, hero, star, cell, stats, cp: combatPower(stats) });
   });
   // 파티 트리거는 장비 부 옵션에 없으므로 공용 표에서만 모은다.
   const teamMods: Mods = {};
   for (const key of Object.keys(shared) as ModKey[]) if (TEAM_KEYS.has(key)) teamMods[key] = shared[key] ?? 0;
-  return { name: src.profile.name, look: leaderLook(src), members, cp: safe(members.reduce((sum, m) => sum + m.cp, 0)), teamMods, synergies };
+  return { members, cp: safe(members.reduce((sum, m) => sum + m.cp, 0)), teamMods, synergies };
 }
 
 const cache = new Map<PresetId, { src: StatSource; party: Party }>();
 
-/** 관련 상태가 바뀌었을 때만 다시 계산한다. 처치마다 엽전이 바뀌어도 비용이 들지 않는다. */
+/** 관련 상태가 바뀌었을 때만 다시 계산한다. 처치마다 하트가 바뀌어도 비용이 들지 않는다. */
 export function partyOf(src: StatSource, presetId: PresetId): Party {
   const hit = cache.get(presetId);
   if (
@@ -253,13 +230,7 @@ export function partyOf(src: StatSource, presetId: PresetId): Party {
     hit.src.gear === src.gear &&
     hit.src.growth === src.growth &&
     hit.src.tactics === src.tactics &&
-    hit.src.relics === src.relics &&
-    hit.src.rank === src.rank &&
-    hit.src.skins === src.skins &&
-    hit.src.worn === src.worn &&
-    hit.src.guild.skills === src.guild.skills &&
-    hit.src.profile.title === src.profile.title &&
-    hit.src.profile.name === src.profile.name
+    hit.src.relics === src.relics
   ) {
     return hit.party;
   }

@@ -1,13 +1,13 @@
 import {
-  Bell, Bird, CookingPot, Crosshair, Crown, Eye, Feather, FlameKindling, HatGlasses, Heart, Hourglass, Megaphone, Mountain, PawPrint, Shield, Sunrise, Sword,
-  Swords, Turtle, Wine, Zap, type LucideIcon,
+  Camera, Clapperboard, Crosshair, Crown, Disc3, Drumstick, Lamp, Languages, MessageCircle, MicVocal, Shell, Shield, Sparkles, Stamp, Sword, Swords, Tent,
+  Ticket, Wine, Wrench, type LucideIcon,
 } from 'lucide-react';
 import type { ClassId } from '@/data/classes';
 import type { RelicDef } from '@/data/relics';
 
 export const RELIC_ICON: Record<RelicDef['icon'], LucideIcon> = {
-  dragon: Zap, monk: HatGlasses, tiger: PawPrint, turtle: Turtle, eye: Eye, crown: Crown, hourglass: Hourglass, heart: Heart, bell: Bell, feather: Feather,
-  pot: CookingPot, flint: Mountain, whistle: Megaphone, chalice: Wine, phoenix: Bird, sun: Sunrise, wick: FlameKindling,
+  slate: Clapperboard, camera: Camera, tent: Tent, honey: Wine, sparkle: Sparkles, disc: Disc3, bubble: MessageCircle, letters: Languages, shell: Shell,
+  chicken: Drumstick, wrench: Wrench, stamp: Stamp, lamp: Lamp, crown: Crown, ticket: Ticket, mic: MicVocal,
 };
 
 export const CLASS_ICON: Record<ClassId, LucideIcon> = {

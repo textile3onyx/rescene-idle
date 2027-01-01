@@ -2,7 +2,7 @@ import { ArrowLeftRight, BookHeart, Copy, Info, Lock, LogOut, Pin, Plus, Trophy,
 import { useState } from 'react';
 import { ELEMENTS } from '@/data/elements';
 import { openSlots, slotFeature } from '@/data/features';
-import { HEROES, LEADER_ID, RARITIES, RARITY } from '@/data/heroes';
+import { getHero, HEROES, LEADER_ID } from '@/data/heroes';
 import { RELIC_MAP, RELIC_SLOTS, relicMods, RELICS } from '@/data/relics';
 import { stageLabel } from '@/data/stages';
 import { aggroShares, columnDef, COLUMNS, rowOf } from '@/engine/formation';
@@ -10,7 +10,6 @@ import { slotAtCell, type PresetResult } from '@/engine/presetOps';
 import { partyOf } from '@/engine/stats';
 import { play } from '@/core/sound';
 import { lockedToast, openSheet } from '@/hooks/navigate';
-import { useHeroName } from '@/hooks/useHeroName';
 import { useGame } from '@/store/gameStore';
 import { PRESET_IDS, PRESET_NAME, SLOT_COUNT, type PresetId } from '@/store/types';
 import { useUi } from '@/store/uiStore';
@@ -26,6 +25,7 @@ import { Num, Segmented, Stars } from '../ui/bits';
 type Pick = { type: 'cell'; cell: number } | { type: 'hero'; id: string } | null;
 
 const CELLS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+const nameOf = (id: string): string => getHero(id).name;
 const COLUMN_TONE = ['#ff8f5a', '#e3c98a', '#7ac3d6'] as const;
 
 export function PartyTab() {
@@ -41,7 +41,6 @@ export function PartyTab() {
   const party = useGame((s) => partyOf(s, presetId));
   const g = useGame.getState;
   const toast = useUi((s) => s.toast);
-  const nameOf = useHeroName();
 
   const open = useGame((s) => openSlots(s.unlocked));
   const nextSlot = slotFeature(open);
@@ -58,7 +57,7 @@ export function PartyTab() {
     if (r.ok) play('equip');
     else {
       play('error');
-      toast(r.error === 'leader' ? '주인공은 항상 출격합니다. 다른 칸을 고르세요.' : `출격 슬롯 ${open}개가 모두 찼습니다. 바꿀 영웅의 칸을 누르세요.`, 'bad');
+      toast(r.error === 'leader' ? '원이는 항상 무대에 섭니다. 다른 칸을 고르세요.' : `자리 ${open}개가 모두 찼습니다. 바꿀 멤버의 칸을 누르세요.`, 'bad');
     }
     return r.ok;
   };
@@ -94,18 +93,18 @@ export function PartyTab() {
   };
 
   const hint = !picked
-    ? '칸이나 영웅을 눌러 옮기세요'
+    ? '칸이나 멤버를 눌러 옮기세요'
     : picked.type === 'hero'
       ? `${nameOf(picked.id)}, 세울 칸을 누르세요`
       : pickedHero
-        ? `${nameOf(pickedHero)}, 옮길 칸이나 교체할 영웅을 누르세요`
-        : '이 칸에 세울 영웅을 누르세요';
+        ? `${nameOf(pickedHero)}, 옮길 칸이나 바꿀 멤버를 누르세요`
+        : '이 칸에 세울 멤버를 누르세요';
 
   return (
     <div className="flex h-full flex-col">
       <div className="shrink-0 px-3 pt-2.5">
         <Segmented
-          label="편성 프리셋"
+          label="편성"
           value={presetId}
           onChange={(id) => {
             play('tap');
@@ -119,9 +118,9 @@ export function PartyTab() {
       <div className="scroll-y min-h-0 flex-1 px-3 pt-2 pb-4">
         <div className="flex min-h-7 items-center gap-1.5">
           <div className="no-bar flex min-w-0 flex-1 gap-1.5 overflow-x-auto">
-            {party.synergies.length === 0 && <span className="text-[13px] text-bone-mute">같은 속성 2명부터 시너지가 켜집니다</span>}
+            {party.synergies.length === 0 && <span className="text-[13px] text-bone-mute">같은 빛깔 2명부터 시너지가 켜집니다</span>}
             {party.synergies.map((s) => (
-              <span key={s.id} title={modsText(s.mods)} className="shrink-0 rounded-md bg-soot-800 px-2 py-1 text-xs font-semibold">
+              <span key={s.id} className="shrink-0 rounded-md bg-soot-800 px-2 py-1 text-xs font-semibold">
                 <b style={{ color: s.color }}>{s.name} {s.count}</b> <span className="text-bone-dim">{modsText(s.mods)}</span>
               </span>
             ))}
@@ -148,7 +147,7 @@ export function PartyTab() {
             const target = picked !== null && !active;
             const share = shareAt.get(cell);
             const lock = lockAt(cell);
-            const long = id ? [...nameOf(id)].length > 4 : false;
+            const long = false;
             // 빈칸에는 누군가를 세웠을 때의 예상 비율을 보여 준다.
             const ifPlaced = col.aggro / (members.reduce((sum, m) => sum + columnDef(m.cell).aggro, 0) + col.aggro);
             return (
@@ -156,7 +155,7 @@ export function PartyTab() {
                 key={cell}
                 type="button"
                 aria-pressed={active}
-                aria-label={lock >= 0 ? `${rowOf(cell) + 1}번째 줄 ${col.name}, ${lock + 1}번 출격 슬롯 잠김` : `${rowOf(cell) + 1}번째 줄 ${col.name}, ${id ? nameOf(id) : '비어 있음'}, 예상 피격 ${Math.round((share ?? ifPlaced) * 100)}%`}
+                aria-label={lock >= 0 ? `${rowOf(cell) + 1}번째 줄 ${col.name}, ${lock + 1}번 자리 잠김` : `${rowOf(cell) + 1}번째 줄 ${col.name}, ${id ? nameOf(id) : '비어 있음'}, 예상 피격 ${Math.round((share ?? ifPlaced) * 100)}%`}
                 onClick={() => tapCell(cell)}
                 className={`relative flex h-[60px] items-center gap-1.5 rounded-xl px-1.5 max-[389px]:gap-1 max-[389px]:px-1 text-left transition-[background-color,box-shadow] duration-150 ${active ? 'bg-soot-600' : lock >= 0 ? 'bg-soot-950 hover:bg-soot-900' : 'bg-soot-850 hover:bg-soot-800'}`}
                 style={{ boxShadow: active ? 'inset 0 0 0 2px #ff5722' : target ? `inset 0 0 0 1px ${tone}` : 'inset 0 0 0 1px #19223c' }}
@@ -175,7 +174,7 @@ export function PartyTab() {
                   </>
                 ) : lock >= 0 ? (
                   <span className="flex w-full flex-col items-center gap-0.5 text-bone-mute">
-                    <span className="flex items-center gap-1 text-[13px] font-bold"><Lock size={13} aria-hidden="true" />{lock + 1}번 슬롯</span>
+                    <span className="flex items-center gap-1 text-[13px] font-bold"><Lock size={13} aria-hidden="true" />{lock + 1}번 자리</span>
                     <span className="text-xs">{stageLabel(slotFeature(lock)?.stage ?? 1)} 클리어</span>
                   </span>
                 ) : (
@@ -201,14 +200,14 @@ export function PartyTab() {
             <Button size="sm" data-tour="party-auto" onClick={() => g().autoArrange(presetId)}><WandSparkles size={15} aria-hidden="true" />자동 편성</Button>
           )}
           {!picked && presetId !== 'stage' && (
-            <Button size="sm" onClick={() => { g().copyPreset('stage', presetId); toast('스테이지덱을 그대로 가져왔습니다.', 'good'); }}><Copy size={15} aria-hidden="true" />가져오기</Button>
+            <Button size="sm" onClick={() => { g().copyPreset('stage', presetId); toast('스테이지 편성을 그대로 가져왔습니다.', 'good'); }}><Copy size={15} aria-hidden="true" />가져오기</Button>
           )}
         </div>
 
         <p className="mt-1 flex items-center gap-1.5 text-[13px] text-bone-dim">
-          출격 <b className={members.length < open ? 'text-ember' : 'text-bone'}>{members.length}/{open}</b>
-          {nextSlot && <span className="flex min-w-0 items-center gap-1 text-bone-mute"><Lock size={12} className="shrink-0" aria-hidden="true" /><span className="truncate">{open + 1}번: {stageLabel(nextSlot.stage)} 클리어 또는 임무 #{nextSlot.guide}</span></span>}
-          <button type="button" onClick={() => { play('tap'); openSheet('codex'); }} className="ml-auto flex h-9 shrink-0 items-center gap-1 rounded-lg px-2 font-bold text-bone-dim hover:bg-soot-800 hover:text-bone"><BookHeart size={15} aria-hidden="true" />도감·인연</button>
+          무대 <b className={members.length < open ? 'text-ember' : 'text-bone'}>{members.length}/{open}</b>
+          {nextSlot && <span className="flex min-w-0 items-center gap-1 text-bone-mute"><Lock size={12} className="shrink-0" aria-hidden="true" /><span className="truncate">{open + 1}번 자리: {stageLabel(nextSlot.stage)} 클리어</span></span>}
+          <button type="button" onClick={() => { play('tap'); openSheet('codex'); }} className="ml-auto flex h-9 shrink-0 items-center gap-1 rounded-lg px-2 font-bold text-bone-dim hover:bg-soot-800 hover:text-bone"><BookHeart size={15} aria-hidden="true" />멤버·케미</button>
         </p>
 
         <Segmented
@@ -217,9 +216,9 @@ export function PartyTab() {
           value={view}
           onChange={(v) => { play('tap'); setView(v); }}
           options={[
-            { value: 'heroes', label: '영웅' },
-            { value: 'slots', label: '장비 슬롯' },
-            { value: 'relics', label: '신물' },
+            { value: 'heroes', label: '멤버' },
+            { value: 'slots', label: '자리 순서' },
+            { value: 'relics', label: '기념품' },
           ]}
         />
 
@@ -234,14 +233,14 @@ export function PartyTab() {
                 <button key={i} type="button" onClick={() => { play('tap'); setRelicSlot(i); }} className="flex min-h-16 w-full items-center gap-3 oriental-card px-3 py-2 text-left hover:brightness-125">
                   {relic ? <RelicBadge relic={relic} /> : <span className="grid size-11 shrink-0 place-items-center rounded-full bg-soot-950 text-bone-mute"><Plus size={18} /></span>}
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-bold">{relic ? <>{relic.name} <span className="text-xs" style={{ color: RARITY[relic.grade].color }}>{relic.grade}</span></> : `신물 ${i + 1}번 칸`}</span>
-                    <span className="block text-[13px] text-bone-dim">{relic ? <RelicEffect id={relic.id} /> : '눌러서 장착'}</span>
+                    <span className="block text-sm font-bold">{relic ? relic.name : `기념품 ${i + 1}번 칸`}</span>
+                    <span className="block text-[13px] text-bone-dim">{relic ? <RelicEffect id={relic.id} /> : '눌러서 챙기기'}</span>
                   </span>
                 </button>
               );
             })}
             <Button className="w-full" onClick={() => setVault(true)}>
-              <Trophy size={16} className="text-gold" aria-hidden="true" />신물 보관함·강화 {trophies}/{RELICS.length}
+              <Trophy size={16} className="text-gold" aria-hidden="true" />기념품 보관함 {trophies}/{RELICS.length}
               <span className="flex items-center gap-1 text-[13px]"><GameIcon name="memory" size={15} />{memory.toLocaleString('en-US')}</span>
             </Button>
           </div>
@@ -262,10 +261,7 @@ function RelicEffect({ id }: { id: string }) {
 
 function Roster({ preset, picked, onTap }: { preset: (string | null)[]; picked: string | null; onTap: (id: string) => void }) {
   const heroes = useGame((s) => s.heroes);
-  const nameOf = useHeroName();
-  const list = HEROES.filter((h) => heroes[h.id]).sort(
-    (a, b) => RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity) || (heroes[b.id]?.star ?? 0) - (heroes[a.id]?.star ?? 0),
-  );
+  const list = HEROES.filter((h) => heroes[h.id]);
   return (
     <div className="mt-2 grid grid-cols-5 gap-1.5">
       {list.map((h) => {
@@ -275,7 +271,7 @@ function Roster({ preset, picked, onTap }: { preset: (string | null)[]; picked: 
             key={h.id}
             type="button"
             aria-pressed={picked === h.id}
-            aria-label={`${nameOf(h.id)}${slot >= 0 ? `, ${slot + 1}번 슬롯 출격 중` : ''}`}
+            aria-label={`${nameOf(h.id)}${slot >= 0 ? `, ${slot + 1}번 자리` : ''}`}
             onClick={() => onTap(h.id)}
             className={`flex flex-col items-center gap-1 rounded-xl px-0.5 py-1.5 ${picked === h.id ? 'bg-soot-600' : 'bg-soot-850 hover:bg-soot-800'}`}
           >
@@ -294,17 +290,16 @@ function Roster({ preset, picked, onTap }: { preset: (string | null)[]; picked: 
   );
 }
 
-/** 장비는 슬롯에 남으므로, 어떤 영웅이 어떤 슬롯의 장비를 쓸지 여기서 바꾼다. */
+/** 장비는 자리에 남으므로, 어떤 멤버가 어떤 자리의 장비를 쓸지 여기서 바꾼다. */
 function SlotOrder({ presetId }: { presetId: PresetId }) {
   const heroes = useGame((s) => s.presets[presetId].heroes);
   const party = useGame((s) => partyOf(s, presetId));
   const swap = useGame((s) => s.swapSlots);
   const open = useGame((s) => openSlots(s.unlocked));
-  const nameOf = useHeroName();
   const [from, setFrom] = useState<number | null>(null);
   return (
     <div className="mt-2">
-      <p className="text-[13px] leading-relaxed text-bone-dim">장비와 강화는 슬롯에 남습니다. 두 슬롯을 차례로 누르면 동료만 서로 바뀝니다. 1번은 내 캐릭터 고정입니다.</p>
+      <p className="text-[13px] leading-relaxed text-bone-dim">장비와 강화는 자리에 남습니다. 두 자리를 차례로 누르면 멤버만 서로 바뀝니다. 1번은 원이 고정입니다.</p>
       <ul className="mt-2 space-y-1.5">
         {Array.from({ length: SLOT_COUNT }, (_, i) => {
           const id = heroes[i];
@@ -332,9 +327,9 @@ function SlotOrder({ presetId }: { presetId: PresetId }) {
               >
                 <span className="w-4 text-center font-display text-lg font-extrabold text-ember">{i + 1}</span>
                 {i >= open ? <LockedSlot slot={i} className="size-10" /> : id ? <HeroPortrait id={id} className="size-10" /> : <span className="size-10 rounded-[10px] bg-soot-950" />}
-                <span className="min-w-0 flex-1 text-sm font-bold">{id ? nameOf(id) : <span className="text-bone-mute">{i >= open ? '잠긴 슬롯' : '빈 슬롯'}</span>}</span>
+                <span className="min-w-0 flex-1 text-sm font-bold">{id ? nameOf(id) : <span className="text-bone-mute">{i >= open ? '잠긴 자리' : '빈 자리'}</span>}</span>
                 <span className="text-[13px] text-bone-dim">{cp ? <Num value={cp} /> : '-'}</span>
-                {i === 0 ? <Pin size={16} className="text-ember" aria-label="고정 출격" /> : <ArrowLeftRight size={16} className={from === i ? 'text-ember' : 'text-bone-mute'} aria-hidden="true" />}
+                {i === 0 ? <Pin size={16} className="text-ember" aria-label="고정" /> : <ArrowLeftRight size={16} className={from === i ? 'text-ember' : 'text-bone-mute'} aria-hidden="true" />}
               </button>
             </li>
           );

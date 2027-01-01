@@ -5,8 +5,7 @@ import { GameIcon, type CurrencyIcon } from './GameIcon';
 import { useFormat } from './bits';
 
 const ICON: Record<RewardKey, CurrencyIcon> = {
-  kills: 'gold', dia: 'dia', ticket: 'ticket', box: 'box', stone: 'stone', scroll: 'scroll', memory: 'memory', haste: 'haste',
-  pickup: 'pickup', coin: 'duel', essence: 'essence', guildCoin: 'guildCoin', key: 'key', pickSR: 'pickSR', pickSSR: 'pickSSR', pickUR: 'pickUR',
+  kills: 'gold', box: 'box', stone: 'stone', scroll: 'scroll', memory: 'memory', haste: 'haste', letter: 'letter',
 };
 
 export interface RewardItem {
@@ -16,7 +15,7 @@ export interface RewardItem {
   amount: number;
 }
 
-/** 보상 꾸러미를 아이콘과 실제 수량으로 푼다. 엽전은 현재 스테이지 기준으로 환산한다. */
+/** 보상 꾸러미를 아이콘과 실제 수량으로 푼다. 하트는 현재 스테이지 기준으로 환산한다. */
 export function useRewardItems(reward: Reward): RewardItem[] {
   const stage = useGame((s) => s.stage);
   return REWARD_KEYS.flatMap((key) => {

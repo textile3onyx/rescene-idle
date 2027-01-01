@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LEADER_ID } from '@/data/heroes';
 import { TUTORIALS, type TourUntil, type Tutorial } from '@/data/tutorials';
-import { guideDone } from '@/engine/progress';
+import { guideDone, storyCard } from '@/engine/progress';
 import { scrollWithin } from '@/lib/scroll';
 import { play } from '@/core/sound';
 import { useGame } from '@/store/gameStore';
@@ -18,7 +18,7 @@ interface Box {
 
 /** 아직 보지 않았고 지금 시작할 수 있는 첫 안내 */
 function nextTutorial(s: SaveState): Tutorial | null {
-  if (s.notice || s.celebrate.length > 0) return null;
+  if (s.celebrate.length > 0) return null;
   for (const t of TUTORIALS) {
     if (s.tutorials.includes(t.id)) continue;
     if (t.after ? s.unlocked.includes(t.after) : t.id === 'intro' || s.guide.index > 0 || guideDone(s)) return t;
@@ -42,24 +42,18 @@ function satisfied(until: TourUntil): boolean {
       return s.boxesOpened > 0;
     case 'pendingDone':
       return s.pending === null;
-    case 'summoned':
-      return s.summonCount > 0;
+    case 'drawn':
+      return s.drawn.length > 0;
     case 'revealClosed':
       return !ui.revealing;
-    case 'party':
-      return s.presets.stage.heroes.filter(Boolean).length >= until.count;
-    case 'free':
-      return (s.counters.free ?? 0) > 0;
-    case 'sheet':
-      return ui.sheet === until.sheet;
   }
 }
 
 export function TourOverlay() {
   const tutorial = useGame(nextTutorial);
-  const named = useGame((s) => s.profile.name !== '');
-  const paused = useUi((s) => s.powerSave || s.offline !== null || s.result !== null);
-  const on = tutorial !== null && named && !paused;
+  const intro = useGame((s) => storyCard(s) !== null);
+  const paused = useUi((s) => s.powerSave || s.offline !== null);
+  const on = tutorial !== null && !intro && !paused;
   return on ? <Tour key={tutorial.id} tutorial={tutorial} /> : null;
 }
 

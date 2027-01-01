@@ -47,12 +47,12 @@ export function EquipSheet({ slot, part, onClose }: { slot: number; part: PartId
   const mult = enhanceMult(level);
   return (
     <Sheet
-      title={`${slot + 1}번 슬롯 ${PARTS[part].name}`}
+      title={`${slot + 1}번 자리 ${PARTS[part].name}`}
       onClose={onClose}
       footer={
         <>
           <p className="mb-2 flex items-center justify-between text-[13px] text-bone-dim">
-            <span className="flex items-center gap-1.5"><GameIcon name="stone" size={15} /> 보유 강화석 <b className="text-bone"><Num value={stone} /></b></span>
+            <span className="flex items-center gap-1.5"><GameIcon name="stone" size={15} /> 보유 큐빅 <b className="text-bone"><Num value={stone} /></b></span>
             <span>1강마다 +{Math.round(ENHANCE_BONUS * 100)}%</span>
           </p>
           <div className="flex gap-2">
@@ -87,9 +87,9 @@ export function EquipSheet({ slot, part, onClose }: { slot: number; part: PartId
           ))}
         </dl>
       ) : (
-        <p className="mt-3 text-sm text-bone-dim">도깨비 보따리를 열어 장비를 장착하세요. 강화는 미리 해 둘 수 있습니다.</p>
+        <p className="mt-3 text-sm text-bone-dim">선물 상자를 열어 장비를 갖추세요. 강화는 미리 해 둘 수 있습니다.</p>
       )}
-      <p className="mt-3 text-[13px] leading-relaxed text-bone-mute">장비와 강화는 {slot + 1}번 출격 슬롯에 남습니다. 영웅을 바꿔도 그대로 이어집니다.</p>
+      <p className="mt-3 text-[13px] leading-relaxed text-bone-mute">장비와 강화는 {slot + 1}번 자리에 남습니다. 멤버를 바꿔도 그대로 이어집니다.</p>
     </Sheet>
   );
 }

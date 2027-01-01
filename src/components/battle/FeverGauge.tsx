@@ -4,20 +4,20 @@ import { battleController } from '@/engine/battleController';
 import { useGame } from '@/store/gameStore';
 import { useUi } from '@/store/uiStore';
 
-/** 전투 화면 아래 가장자리의 신명 폭주 게이지. 자동을 끄면 가득 찼을 때 눌러서 터뜨린다. */
+/** 전투 화면 아래 가장자리의 떼창 타임 게이지. 자동을 끄면 가득 찼을 때 눌러서 터뜨린다. */
 export function FeverGauge() {
   const heat = useUi((s) => s.hud.fever);
   const raging = useUi((s) => s.hud.raging);
   const auto = useGame((s) => s.settings.autoFever);
   if (heat < 0) return null;
   const full = heat >= 1 && !raging;
-  const label = raging ? `신명 폭주 ${Math.ceil(heat * FEVER.time)}초` : full && !auto ? '눌러서 폭주!' : '신명 폭주';
+  const label = raging ? `떼창 타임 ${Math.ceil(heat * FEVER.time)}초` : full && !auto ? '눌러서 떼창!' : '떼창 타임';
   return (
     <button
       type="button"
       disabled={!full}
       onClick={() => battleController.ignite()}
-      aria-label={raging ? '신명 폭주 중' : full ? '신명 폭주 터뜨리기' : `신명 폭주 게이지 ${Math.floor(heat * 100)}%`}
+      aria-label={raging ? '떼창 타임 중' : full ? '떼창 타임 터뜨리기' : `떼창 타임 게이지 ${Math.floor(heat * 100)}%`}
       className={`absolute right-[52px] bottom-0 left-[52px] flex h-6 items-end pb-1 ${full && !auto ? 'animate-retry rounded-full' : ''}`}
     >
       <span className="relative h-3 flex-1 overflow-hidden rounded-full bg-black/70 shadow-[inset_0_0_0_1px_rgba(255,190,120,0.28)]">

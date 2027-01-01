@@ -10,7 +10,7 @@ export function AutoForgeSheet({ onClose }: { onClose: () => void }) {
   const set = useGame((s) => s.setAutoForge);
   return (
     <Sheet
-      title="자동 벼리기 설정"
+      title="자동 언박싱 설정"
       onClose={onClose}
       footer={
         <Button
@@ -23,7 +23,7 @@ export function AutoForgeSheet({ onClose }: { onClose: () => void }) {
             onClose();
           }}
         >
-          {auto.on ? '자동 벼리기 멈추기' : box < 1 ? '도깨비 보따리가 없습니다' : '이 조건으로 시작'}
+          {auto.on ? '자동 언박싱 멈추기' : box < 1 ? '선물 상자가 없습니다' : '이 조건으로 시작'}
         </Button>
       }
     >
@@ -33,7 +33,7 @@ export function AutoForgeSheet({ onClose }: { onClose: () => void }) {
         <div className="flex items-center justify-between">
           <div>
             <p className="font-bold">전투력이 오르면 멈춤</p>
-            <p className="text-[13px] text-bone-mute">비교할 슬롯을 고릅니다</p>
+            <p className="text-[13px] text-bone-mute">비교할 자리을 고릅니다</p>
           </div>
           <Toggle on={auto.cpOn} onChange={(cpOn) => set({ cpOn })} label="전투력이 오르면 멈춤" />
         </div>
@@ -44,8 +44,8 @@ export function AutoForgeSheet({ onClose }: { onClose: () => void }) {
             value={auto.scope}
             onChange={(scope) => set({ scope })}
             options={[
-              { value: 'slot', label: '선택한 슬롯만' },
-              { value: 'all', label: '5개 슬롯 전체' },
+              { value: 'slot', label: '선택한 자리만' },
+              { value: 'all', label: '5개 자리 전체' },
             ]}
           />
         )}

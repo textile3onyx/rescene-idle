@@ -5,27 +5,24 @@ import { BASE_PALETTE, type Palette } from './pixelArtKit';
 import { scale2, Sheet, tones, wide, type Rows } from './sheet';
 import { YOKAI, type YokaiArt } from './yokaiParts';
 
-/** 요괴마다 글자가 가리키는 재질. 적지 않은 글자는 아래 공통 색을 쓴다. */
+/** 글자가 가리키는 재질. 생김새마다 달라지는 것만 따로 적는다. */
 function paletteOf(shape: MonsterShape, color: string, accent: string): Palette {
   const dark = tones(color).D;
   const common: Palette = {
     ...BASE_PALETTE,
-    A: color, B: dark, S: '#e8dcc0', T: '#7a4c2a', L: '#6f9a3a', G: '#FFD24C', R: '#D93829', X: accent, Y: '#fff0a0', W: '#FFFDF7', K: '#120e1a', M: '#CFD8E8', m: '#7A8BA8',
+    A: color, B: dark, S: '#f4e2c0', T: '#7a4c2a', L: '#6f9a3a', G: '#FFD24C', R: '#D93829', X: accent, Y: '#fff0a0', W: '#FFFDF7', K: '#120e1a', M: '#CFD8E8', m: '#7A8BA8',
   };
   switch (shape) {
-    case 'oneeye': return { ...common, B: '#e8dcc0' };
-    case 'skullgat': return { ...common, B: accent };
-    case 'imp': return { ...common, B: '#e8a83a' };
-    case 'wraith': return { ...common, B: '#c8324a', S: mix(accent, '#f4f1ea', 0.5) };
-    case 'shroom': return { ...common, B: '#fff4dc', S: accent };
-    case 'jar': return { ...common, B: mix(color, '#f4e2b8', 0.5) };
-    case 'mirror': return { ...common, B: mix(color, accent, 0.45) };
-    case 'duoksini':
-    case 'gatekeeper': return { ...common, B: mix(color, '#0b0a1e', 0.72), T: '#d8923a', G: '#e8dcc0' };
-    case 'imugi': return { ...common, S: mix(accent, '#f4e8c8', 0.45), G: mix(accent, '#ffffff', 0.25) };
-    case 'tree': return { ...common, T: color, L: mix(accent, '#2c4a1c', 0.45), S: '#ecdca8' };
-    case 'monk': return { ...common, B: '#c8402c' };
-    case 'totem': return { ...common, B: mix(color, '#3a1c0c', 0.5) };
+    case 'bear':
+    case 'zipbear': return { ...common, S: mix(color, '#fff4dc', 0.7), B: mix(color, '#ffb0a0', 0.45) };
+    case 'squirrel': return { ...common, B: mix(color, '#3a1c0c', 0.45) };
+    case 'moth': return { ...common, B: '#2a1c30' };
+    case 'gull': return { ...common, B: '#5a6478' };
+    case 'mirrorball': return { ...common, M: mix(color, '#ffffff', 0.6) };
+    case 'worm': return { ...common, T: '#5a4a44' };
+    case 'stamp': return { ...common, R: accent };
+    case 'clock': return { ...common, W: '#fff8e0' };
+    case 'curtain': return { ...common, B: mix(color, '#14060c', 0.55) };
     default: return common;
   }
 }
@@ -69,7 +66,7 @@ export interface YokaiBox {
   wide: number;
 }
 
-/** 보스 자리에 선 작은 요괴는 Scale2x로 도트를 다시 찍어 키운다. 화면의 도트 크기는 그대로다. */
+/** 보스 자리에 선 작은 방해꾼은 Scale2x로 도트를 다시 찍어 키운다. 화면의 도트 크기는 그대로다. */
 const isGrown = (art: YokaiArt, size: number): boolean => size >= 1.8 && art.rows.length < 30;
 
 export function yokaiBox(shape: MonsterShape, size: number): YokaiBox {

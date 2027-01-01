@@ -9,23 +9,26 @@ export interface Palette {
   sky: readonly [string, string, string];
   moon: string;
   far: string;
-  /** 기와와 나무의 실루엣, 달빛을 받는 테 */
+  /** 건물과 나무의 실루엣, 빛을 받는 테 */
   mid: string;
   rim: string;
   ground: string;
   tile: string;
-  /** 반딧불 두 색 */
+  /** 떠다니는 불티 두 색 */
   motes: readonly [string, string];
   /** 떠다니는 입자의 세로 방향. -1 위로, 1 아래로 */
   drift: number;
 }
 
 export const PALETTES: Record<ThemeId, Palette> = {
-  ash: { sky: ['#080C1A', '#172250', '#5a3a78'], moon: '#ffe6a4', far: '#25306a', mid: '#0f1530', rim: '#5a6cb8', ground: '#1c2850', tile: '#40589a', motes: ['#2CE6D8', '#FF7A3A'], drift: -0.6 },
-  frost: { sky: ['#08101f', '#12385f', '#3f9ac0'], moon: '#e9fbff', far: '#235a86', mid: '#0c2038', rim: '#8fdcf4', ground: '#1f4a6c', tile: '#4f8fb8', motes: ['#D8FBFF', '#2CE6D8'], drift: 1 },
-  fungal: { sky: ['#07141a', '#0f3a3c', '#3c8a5a'], moon: '#e6ffb4', far: '#1c5a4a', mid: '#0a211f', rim: '#7ade8a', ground: '#1a4038', tile: '#3f8068', motes: ['#A8F05A', '#2CE6D8'], drift: -0.5 },
-  cathedral: { sky: ['#120c1e', '#3c2350', '#c8743c'], moon: '#ffd27a', far: '#5a3458', mid: '#1c1228', rim: '#f0a860', ground: '#3a2848', tile: '#7a5a7c', motes: ['#FFD24C', '#FF7A3A'], drift: -0.3 },
-  abyss: { sky: ['#0a0618', '#2a1058', '#9a2a80'], moon: '#ff9ac8', far: '#401c74', mid: '#120828', rim: '#b06af0', ground: '#2a1650', tile: '#5c3a98', motes: ['#D48AFF', '#F42C56'], drift: -0.9 },
+  debut: { sky: ['#0c0f24', '#2a2a66', '#8a4a8a'], moon: '#fff0c0', far: '#2c3270', mid: '#141833', rim: '#7a86d8', ground: '#242a55', tile: '#4a5aa0', motes: ['#ffd86a', '#ff8ab0'], drift: -0.5 },
+  bear: { sky: ['#06121a', '#0f3440', '#3a7a5a'], moon: '#f0ffc8', far: '#1a4a40', mid: '#0a1f1c', rim: '#78d088', ground: '#1c3a2c', tile: '#3f7a58', motes: ['#b8f06a', '#ffb347'], drift: -0.5 },
+  gyaru: { sky: ['#1a0a24', '#4a1a5a', '#e0609a'], moon: '#ffd0e8', far: '#5a2468', mid: '#1e0c2a', rim: '#ff8ad0', ground: '#3a1c4a', tile: '#8a4a9a', motes: ['#ff9ae0', '#ffe66a'], drift: -0.7 },
+  saturi: { sky: ['#1a1020', '#5a2a3c', '#f08a4a'], moon: '#ffe0a0', far: '#6a3a4a', mid: '#24141e', rim: '#ffb070', ground: '#40283a', tile: '#8a5a6a', motes: ['#ffc940', '#ff7a3a'], drift: -0.3 },
+  geoje: { sky: ['#08182e', '#14508a', '#58b8d8'], moon: '#f4ffff', far: '#1c5a8a', mid: '#0a2038', rim: '#9ae4f8', ground: '#20486a', tile: '#4a90b8', motes: ['#d8fbff', '#ffe08a'], drift: 0.6 },
+  duo: { sky: ['#10101c', '#2c2c4a', '#6a6a8a'], moon: '#ffeec0', far: '#3a3a5c', mid: '#16161f', rim: '#b0b8d0', ground: '#2c2c40', tile: '#62688a', motes: ['#ffd24c', '#9ad0ff'], drift: -0.2 },
+  silla: { sky: ['#070a1c', '#1a1f58', '#6a4a90'], moon: '#ffe6a4', far: '#262e6c', mid: '#0e1230', rim: '#d4b060', ground: '#1e2650', tile: '#4a5898', motes: ['#ffd86a', '#2ce6d8'], drift: -0.5 },
+  stage: { sky: ['#0a0618', '#2a1058', '#9a2a80'], moon: '#ffffff', far: '#401c74', mid: '#120828', rim: '#ff6ad8', ground: '#2a1650', tile: '#5c3a98', motes: ['#6ae8ff', '#ff6ad8'], drift: -0.9 },
 };
 
 /** 지평선 높이 비율 */
@@ -35,7 +38,206 @@ const NIGHT = ink('#05070f');
 const LIGHT = ink('#fff4d8');
 
 // ── 원경과 중경의 매트릭스 ─────────────────────────────────────
-// K 실루엣 · R 달빛 테 · T 기왓골 · E 단청 · L 불 켜진 창 · W 눈
+// K 실루엣 · R 빛을 받는 테 · T 옅은 면 · E 붉은 장식 · L 불 켜진 창 · W 흰색 · B·Y 그 챕터의 두 빛깔
+
+/** 불 켜진 창이 있는 건물 */
+const BUILDING: Rows = [
+  'RRRRRRRRRRRRRRRR',
+  'KKKKKKKKKKKKKKKK',
+  'KLLKLLKKKKLLKLLK',
+  'KLLKLLKKKKLLKLLK',
+  'KKKKKKKKKKKKKKKK',
+  'KLLKKKKLLKKKKLLK',
+  'KLLKKKKLLKKKKLLK',
+  'KKKKKKKKKKKKKKKK',
+  'KKKKLLKKKKLLKKKK',
+  'KKKKLLKKKKLLKKKK',
+  'KKKKKKKKKKKKKKKK',
+  'KLLKLLKKKKLLKLLK',
+  'KLLKLLKKKKLLKLLK',
+  'KKKKKKKKKKKKKKKK',
+  'KKKKKKKTTKKKKKKK',
+  'KKKKKKKTTKKKKKKK',
+];
+
+/** 안테나를 세운 높은 건물 */
+const TOWER: Rows = [
+  '....R.....',
+  '....K.....',
+  '....K.....',
+  '.RRRRRRRR.',
+  '.KKKKKKKK.',
+  '.KLKKLKKL.',
+  '.KKKKKKKK.',
+  '.KLKKLKKL.',
+  '.KKKKKKKK.',
+  '.KKLKKLKK.',
+  '.KKKKKKKK.',
+  '.KLKKLKKL.',
+  '.KKKKKKKK.',
+  '.KLKKKKLK.',
+  '.KKKKKKKK.',
+  '.KKLKKLKK.',
+  '.KKKKKKKK.',
+  '.KLKKLKKL.',
+  '.KKKKKKKK.',
+  '.KKKKKKKK.',
+];
+
+/** 간판을 단 작은 연습실 */
+const STUDIO: Rows = [
+  '....BBBBBBBBBBBB....',
+  '....BYYBYBYBYYBB....',
+  '....BBBBBBBBBBBB....',
+  '.RRRRRRRRRRRRRRRRRR.',
+  '.KKKKKKKKKKKKKKKKKK.',
+  '.KLLLLLLKKKKLLLLLLK.',
+  '.KLLLLLLKKKKLLLLLLK.',
+  '.KLLLLLLKTTKLLLLLLK.',
+  '.KKKKKKKKTTKKKKKKKK.',
+  '.KKKKKKKKTTKKKKKKKK.',
+];
+
+/** 전깃줄을 인 전봇대 */
+const POLE: Rows = [
+  'RKKKKKKKKR',
+  '....KK....',
+  '.RKKKKKKR.',
+  '....KK....',
+  '....KK....',
+  '....KK....',
+  '....KK....',
+  '....KKL...',
+  '....KK....',
+  '....KK....',
+  '....KK....',
+  '....KK....',
+  '....KK....',
+  '....KK....',
+];
+
+/** 소나무 */
+const PINE = mirror([
+  '......R',
+  '.....RK',
+  '....RKK',
+  '...RKKK',
+  '.....KK',
+  '...RKKK',
+  '..RKKKK',
+  '.RKKKKK',
+  '....KKK',
+  '..RKKKK',
+  '.RKKKKK',
+  'RKKKKKK',
+  '......K',
+  '......K',
+  '......K',
+]);
+
+/** 안에 불을 켠 텐트 */
+const TENT = mirror([
+  '.......R',
+  '......RK',
+  '.....RKK',
+  '....RKKL',
+  '...RKKLL',
+  '..RKKKLL',
+  '.RKKKKLL',
+  'RKKKKKLL',
+]);
+
+/** 하트 네온 간판 */
+const NEON: Rows = [
+  '.EE.EE.',
+  'EEEEEEE',
+  'EEYEEEE',
+  '.EEEEE.',
+  '..EEE..',
+  '...E...',
+  '...K...',
+  '...K...',
+  '...K...',
+  '...K...',
+  '...K...',
+  '..KKK..',
+];
+
+/** 줄무늬 차양을 친 시장 좌판 */
+const STALL: Rows = [
+  'RRRRRRRRRRRRRRRRRR',
+  'EWEWEWEWEWEWEWEWEW',
+  'EWEWEWEWEWEWEWEWEW',
+  '.K..............K.',
+  '.K..LLL...LLL...K.',
+  '.K..LLL...LLL...K.',
+  '.KKKKKKKKKKKKKKKK.',
+  '.KTTTTTTTTTTTTTTK.',
+  '.K..............K.',
+];
+
+/** 등대 */
+const LIGHTHOUSE: Rows = [
+  '....RR....',
+  '...RLLK...',
+  '...RLLK...',
+  '..RKKKKK..',
+  '...RWWK...',
+  '...REEK...',
+  '...RWWK...',
+  '...REEK...',
+  '...RWWK...',
+  '...REEK...',
+  '...RWWK...',
+  '..RKKKKK..',
+  '.RKKKKKKK.',
+];
+
+/** 작은 고깃배 */
+const BOAT: Rows = [
+  '......K.......',
+  '......KR......',
+  '......KLL.....',
+  '......KLL.....',
+  '.R....K.....R.',
+  '.KKKKKKKKKKKK.',
+  '..KTTTTTTTTK..',
+];
+
+/** 갯바위 */
+const ROCK: Rows = [
+  '.....RR......',
+  '...RRKKR.....',
+  '..RKKKKKRR...',
+  '.RKKKKKKKKR..',
+  'RKKKKKKKKKKR.',
+];
+
+/** 셔터를 내린 작업장 */
+const WAREHOUSE: Rows = [
+  '.........RR.........',
+  '......RRRKKRRR......',
+  '...RRRKKKKKKKKRRR...',
+  'RRRKKKKKKKKKKKKKKRRR',
+  'KKKKKKKKKKKKKKKKKKKK',
+  'KKKTTTTTTTTKKKKLLKKK',
+  'KKKTKTKTKTTKKKKLLKKK',
+  'KKKTTTTTTTTKKKKKKKKK',
+  'KKKTKTKTKTTKKKKKKKKK',
+  'KKKTTTTTTTTKKKKKKKKK',
+];
+
+/** 쌓아 둔 나무 상자 */
+const CRATES: Rows = [
+  '...RRRRRR...',
+  '...KTTTTK...',
+  '...KTKKTK...',
+  '...KTTTTK...',
+  'RRRRRRKRRRRR',
+  'KTTTTKKTTTTK',
+  'KTKKTKKTKKTK',
+  'KTTTTKKTTTTK',
+];
 
 /** 기와집. 처마 끝이 들려 있다 */
 const HOUSE = mirror([
@@ -59,74 +261,7 @@ const HOUSE = mirror([
   '.....KKKKKKKKKKKKKKKKKKK',
 ]);
 
-/** 물가의 정자 */
-const PAVILION = mirror([
-  '.............RR',
-  '............RKK',
-  '...........RKWK',
-  '..........RKWWT',
-  '........RRKWTKT',
-  '.R....RRKWWKTKT',
-  'RKRRRRKWWTKTKTK',
-  '.KKKKKKKKKKKKKK',
-  '...EKEKEKEKEKEK',
-  '....KK......KK.',
-  '....KK......KK.',
-  '....KK......KK.',
-  '....KK......KK.',
-  '...KKKKKKKKKKKK',
-  '...K.K.K.K.K.K.',
-  '..KKKKKKKKKKKKK',
-  '....KK......KK.',
-  '....KK......KK.',
-  '....KK......KK.',
-]);
-
-/** 대나무 숲 */
-const BAMBOO: Rows = [
-  '....R.....................',
-  '....K....R........R.......',
-  '..RRK....K...RR...K..R....',
-  '.RKKKRR..K..RKK...K..K....',
-  '....K.KR.KRR.K....KRRK....',
-  '....R....KKK.K.RR.KKKK.R..',
-  '....K..RRK...R.KKRK..K.K..',
-  '..RRK.RKKR...K...KR..RRK..',
-  '.RKKK....K..RK....K..KKK..',
-  '....K....K.RKK.RR.K..K.K..',
-  '....RRR..K...K.KKRR..K.R..',
-  '....KKKR.R...R...KK..R.K..',
-  '....K....K...K....K..K.K..',
-  '.RR.K....KRR.K....K..K.KRR',
-  'RKKRR....KKKRK....R..K.KKK',
-  '...KK....K...K....K..K.K..',
-  '....K....K...K..RRK..R.R..',
-  '....R....R...R.RKKK..K.K..',
-  '....K....K...K....K..K.K..',
-  '....K....K...K....K..K.K..',
-  '....K....K...K....R..K.K..',
-  '....R....K...R....K..R.K..',
-];
-
-/** 갓이 큰 독버섯 */
-const TOADSTOOL = mirror([
-  '......RRRR',
-  '....RRKKKK',
-  '..RRKKLLKK',
-  '.RKKKKLLKK',
-  'RKKLKKKKKK',
-  'KKKKKKKLLK',
-  'KKKKKKKLLK',
-  '.KKKKKKKKK',
-  '...K.K.KKK',
-  '.......RKK',
-  '.......RKK',
-  '.......RKK',
-  '......RKKK',
-  '......RKKK',
-]);
-
-/** 삼층 석탑과 법당 */
+/** 삼층 석탑 */
 const PAGODA = mirror([
   '..........R',
   '..........R',
@@ -153,63 +288,104 @@ const PAGODA = mirror([
   '..KKKKKKKKK',
 ]);
 
-/** 저승 어귀의 홍살문 */
-const GATE = mirror([
-  '...........R...R...R',
-  '...R...R...K...K...K',
-  '...K...K...K...K...K',
-  '.RRKRRRKRRRKRRRKRRRK',
-  '.EEEEEEEEEEEEEEEEEEE',
-  '...K...K...K...K...K',
-  '...K...K...K...K...K',
-  '.EEEEEEEEEEEEEEEEEEE',
-  '.....RKK............',
-  '.....RKK............',
-  '.....REE............',
-  '.....REE............',
-  '.....REE............',
-  '.....REE............',
-  '.....REE............',
-  '.....REE............',
-  '.....REE............',
-  '.....REE............',
-  '.....REE............',
-  '.....REE............',
-  '.....RKK............',
-  '....RKKK............',
+/** 병 모양으로 쌓아 올린 돌탑 */
+const STONE_TOWER = mirror([
+  '...RKKK',
+  '...RKKK',
+  '....RKK',
+  '....RKK',
+  '....RLL',
+  '...RKLL',
+  '...RKKK',
+  '..RKKKK',
+  '..RKKKK',
+  '.RKKKKK',
+  '.RKKKKK',
+  'RKKKKKK',
+  'RKKKKKK',
+  'KKKKKKK',
 ]);
 
-/** 마른 고목 */
-const DEADTREE: Rows = [
-  '..R........R....',
-  '..K...R....K..R.',
-  '..KR..K...RK..K.',
-  '...K.RK...K..RK.',
-  '.R.KRK..R.K.RK..',
-  '.KR.KK..KRKRK...',
-  '..KK.KR..KKK....',
-  '...KKRKRRKK.....',
-  '.....KKKKK......',
-  '......RKK.......',
-  '......RKK.......',
-  '......RKK.......',
-  '......RKKK......',
-  '.....RKKKK......',
-  '....RKKK.KK.....',
+/** 둥근 옛 무덤 */
+const MOUND = mirror([
+  '.........RRRR',
+  '......RRRKKKK',
+  '....RRKKKKKKK',
+  '..RRKKKKKKKKK',
+  '.RKKKKKKKKKKK',
+  'RKKKKKKKKKKKK',
+]);
+
+/** 조명을 단 철골 기둥 */
+const TRUSS: Rows = [
+  'RRRRRRRR',
+  'KYKKKKBK',
+  'KKKKKKKK',
+  '.K.KK.K.',
+  '.KK..KK.',
+  '.K.KK.K.',
+  '.KK..KK.',
+  '.K.KK.K.',
+  '.KK..KK.',
+  '.K.KK.K.',
+  '.KK..KK.',
+  '.K.KK.K.',
+  '.KK..KK.',
+  '.K.KK.K.',
+  '.KK..KK.',
+  '.K.KK.K.',
+  '.KKKKKK.',
+];
+
+/** 겹쳐 쌓은 스피커 */
+const SPEAKER: Rows = [
+  'RRRRRRRR',
+  'KKKKKKKK',
+  'KKTTTTKK',
+  'KTTKKTTK',
+  'KTTKKTTK',
+  'KKTTTTKK',
+  'KKKKKKKK',
+  'KKTTTTKK',
+  'KTTKKTTK',
+  'KTTKKTTK',
+  'KKTTTTKK',
+  'KKKKKKKK',
+];
+
+/** 무대 뒤의 큰 화면 */
+const SCREEN: Rows = [
+  'RRRRRRRRRRRRRRRRRRRRRR',
+  'KKKKKKKKKKKKKKKKKKKKKK',
+  'KBBBBBBBBBBBBBBBBBBBBK',
+  'KBBBBYYBBBBBBBBYYBBBBK',
+  'KBBBYYYYBBBBBBYYYYBBBK',
+  'KBBBBYYBBBBBBBBYYBBBBK',
+  'KBBBBBBBBYYYYBBBBBBBBK',
+  'KBBBBBBBBBYYBBBBBBBBBK',
+  'KBBBBBBBBBBBBBBBBBBBBK',
+  'KKKKKKKKKKKKKKKKKKKKKK',
+  '...KK..............KK.',
+  '...KK..............KK.',
+  '...KK..............KK.',
+  '...KK..............KK.',
 ];
 
 interface Prop {
   rows: Rows;
-  /** 청사초롱을 매다는 자리(매트릭스 좌표) */
+  /** 등불을 매다는 자리(매트릭스 좌표) */
   hang?: readonly (readonly [number, number])[];
 }
 
 const PROPS: Record<ThemeId, readonly Prop[]> = {
-  ash: [{ rows: HOUSE, hang: [[3, 9], [44, 9], [24, 10]] }, { rows: HOUSE, hang: [[4, 9], [43, 9]] }, { rows: DEADTREE, hang: [[11, 5]] }],
-  frost: [{ rows: PAVILION, hang: [[2, 8], [27, 8]] }, { rows: DEADTREE }, { rows: HOUSE, hang: [[3, 9], [44, 9]] }],
-  fungal: [{ rows: BAMBOO, hang: [[8, 10]] }, { rows: TOADSTOOL }, { rows: BAMBOO }, { rows: PAVILION, hang: [[2, 8], [27, 8]] }],
-  cathedral: [{ rows: PAGODA, hang: [[1, 17], [20, 17]] }, { rows: HOUSE, hang: [[3, 9], [44, 9]] }, { rows: DEADTREE }],
-  abyss: [{ rows: GATE, hang: [[10, 8], [29, 8]] }, { rows: DEADTREE, hang: [[2, 8]] }, { rows: PAGODA, hang: [[1, 17], [20, 17]] }],
+  debut: [{ rows: STUDIO }, { rows: TOWER }, { rows: BUILDING }, { rows: POLE }],
+  bear: [{ rows: PINE }, { rows: TENT, hang: [[7, 1]] }, { rows: PINE }, { rows: PINE }],
+  gyaru: [{ rows: BUILDING }, { rows: NEON }, { rows: TOWER }, { rows: NEON }],
+  saturi: [{ rows: STALL }, { rows: POLE }, { rows: BUILDING }, { rows: STALL }],
+  geoje: [{ rows: LIGHTHOUSE }, { rows: ROCK }, { rows: BOAT }, { rows: ROCK }],
+  duo: [{ rows: WAREHOUSE }, { rows: CRATES }, { rows: POLE }, { rows: CRATES }],
+  silla: [{ rows: MOUND }, { rows: STONE_TOWER }, { rows: HOUSE, hang: [[3, 9], [44, 9]] }, { rows: PAGODA, hang: [[1, 17], [20, 17]] }],
+  stage: [{ rows: TRUSS }, { rows: SCREEN }, { rows: TRUSS }, { rows: SPEAKER }],
 };
 
 // ── 하늘 ───────────────────────────────────────────────────
@@ -223,7 +399,7 @@ function bands(g: Grid, y0: number, y1: number, stops: readonly Ink[]): void {
   }
 }
 
-/** 보름달의 얼룩. 방아 찧는 옥토끼처럼 보이게 놓는다 */
+/** 보름달의 얼룩 */
 const MARIA: Rows = [
   '...............',
   '......dd.d.....',
@@ -302,7 +478,7 @@ function buildGround(theme: ThemeId, w: number, h: number): Grid {
   const rng = mulberry32(theme.length * 53 + 5);
   bands(g, y0 + 1, h, [blend(base, rim, 0.2), base, blend(base, NIGHT, 0.3), blend(base, NIGHT, 0.55)]);
   for (let y = 0; y < y0 + 1; y++) for (let x = 0; x < w; x++) g.d[y * w + x] = 0;
-  // 마당 끝의 장대석
+  // 바닥이 시작되는 턱
   for (let x = 0; x < w; x++) {
     g.set(x, y0, blend(base, rim, 0.75));
     g.set(x, y0 + 1, x % 12 === 0 ? blend(base, NIGHT, 0.6) : blend(base, rim, 0.35));
@@ -334,7 +510,7 @@ export interface Backdrop {
   far: Grid;
   mid: Grid;
   ground: Grid;
-  /** 중경에 매달린 청사초롱의 고리 자리 */
+  /** 중경에 매달린 등불의 고리 자리 */
   lanterns: { x: number; y: number }[];
 }
 
@@ -353,7 +529,8 @@ export function buildBackdrop(theme: ThemeId, w: number, h: number): Backdrop {
   const lanterns: { x: number; y: number }[] = [];
   const c = ink(p.mid);
   const pal: Record<string, Ink> = {
-    K: c, R: ink(p.rim), T: blend(c, ink(p.rim), 0.28), E: blend(c, ink('#D93829'), 0.62), L: ink('#FFB347'), W: ink('#e9fbff'),
+    K: c, R: ink(p.rim), T: blend(c, ink(p.rim), 0.28), E: blend(c, ink('#D93829'), 0.62), L: ink('#FFB347'), W: blend(c, ink('#e9fbff'), 0.8),
+    B: blend(c, ink(p.motes[0]), 0.7), Y: blend(c, ink(p.motes[1]), 0.8),
   };
   const rng = mulberry32(theme.length * 977 + 11);
   const props = PROPS[theme];
@@ -375,7 +552,7 @@ export function buildBackdrop(theme: ThemeId, w: number, h: number): Backdrop {
   return { sky: buildSky(theme, w, h), far, mid, ground: buildGround(theme, span, h), lanterns };
 }
 
-// ── 청사초롱 ────────────────────────────────────────────────
+// ── 등불 ──────────────────────────────────────────────────
 const LANTERN: readonly Rows[] = [
   ['...T...', '..GGG..', '.RFFFR.', 'RFYYYFR', 'RYWWWYR', 'RFYYYFR', '.JFFFJ.', '..GGG..', '...R...', '...R...'],
   ['...T...', '...GGG.', '..RFFFR', '.RFYYYF', '.RYWWWY', '.RFYYYF', '..JFFFJ', '...GGG.', '....R..', '.....R.'],
@@ -389,14 +566,14 @@ export function lanternArt(sway: 0 | 1 | 2): HTMLCanvasElement {
 }
 
 // ── 진형 타일 ───────────────────────────────────────────────
-/** 열마다 새긴 오행: 후열 화(火), 중열 금(金), 전열 토(土) */
+/** 열마다 새긴 무늬: 후열 반짝임, 중열 하트, 전열 방패 */
 const MARKS: Record<0 | 1 | 2, { rows: Rows; color: string }> = {
-  0: { rows: ['..X..', '.X.X.', 'X.X.X'], color: '#FF7A3A' },
-  1: { rows: ['..X..', '.X.X.', '..X..'], color: '#FFC940' },
-  2: { rows: ['XXXXX', 'X.X.X', 'XXXXX'], color: '#2CE6D8' },
+  0: { rows: ['X.X.X', '.XXX.', 'X.X.X'], color: '#FF7A3A' },
+  1: { rows: ['.X.X.', 'XXXXX', '..X..'], color: '#FFC940' },
+  2: { rows: ['XXXXX', 'X.X.X', '.XXX.'], color: '#2CE6D8' },
 };
 
-/** 마당에 깐 청석 한 장. 윗면·앞면이 있고, 열마다 오행 문양을 새긴다. */
+/** 바닥에 깐 발판 한 장. 윗면·앞면이 있고, 열마다 무늬를 새긴다. */
 export function stoneTile(theme: ThemeId, w: number, h: number, column: 0 | 1 | 2, foe: boolean): Grid {
   const p = PALETTES[theme];
   const g = new Grid(w + 4, h + 2);
@@ -414,35 +591,4 @@ export function stoneTile(theme: ThemeId, w: number, h: number, column: 0 | 1 | 
   const mark = blend(top, ink(color), foe ? 0.35 : 0.62);
   g.stamp(2 + Math.floor((w - 5) / 2), Math.max(1, Math.floor((h - 3) / 2)), rows, { X: mark });
   return g;
-}
-
-/** bg_night의 돌마당 위에 얹는 청석 발판. 바닥 그림이 비치도록 옅게 깔고 테두리와 오행 문양만 또렷하게 새긴다. m은 도트 하나를 나눈 칸 수 */
-export function stonePad(w: number, h: number, m: number, column: 0 | 1 | 2, foe: boolean): HTMLCanvasElement {
-  const [W, H] = [Math.round(w * m), Math.round(h * m)];
-  const slant = Math.round(H * 0.32);
-  const out = document.createElement('canvas');
-  out.width = W + slant;
-  out.height = H + 1;
-  const ctx = out.getContext('2d');
-  if (!ctx) return out;
-  const face = foe ? '214,120,132' : '142,178,232';
-  for (let y = 0; y < H; y++) {
-    const off = Math.round((1 - y / H) * slant);
-    const x = foe ? slant - off : off;
-    ctx.fillStyle = `rgba(${face},${y === 0 ? 0.62 : 0.16 + 0.1 * (y / H)})`;
-    ctx.fillRect(x, y, W, 1);
-    ctx.fillStyle = `rgba(${face},0.5)`;
-    ctx.fillRect(x, y, 1, 1);
-    ctx.fillStyle = 'rgba(4,7,18,0.55)';
-    ctx.fillRect(x + W - 1, y, 1, 1);
-  }
-  ctx.fillStyle = 'rgba(4,7,18,0.5)';
-  ctx.fillRect(foe ? slant : 0, H, W, 1);
-  const { rows, color } = MARKS[column];
-  ctx.globalAlpha = foe ? 0.4 : 0.7;
-  ctx.fillStyle = color;
-  const unit = Math.max(1, Math.round(H / 11));
-  const [x0, y0] = [Math.round((out.width - 5 * unit) / 2), Math.round((H - rows.length * unit) / 2)];
-  rows.forEach((row, j) => [...row].forEach((c, i) => c === 'X' && ctx.fillRect(x0 + i * unit, y0 + j * unit, unit, unit)));
-  return out;
 }

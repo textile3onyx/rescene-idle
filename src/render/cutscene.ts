@@ -5,7 +5,6 @@ import { drawSmear, newParticle, newSmear, Pool } from './fx';
 import type { PoseId } from './heroSprite';
 import { blend, dither, Grid, ink, toCanvas } from './pixel';
 import { ELEMENT_PALETTES } from './pixelArtKit';
-import { backgroundImage } from './spriteAssets';
 import { drawFrame, eyesOf, heroFigure, KIT, shade, wispFrames, type KitElement } from './sprites';
 import { dot, pixelBolt, pixelDisc, pixelFlame, pixelLine } from './vfx';
 
@@ -14,7 +13,7 @@ type Ctx = CanvasRenderingContext2D;
 /** 장면의 박자(초). 암전 → 섬광 → 실루엣 → 일격과 함께 본색 → 이름과 대사 */
 export const SCENE = { slash: 0.18, shape: 0.55, wind: 1.05, strike: 1.45, title: 1.75, line: 2.05, end: 3.6 } as const;
 
-/** 도트 영웅을 키우는 배수. 장면의 도트 하나가 3픽셀이라 화면에서는 여섯 배가 된다. */
+/** 도트 멤버를 키우는 배수. 장면의 도트 하나가 3픽셀이라 화면에서는 여섯 배가 된다. */
 const ZOOM = 2;
 /** 발밑에서 가슴까지의 높이 */
 const CHEST = 24;
@@ -31,7 +30,7 @@ interface Mote {
 const wrap = (v: number, n: number) => ((v % n) + n) % n;
 const easeOut = (p: number) => 1 - (1 - p) ** 3;
 
-/** 처음 만난 고등급 영웅의 등장 장면. 도트 버퍼에 그리고, 소리를 낼 순간을 알려 준다. */
+/** 새로 합류한 멤버의 등장 장면. 도트 버퍼에 그리고, 소리를 낼 순간을 알려 준다. */
 export class CutsceneShow {
   t = 0;
   private shake = 0;
@@ -74,7 +73,7 @@ export class CutsceneShow {
     ctx.fillStyle = '#04060f';
     ctx.fillRect(0, 0, w, h);
     if (t >= SCENE.shape) {
-      const back = (this.back ??= this.nightBack(w, h, cx, foot, ctx.getTransform().a) ?? this.paintBack(w, h, cx, foot - CHEST));
+      const back = (this.back ??= this.paintBack(w, h, cx, foot - CHEST));
       ctx.drawImage(lit ? back.lit : back.dark, 0, 0, w, h);
       const power = lit ? 1 : 0.35 * ((t - SCENE.shape) / (SCENE.strike - SCENE.shape));
       this.scenery(ctx, this.scene.scenery, w, h, foot, power, false);
@@ -193,7 +192,7 @@ export class CutsceneShow {
     const pose = this.pose();
     const rise = this.t < SCENE.wind ? Math.round((1 - easeOut(Math.min(1, (this.t - SCENE.shape) / 0.35))) * 12) : 0;
     const at = x + (pose === 'smear0' || pose === 'smear1' ? 7 : pose === 'wind1' ? -4 : 0);
-    const f = heroFigure(this.id, pose, ZOOM, ctx.getTransform().a);
+    const f = heroFigure(this.id, undefined, pose, ZOOM);
     if (lit) this.drawWisps(ctx, x, y);
     // 뒤에서 비치는 속성색 테두리
     const rim = shade(f, lit ? this.lite : this.scene.color);
@@ -202,7 +201,7 @@ export class CutsceneShow {
     if (lit || pose.startsWith('wind')) return;
     // 어둠 속에서 먼저 눈만 켜진다.
     const glare = Math.min(1, (this.t - SCENE.shape) / 0.25);
-    for (const e of eyesOf(this.id, f)) {
+    for (const e of eyesOf(f)) {
       ctx.fillStyle = this.scene.color;
       dot(ctx, at + e.x - 1, y + rise + e.y - 1, e.w + 2, 4 * glare);
       ctx.fillStyle = '#FFFFFF';
@@ -210,7 +209,7 @@ export class CutsceneShow {
     }
   }
 
-  /** 본색이 드러나면 도깨비불이 튀어나와 둘레를 맴돈다. */
+  /** 본색이 드러나면 불빛이 튀어나와 둘레를 맴돈다. */
   private drawWisps(ctx: Ctx, x: number, y: number): void {
     const art = wispFrames(this.el);
     const open = easeOut(Math.min(1, (this.t - SCENE.strike) / 0.5));
@@ -219,38 +218,6 @@ export class CutsceneShow {
       const img = art[Math.floor(this.t * 8 + i) % 2];
       if (img) ctx.drawImage(img, Math.round(x + Math.cos(a) * 42 * open) - 4, Math.round(y - 26 + Math.sin(a * 1.4) * 22 * open) - 4, 8, 8);
     }
-  }
-
-  /** bg_night의 밤거리를 속성색으로 물들인 배경. 돌마당의 뒤쪽 모서리를 발밑에 맞춘다. 시트가 없으면 null */
-  private nightBack(w: number, h: number, cx: number, foot: number, px: number): { dark: HTMLCanvasElement; lit: HTMLCanvasElement } | null {
-    const src = backgroundImage();
-    if (!src) return null;
-    const { color, deep } = this.scene;
-    const paint = (wash: string, glow: string, reach: number, veil: number) => {
-      const out = document.createElement('canvas');
-      out.width = Math.round(w * px);
-      out.height = Math.round(h * px);
-      const g = out.getContext('2d');
-      if (!g) return out;
-      const [W, H, y0] = [out.width, out.height, foot * px];
-      const k = Math.max(y0 / (src.naturalHeight * 0.788), W / src.naturalWidth);
-      g.imageSmoothingEnabled = k < 1;
-      g.drawImage(src, W * 0.5 - src.naturalWidth * k * 0.57, y0 - src.naturalHeight * k * 0.788, src.naturalWidth * k, src.naturalHeight * k);
-      g.globalCompositeOperation = 'multiply';
-      g.fillStyle = wash;
-      g.fillRect(0, 0, W, H);
-      g.globalCompositeOperation = 'screen';
-      const halo = g.createRadialGradient(cx * px, (foot - CHEST) * px, 0, cx * px, (foot - CHEST) * px, W * reach);
-      halo.addColorStop(0, glow);
-      halo.addColorStop(1, `${glow.slice(0, 7)}00`);
-      g.fillStyle = halo;
-      g.fillRect(0, 0, W, H);
-      g.globalCompositeOperation = 'source-over';
-      g.fillStyle = `rgba(4,6,15,${veil})`;
-      g.fillRect(0, 0, W, H);
-      return out;
-    };
-    return { dark: paint(deep, `${color}40`, 0.6, 0.45), lit: paint(mix(color, '#ffffff', 0.42), `${color}c0`, 0.95, 0) };
   }
 
   private paintBack(w: number, h: number, cx: number, cy: number): { dark: HTMLCanvasElement; lit: HTMLCanvasElement } {

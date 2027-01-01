@@ -1,6 +1,6 @@
 import { alpha, mix } from '../lib/color';
 import { dither, Grid, ink, toCanvas } from './pixel';
-import { dot, pixelBolt, pixelFlame, pixelLine, pixelRing } from './vfx';
+import { dot, pixelBolt, pixelLine, pixelRing } from './vfx';
 
 /** 소환진이 품을 수 있는 빛의 단계: 흰빛 → 파랑 → 보라 → 금빛 번개 → 진홍 */
 export const CHARGE_COLORS = ['#f4f1ea', '#4db4ff', '#c07aff', '#ffc940', '#f42c56'] as const;
@@ -164,8 +164,18 @@ export class SummonCircle {
         pixelBolt(ctx, cx + Math.cos(a) * R * 0.2, cy + Math.sin(a) * R * 0.2, cx + Math.cos(a) * R * far, cy + Math.sin(a) * R * far, color, 1, seed);
       }
     }
-    // 가운데에서 타오르는 불씨
-    pixelFlame(ctx, cx, cy + R * 0.42, R * 0.52, R * 0.95, this.t * 0.8, 0.45 + fade * 0.55);
+    // 가운데에서 숨 쉬는 네 갈래 별빛
+    const beat = this.calm ? 1 : 0.86 + 0.14 * Math.sin(this.t * 6);
+    const size = Math.max(3, Math.round(R * 0.4 * beat * (0.5 + fade * 0.5)));
+    const edge = size ** 0.62;
+    for (let dy = -size; dy <= size; dy++) {
+      for (let dx = -size; dx <= size; dx++) {
+        const d = (Math.abs(dx) ** 0.62 + Math.abs(dy) ** 0.62) / edge;
+        if (d > 1) continue;
+        ctx.fillStyle = d < 0.55 ? '#fff6e4' : d < 0.8 ? mix(color, '#fff6e4', 0.45) : color;
+        dot(ctx, cx + dx, cy + dy);
+      }
+    }
     this.drawShards(ctx, dt);
 
     const white = this.bursting >= 0 ? Math.min(1, this.bursting / 0.4) : this.flash * 0.7;

@@ -1,7 +1,7 @@
 import type { PersistStorage, StorageValue } from 'zustand/middleware';
 import type { SaveState } from './types';
 
-export const SAVE_KEY = 'ashen-expedition-save';
+export const SAVE_KEY = 'rescene-idle-save';
 const WRITE_DELAY = 1200;
 
 let queued: { name: string; value: StorageValue<SaveState> } | null = null;

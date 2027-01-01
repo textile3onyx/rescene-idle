@@ -1,6 +1,5 @@
 import { Moon } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { DUNGEON_IDS } from '@/data/dungeons';
 import { battleController } from '@/engine/battleController';
 import { formatNumber } from '@/lib/format';
 import { play } from '@/core/sound';
@@ -12,22 +11,19 @@ import { GameIcon, type CurrencyIcon } from '../ui/GameIcon';
 import { Sheet } from '../ui/Sheet';
 import { Segmented, Toggle } from '../ui/bits';
 
-type Cheat = 'dia' | 'box' | 'gold' | 'haste' | 'keys' | 'misc' | 'online';
+type Cheat = 'box' | 'gold' | 'misc' | 'letter' | 'chapter';
 const CHEATS: { kind: Cheat; icon: CurrencyIcon; label: string; done: string }[] = [
-  { kind: 'dia', icon: 'dia', label: '여의주 +100,000', done: '여의주 100,000개를 받았습니다.' },
-  { kind: 'box', icon: 'box', label: '도깨비 보따리 +500', done: '도깨비 보따리 500개를 받았습니다.' },
-  { kind: 'gold', icon: 'gold', label: '엽전 대량 획득', done: '엽전을 대량으로 받았습니다.' },
-  { kind: 'haste', icon: 'haste', label: '풀무질 부적 +100개', done: '풀무질 부적 100개를 받았습니다.' },
-  { kind: 'keys', icon: 'key', label: '일일 열쇠 충전', done: '던전 열쇠와 결투장 횟수를 채웠습니다.' },
-  { kind: 'misc', icon: 'scroll', label: '연구·강화 재화', done: '병법서, 강화석, 소환권, 교환소와 문파 재화를 모두 받았습니다.' },
-  { kind: 'online', icon: 'exp', label: '접속 1시간·처치 3천', done: '오늘 접속 시간이 1시간, 처치가 3,000마리 늘었습니다.' },
+  { kind: 'box', icon: 'box', label: '선물 상자 +500', done: '선물 상자 500개를 받았습니다.' },
+  { kind: 'gold', icon: 'gold', label: '하트 대량 획득', done: '하트를 잔뜩 받았습니다.' },
+  { kind: 'misc', icon: 'scroll', label: '노트·큐빅·필름·단축권', done: '연습 노트, 큐빅, 추억 필름, 시간 단축권을 받았습니다.' },
+  { kind: 'letter', icon: 'letter', label: '팬레터 +200', done: '합류한 멤버 모두에게 팬레터 200통이 왔습니다.' },
+  { kind: 'chapter', icon: 'exp', label: '다음 장으로 건너뛰기', done: '다음 장의 첫 스테이지로 넘어갔습니다.' },
 ];
 
 export function SettingsSheet() {
   const settings = useGame((s) => s.settings);
   const set = useGame((s) => s.setSettings);
   const cheat = useGame((s) => s.cheat);
-  const keys = useGame((s) => DUNGEON_IDS.map((id) => s.dungeons[id].keys).join(' · '));
   const toast = useUi((s) => s.toast);
   const [arming, setArming] = useState<'wipe' | 'restart' | null>(null);
   const close = () => useUi.setState({ sheet: null });
@@ -81,16 +77,16 @@ export function SettingsSheet() {
           <Toggle on={settings.effects} onChange={(effects) => set({ effects })} label="전투 이펙트" />
         </div>
         <div className="flex items-center justify-between gap-3">
-          <span><span className="font-bold">신명 폭주 자동 발동</span><span className="block text-[13px] text-bone-mute">끄면 게이지를 눌러 원하는 때에 터뜨립니다</span></span>
-          <Toggle on={settings.autoFever} onChange={(autoFever) => set({ autoFever })} label="신명 폭주 자동 발동" />
+          <span><span className="font-bold">떼창 타임 자동 발동</span><span className="block text-[13px] text-bone-mute">끄면 게이지를 눌러 원하는 때에 터뜨립니다</span></span>
+          <Toggle on={settings.autoFever} onChange={(autoFever) => set({ autoFever })} label="떼창 타임 자동 발동" />
         </div>
         <div className="flex items-center justify-between gap-3">
-          <span><span className="font-bold">소환 연출 자동 스킵</span><span className="block text-[13px] text-bone-mute">결과 화면으로 바로 넘어갑니다</span></span>
-          <Toggle on={settings.skipSummon} onChange={(skipSummon) => set({ skipSummon })} label="소환 연출 자동 스킵" />
+          <span><span className="font-bold">뽑기 연출 건너뛰기</span><span className="block text-[13px] text-bone-mute">결과 화면으로 바로 넘어갑니다</span></span>
+          <Toggle on={settings.skipSummon} onChange={(skipSummon) => set({ skipSummon })} label="뽑기 연출 건너뛰기" />
         </div>
         <div className="flex items-center justify-between gap-3">
-          <span><span className="font-bold">최초 획득 등장 장면</span><span className="block text-[13px] text-bone-mute">처음 얻은 UR·SSR 영웅의 전용 장면을 봅니다</span></span>
-          <Toggle on={settings.cutscene} onChange={(cutscene) => set({ cutscene })} label="최초 획득 등장 장면" />
+          <span><span className="font-bold">멤버 등장 장면</span><span className="block text-[13px] text-bone-mute">멤버가 합류할 때 전용 장면을 봅니다</span></span>
+          <Toggle on={settings.cutscene} onChange={(cutscene) => set({ cutscene })} label="멤버 등장 장면" />
         </div>
         <p className="mt-1.5 font-bold">데미지 텍스트</p>
         <Segmented
@@ -104,11 +100,11 @@ export function SettingsSheet() {
       </div>
 
       <section className="mt-5">
-        <h3 className="font-display text-base font-bold">개발자 테스트 치트</h3>
-        <p className="mt-0.5 text-[13px] text-bone-mute">누를 때마다 바로 지급됩니다. 던전 열쇠 현재 {keys}</p>
+        <h3 className="font-display text-base font-bold">테스트 도구</h3>
+        <p className="mt-0.5 text-[13px] text-bone-mute">확인용입니다. 누를 때마다 바로 적용됩니다.</p>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {CHEATS.map((c) => (
-            <Button key={c.kind} className="!justify-start !px-3 text-left !text-[13px]" sfx="coin" onClick={() => { cheat(c.kind); toast(c.done, 'good'); }}>
+            <Button key={c.kind} className="!justify-start !px-3 text-left !text-[13px]" sfx="coin" onClick={() => { cheat(c.kind); if (c.kind === 'chapter') battleController.restart(); toast(c.done, 'good'); }}>
               <GameIcon name={c.icon} size={20} />
               {c.label}
             </Button>
@@ -134,20 +130,20 @@ export function SettingsSheet() {
             if (arming !== 'restart') return setArming('restart');
             cheat('restart');
             battleController.restart();
-            useUi.setState({ sheet: null, tab: 'forge', growthView: 'gold', fieldView: 'daily', summonView: 'normal', shopView: 'deals', anvilOpen: false, enhanceOpen: false, result: null, gained: null });
+            useUi.setState({ sheet: null, tab: 'forge', growthView: 'gold', anvilOpen: false, enhanceOpen: false, gained: null });
           }}
         >
-          {arming === 'restart' ? '한 번 더 누르면 무일푼으로 돌아갑니다' : '튜토리얼 처음부터 리셋'}
+          {arming === 'restart' ? '한 번 더 누르면 첫 영상 전으로 돌아갑니다' : '처음부터 다시 시작'}
         </Button>
         <Button
           variant="danger"
           className="mt-2 w-full"
           onClick={() => (arming === 'wipe' ? wipeSave() : setArming('wipe'))}
         >
-          {arming === 'wipe' ? '한 번 더 누르면 모든 진행이 지워집니다' : '세이브 초기화'}
+          {arming === 'wipe' ? '한 번 더 누르면 모든 진행이 지워집니다' : '저장 지우기'}
         </Button>
       </section>
-      <p className="mt-4 text-[13px] text-bone-mute">진행 상황은 이 브라우저에만 자동으로 저장됩니다.</p>
+      <p className="mt-4 text-[13px] break-keep text-bone-mute">진행 상황은 이 브라우저에만 자동으로 저장됩니다. 팬이 만든 비공식 게임이고, 결제도 광고도 없습니다.</p>
     </Sheet>
   );
 }

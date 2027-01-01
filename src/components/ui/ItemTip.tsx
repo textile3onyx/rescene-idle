@@ -7,11 +7,9 @@ import { useUi } from '@/store/uiStore';
 import { PixelIcon } from './PixelIcon';
 import { Num } from './bits';
 
-/** 지금 가진 수. 던전 열쇠는 던전마다 따로라서, 경험치는 상단 막대가 있어서 적지 않는다. */
+/** 지금 가진 수. 경험치는 상단 막대가 있고 팬레터는 받는 즉시 멤버에게 가므로 적지 않는다. */
 const HELD: Partial<Record<ItemId, (s: GameState) => number>> = {
-  gold: (s) => s.gold, dia: (s) => s.dia, box: (s) => s.box, ticket: (s) => s.ticket, stone: (s) => s.stone, scroll: (s) => s.scroll,
-  memory: (s) => s.memory, haste: (s) => s.haste, guildCoin: (s) => s.guild.coin, pickup: (s) => s.pickup, duel: (s) => s.coin,
-  essence: (s) => s.essence, mileage: (s) => s.mileage, pickSR: (s) => s.picks.SR, pickSSR: (s) => s.picks.SSR, pickUR: (s) => s.picks.UR,
+  gold: (s) => s.gold, box: (s) => s.box, stone: (s) => s.stone, scroll: (s) => s.scroll, memory: (s) => s.memory, haste: (s) => s.haste,
 };
 
 const PRESSABLE = 'button, a, input, label, [role="button"]';
@@ -147,7 +145,7 @@ export function ItemTip() {
   return tip && <ItemCard key={tip.id} tip={tip} />;
 }
 
-/** 벼리기 화면의 장비 칸과 창의 틀을 그대로 쓴다: 금테 처마, 아이템 색 칸에 담긴 도트 그림, 명조 이름. */
+/** 언박싱 화면의 장비 칸과 창의 틀을 그대로 쓴다: 금테, 아이템 색 칸에 담긴 도트 그림, 명조 이름. */
 function ItemCard({ tip }: { tip: Tip }) {
   const box = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<{ left: number; top: number; tail: number; below: boolean } | null>(null);

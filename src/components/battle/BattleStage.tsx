@@ -1,8 +1,5 @@
-import { RAID } from '@/data/guild';
-import { FastForward, Flag, SkipForward, Skull, Timer } from 'lucide-react';
+import { FastForward, Flag, Skull, Timer } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { Broadcast } from '../chat/Broadcast';
-import { useFormat } from '../ui/bits';
 import { DamageMeterPanel } from './DamageMeterPanel';
 import { FeverGauge } from './FeverGauge';
 import { BOSS_TIER, bossTier, stageLabel, themeOf, wavesFor } from '@/data/stages';
@@ -39,7 +36,7 @@ function StageHud() {
   const setAutoBoss = useGame((s) => s.setAutoBoss);
   const need = wavesFor(stage);
   const ready = waves >= need;
-  // 보스에게 진 뒤에는 사냥을 반복한다. 다시 도전할 수 있다는 것을 반짝여 알린다.
+  // 보스에게 진 뒤에는 같은 자리를 반복한다. 다시 도전할 수 있다는 것을 반짝여 알린다.
   const retry = ready && !autoBoss;
   const tier = BOSS_TIER[bossTier(stage)].name;
   return (
@@ -49,7 +46,7 @@ function StageHud() {
           <span className="text-[19px]">{stageLabel(stage)}</span>
           <span className="truncate text-[13px] text-bone-dim">{themeOf(stage).name}</span>
         </p>
-        <div className="mt-2 flex w-[132px] gap-[3px]" role="progressbar" aria-label="웨이브" aria-valuenow={waves} aria-valuemin={0} aria-valuemax={need}>
+        <div className="mt-2 flex w-[132px] gap-[3px]" role="progressbar" aria-label="방해꾼 무리" aria-valuenow={waves} aria-valuemin={0} aria-valuemax={need}>
           {Array.from({ length: need }, (_, i) => (
             <span key={i} className={`h-1.5 flex-1 ${i < waves ? 'bg-ember shadow-[inset_0_-2px_0_rgba(120,30,0,0.5)]' : 'bg-black/60'}`} />
           ))}
@@ -73,18 +70,13 @@ function StageHud() {
 
 function BossHud() {
   const hud = useUi((s) => s.hud);
-  const special = hud.mode !== 'boss';
-  const raid = hud.mode === 'raid';
-  // 흑이무기는 쓰러지지 않으므로 체력 대신 남은 시간을 보여 준다.
-  const gauge = raid ? Math.min(1, hud.timeLeft / RAID.time) : hud.foeHp;
-  const f = useFormat();
   return (
     <>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-display text-base leading-tight font-bold [text-shadow:0_1px_4px_rgba(0,0,0,0.9)]">{raid ? <><span className="font-sans text-[13px] text-bone-dim">누적 피해</span> <span className="font-extrabold text-gold">{f(hud.score)}</span></> : special ? hud.title : hud.foeName}</p>
+        <p className="truncate font-display text-base leading-tight font-bold [text-shadow:0_1px_4px_rgba(0,0,0,0.9)]">{hud.foeName}</p>
         <div className="mt-1 flex items-center gap-2">
-          <div className="h-2 flex-1 overflow-hidden rounded-full bg-black/65" role="progressbar" aria-label={raid ? '남은 시간' : '적 체력'} aria-valuenow={Math.round(gauge * 100)} aria-valuemin={0} aria-valuemax={100}>
-            <div className={`h-full rounded-full transition-[width] duration-150 ${raid ? 'bg-gold' : 'bg-[#ea5440]'}`} style={{ width: `${gauge * 100}%` }} />
+          <div className="h-2 flex-1 overflow-hidden rounded-full bg-black/65" role="progressbar" aria-label="보스 체력" aria-valuenow={Math.round(hud.foeHp * 100)} aria-valuemin={0} aria-valuemax={100}>
+            <div className="h-full rounded-full bg-[#ea5440] transition-[width] duration-150" style={{ width: `${hud.foeHp * 100}%` }} />
           </div>
           <span className={`flex w-12 shrink-0 items-center gap-1 text-[13px] leading-none font-bold ${hud.timeLeft <= 10 ? 'text-blood' : 'text-bone'}`}>
             <Timer size={13} aria-hidden="true" />
@@ -94,11 +86,11 @@ function BossHud() {
       </div>
       <button
         type="button"
-        onClick={() => (special ? battleController.skip() : battleController.retreat())}
+        onClick={() => battleController.retreat()}
         className="flex h-9 items-center gap-1 rounded-lg bg-soot-950/80 px-2.5 text-[13px] font-bold"
       >
-        {special ? <SkipForward size={15} aria-hidden="true" /> : <Flag size={15} aria-hidden="true" />}
-        {special ? '건너뛰기' : '후퇴'}
+        <Flag size={15} aria-hidden="true" />
+        후퇴
       </button>
     </>
   );
@@ -111,8 +103,8 @@ export function BattleStage() {
   // 빨려 든 재화가 닿을 때마다 그 재화 칸이 튀어 오른다.
   useEffect(() => {
     battleController.onCollect = (kind) => {
-      if (kind !== 'gold' && kind !== 'gem') return;
-      document.querySelector(`[data-purse="${kind === 'gold' ? 'gold' : 'dia'}"]`)?.animate(
+      if (kind !== 'gold') return;
+      document.querySelector('[data-purse="gold"]')?.animate(
         [{ transform: 'scale(1)' }, { transform: 'scale(1.07)', backgroundColor: '#4a2f12' }, { transform: 'scale(1)' }], { duration: 160, easing: 'ease-out' },
       );
     };
@@ -127,7 +119,6 @@ export function BattleStage() {
         {farming ? <StageHud /> : <BossHud />}
         <SpeedButton />
       </div>
-      <Broadcast />
       <DamageMeterPanel />
       <SideMenu />
       <QuickToggles />

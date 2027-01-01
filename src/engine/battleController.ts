@@ -1,5 +1,4 @@
 import { FEVER } from '../data/fever';
-import type { ThemeId } from '../data/stages';
 import { BOSS_TIER, bossTier, stageLabel, themeOf, wavesFor } from '../data/stages';
 import { play, playCoin, type Sfx } from '../core/sound';
 import { BattleRenderer } from '../render/battleRenderer';
@@ -7,22 +6,12 @@ import type { LootKind } from '../render/fx';
 import { useGame } from '../store/gameStore';
 import { useUi, type BattleMode, type Hud } from '../store/uiStore';
 import {
-  createBattle, hpRatio, igniteFever, living, runToEnd, stepBattle, syncAllies, TICK, type Battle, type BattleConfig,
+  createBattle, hpRatio, igniteFever, living, stepBattle, syncAllies, TICK, type Battle, type BattleConfig,
 } from './battle';
 import { partyUnits, stageBoss, stageWave } from './encounterBuilder';
-import { raidScore } from './guild';
 import { DamageMeter } from './meter';
+import { LEADER_ID } from '../data/heroes';
 import { partyOf, type Party } from './stats';
-
-export interface SpecialBattle {
-  mode: Exclude<BattleMode, 'stage' | 'boss'>;
-  title: string;
-  sub: string;
-  foeName: string;
-  theme: ThemeId;
-  config: BattleConfig;
-  onEnd: (won: boolean, battle: Battle) => void;
-}
 
 const MAX_STEPS_PER_FRAME = 6;
 const HUD_INTERVAL = 0.15;
@@ -37,13 +26,12 @@ class BattleController {
   private mode: BattleMode = 'stage';
   private stage = 1;
   private party: Party | null = null;
-  private special: SpecialBattle | null = null;
   private acc = 0;
   private lastTime = 0;
   private raf = 0;
   private hudIn = 0;
   private endIn = 0;
-  /** 폭주 게이지는 사냥·보스전·토벌전을 오가도 이어진다 */
+  /** 떼창 게이지는 사냥과 보스전을 오가도 이어진다 */
   private heat = { heat: 0, left: 0 };
   private readonly meter = new DamageMeter();
   private meterIn = 0;
@@ -80,10 +68,6 @@ class BattleController {
     };
   }
 
-  get busy(): boolean {
-    return this.special !== null;
-  }
-
   /** 끝나는 전투의 게이지를 받아 두고, 이어 쓸 초깃값을 돌려준다. */
   private feverSeed(): NonNullable<BattleConfig['fever']> {
     const f = this.battle?.fever;
@@ -106,7 +90,6 @@ class BattleController {
   private startStage(): void {
     const s = useGame.getState();
     this.mode = 'stage';
-    this.special = null;
     this.stage = s.stage;
     this.party = partyOf(s, 'stage');
     this.battle = createBattle({
@@ -124,7 +107,7 @@ class BattleController {
     if (this.mode !== 'stage' || s.waves < wavesFor(s.stage)) return false;
     this.mode = 'boss';
     this.stage = s.stage;
-    this.party = partyOf(s, 'stage');
+    this.party = partyOf(s, 'boss');
     this.battle = createBattle({
       fever: this.feverSeed(),
       allies: partyUnits(this.party), allyTeam: this.party.teamMods, waves: [stageBoss(s.stage)], timeLimit: BOSS_TIER[bossTier(s.stage)].time,
@@ -144,29 +127,6 @@ class BattleController {
     this.startStage();
   }
 
-  startSpecial(special: SpecialBattle): boolean {
-    if (this.special) return false;
-    this.special = special;
-    this.mode = special.mode;
-    this.party = null;
-    const fever = this.feverSeed();
-    this.battle = createBattle(special.mode === 'raid' ? { ...special.config, fever } : special.config);
-    this.endIn = 0;
-    this.renderer?.reset();
-    this.renderer?.showBanner(special.title, special.sub, '#ffb35c');
-    play('boss');
-    this.pushHud();
-    return true;
-  }
-
-  /** 남은 전투를 즉시 계산한다. */
-  skip(): void {
-    if (!this.special || !this.battle || this.battle.over) return;
-    runToEnd(this.battle);
-    this.battle.events.length = 0;
-    this.endIn = 0.15;
-  }
-
   /** 보스전에서 물러난다. */
   retreat(): void {
     if (this.mode !== 'boss') return;
@@ -178,13 +138,6 @@ class BattleController {
     const b = this.battle;
     if (!b) return;
     const won = b.over === 'win';
-    if (this.special) {
-      const { onEnd } = this.special;
-      play(won ? 'win' : 'lose');
-      this.startStage();
-      onEnd(won, b);
-      return;
-    }
     if (this.mode === 'boss') {
       const s = useGame.getState();
       if (won) {
@@ -198,8 +151,7 @@ class BattleController {
         // 지면 자동 도전을 끄고 사냥으로 돌아가 성장할 시간을 준다.
         s.setAutoBoss(false);
         play('lose');
-        const helped = s.bossLost();
-        useUi.getState().toast(helped ? '보스전 패배. [특가]에 보급 수레가 도착했습니다.' : '보스전 패배. 사냥을 반복합니다. 강해지면 다시 도전하세요.', 'bad');
+        useUi.getState().toast('보스전 패배. 스테이지를 이어 갑니다. 더 강해져서 다시 도전하세요.', 'bad');
         this.startStage();
       }
       return;
@@ -239,22 +191,21 @@ class BattleController {
       this.meterIn = 0.4;
       useUi.setState({ meter: this.meter.rows(b) });
     }
-    const { settings, rank, gear } = useGame.getState();
+    const { settings, heroes, gear } = useGame.getState();
     this.renderer.effectsOn = settings.effects;
     this.renderer.textMode = settings.damageText;
-    this.renderer.rank = rank;
+    // 리더의 별 색이 바뀔 때마다 발밑 오라가 한 겹씩 는다.
+    this.renderer.rank = Math.floor(((heroes[LEADER_ID]?.star ?? 1) - 1) / 5);
     this.renderer.enhance = Object.values(gear[0]?.enhance ?? {}).reduce((sum, n) => sum + n, 0);
-    this.renderer.frame(this.battle, this.special?.theme ?? themeOf(this.stage).id, dt, speed);
+    this.renderer.frame(this.battle, themeOf(this.stage).id, dt, speed);
   }
 
   private tick(b: Battle): void {
-    if (!this.special) {
-      const party = partyOf(useGame.getState(), 'stage');
-      if (party !== this.party) {
-        this.party = party;
-        b.team[0] = party.teamMods;
-        syncAllies(b, partyUnits(party), this.mode === 'stage');
-      }
+    const party = partyOf(useGame.getState(), this.mode === 'boss' ? 'boss' : 'stage');
+    if (party !== this.party) {
+      this.party = party;
+      b.team[0] = party.teamMods;
+      syncAllies(b, partyUnits(party), this.mode === 'stage');
     }
     if (b.fever) b.fever.auto = useGame.getState().settings.autoFever;
     stepBattle(b);
@@ -275,14 +226,13 @@ class BattleController {
       const fell = e.t === 'death' && b.units.some((u) => u.uid === e.dst && u.side === 1) ? e.dst : 0;
       if (fell && this.mode === 'boss') {
         play('slain');
-        this.spill(b, fell, [...Array<LootKind>(12).fill('gold'), 'gem', 'gem', 'gem', 'box', 'box']);
+        this.spill(b, fell, [...Array<LootKind>(12).fill('gold'), 'shard', 'shard', 'shard', 'box', 'box']);
       }
       if (this.mode !== 'stage') continue;
       if (fell) {
         const d = useGame.getState().rewardKill(this.stage);
         const items: LootKind[] = ['gold', 'gold', 'gold'];
         if (d.box) items.push('box');
-        if (d.ticket) items.push('gem');
         if (d.stone || d.scroll) items.push('shard');
         this.spill(b, fell, items);
       }
@@ -318,15 +268,14 @@ class BattleController {
     const crowd = total > 1 ? (total - b.waveIndex - 1 + hpRatio(b, 1)) / total : hpRatio(b, 1);
     const next: Hud = {
       mode: this.mode,
-      title: this.special?.title ?? '',
+      title: '',
       timeLimit: b.timeLimit,
       timeLeft: b.timeLimit > 0 ? Math.max(0, Math.ceil((b.timeLimit - b.t) * 10) / 10) : 0,
       foeHp: Math.round((foe ? Math.max(0, foe.hp) / foe.maxHp : crowd) * 200) / 200,
-      foeName: this.special?.foeName ?? foe?.init.name ?? '',
+      foeName: foe?.init.name ?? '',
       turn: b.turn,
       fever: b.fever ? Math.floor((b.fever.left > 0 ? b.fever.left / FEVER.time : b.fever.heat) * 100) / 100 : -1,
       raging: (b.fever?.left ?? 0) > 0,
-      score: this.mode === 'raid' ? raidScore(b) : 0,
     };
     const prev = useUi.getState().hud;
     if ((Object.keys(next) as (keyof Hud)[]).some((k) => next[k] !== prev[k])) useUi.getState().setHud(next);

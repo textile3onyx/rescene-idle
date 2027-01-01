@@ -1,14 +1,9 @@
 import { CLASSES } from '@/data/classes';
 import { ELEMENTS } from '@/data/elements';
-import { getHero, RARITY, type Rarity } from '@/data/heroes';
+import { getHero } from '@/data/heroes';
 import { MOD_LABEL, type ModKey, type Mods } from '@/data/mods';
 import { formatPercent } from '@/lib/format';
 import { CLASS_ICON } from '../ui/iconMaps';
-
-export function RarityTag({ rarity }: { rarity: Rarity }) {
-  const r = RARITY[rarity];
-  return <span className="rounded px-1.5 py-0.5 text-xs leading-none font-extrabold" style={{ background: r.color, color: '#0c111e' }}>{r.name}</span>;
-}
 
 export function ClassMark({ id, size = 14 }: { id: string; size?: number }) {
   const cls = CLASSES[getHero(id).cls];

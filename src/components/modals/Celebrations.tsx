@@ -1,27 +1,28 @@
 import { Lock, LockOpen } from 'lucide-react';
 import { useEffect } from 'react';
 import { FEATURE_MAP, isSlotFeature, openSlots, SLOT_FEATURES, unlockText, type FeatureDef } from '@/data/features';
+import { DRAWS } from '@/data/draws';
 import { SLOT_COUNT } from '@/store/types';
-import { RELIC_MAP } from '@/data/relics';
-import { stageLabel } from '@/data/stages';
+import { ENDING, NPCS } from '@/data/story';
+import { chapterOf, stageLabel, STAGES_PER_CHAPTER, THEMES } from '@/data/stages';
+import { storyCard } from '@/engine/progress';
 import { play } from '@/core/sound';
 import { openTab } from '@/hooks/navigate';
-import { useHeroName } from '@/hooks/useHeroName';
 import { useGame } from '@/store/gameStore';
 import { useUi } from '@/store/uiStore';
 import { Button } from '../ui/Button';
+import { Confetti } from '../ui/Confetti';
 import { HeroPortrait } from '../ui/HeroPortrait';
 import { RewardTiles } from '../ui/rewardView';
-import { Popup, Sheet } from '../ui/Sheet';
+import { Popup } from '../ui/Sheet';
 
 /** 새 콘텐츠가 열릴 때마다 하나씩 뜨는 축하 창 */
 export function UnlockPopup() {
   const id = useGame((s) => s.celebrate[0]);
   const close = useGame((s) => s.closeCelebrate);
-  const named = useGame((s) => s.profile.name !== '');
-  const wait = useUi((s) => s.revealing || s.powerSave || s.result !== null || s.offline !== null);
+  const wait = useUi((s) => s.revealing || s.powerSave || s.offline !== null);
   const def = id ? FEATURE_MAP.get(id) : undefined;
-  const show = def !== undefined && !wait && named;
+  const show = def !== undefined && !wait;
   useEffect(() => {
     if (show) play('unlock');
   }, [show, id]);
@@ -34,9 +35,65 @@ export function UnlockPopup() {
       </span>
       <p className="mt-4 text-[13px] font-bold text-ember">{unlockText(def)}</p>
       <p className="mt-1 font-display text-2xl leading-tight font-extrabold">{def.name} 해금</p>
-      <p className="mt-2 text-sm text-bone-dim">{def.desc}</p>
+      <p className="mt-2 text-sm break-keep text-bone-dim">{def.desc}</p>
       {def.grant && <RewardTiles reward={def.grant} className="mt-4" />}
       <Button size="lg" variant="primary" className="mt-5 w-full" onClick={close}>확인</Button>
+    </Popup>
+  );
+}
+
+/**
+ * 새 장에 들어설 때 한 번 뜨는 이야기 카드와, 8-10을 넘긴 뒤 한 번 뜨는 엔딩.
+ * 해금 축하가 모두 끝난 뒤에 뜬다.
+ */
+export function StoryCard() {
+  const card = useGame(storyCard);
+  const chapter = useGame((s) => chapterOf(s.stage));
+  const busy = useGame((s) => s.celebrate.length > 0);
+  const wait = useUi((s) => s.revealing || s.powerSave || s.offline !== null);
+  const seeChapter = useGame((s) => s.seeChapter);
+  const closeEnding = useGame((s) => s.closeEnding);
+  const show = card !== null && !busy && !wait;
+  useEffect(() => {
+    if (show) play(card === 'ending' ? 'tier' : 'unlock');
+  }, [show, card, chapter]);
+  if (!show) return null;
+  if (card === 'ending') {
+    return (
+      <Popup label="엔딩" onClose={closeEnding} glow="#ff6ad8">
+        <Confetti />
+        <p className="text-[13px] font-bold text-ember">8-10 클리어</p>
+        <p className="mt-1 font-display text-[26px] leading-tight font-extrabold">무대까지</p>
+        <div className="mt-4 space-y-2.5 text-left text-sm leading-relaxed break-keep text-bone-dim">
+          {ENDING.map((line) => <p key={line}>{line}</p>)}
+        </div>
+        <p className="mt-4 text-xs break-keep text-bone-mute">이어서 처음 장부터 더 강해진 방해꾼과 앙코르를 돌 수 있습니다.</p>
+        <Button size="lg" variant="primary" className="mt-5 w-full" onClick={closeEnding}>앙코르</Button>
+      </Popup>
+    );
+  }
+  const theme = THEMES[chapter - 1];
+  if (!theme) return null;
+  const [a, b] = NPCS[theme.id];
+  // 이 장에서 열리는 확정 뽑기. 앞 장의 보스를 넘기자마자 열리는 것은 이미 와 있다.
+  const first = (chapter - 1) * STAGES_PER_CHAPTER;
+  const draw = DRAWS.find((d) => d.stage >= first && d.stage < first + STAGES_PER_CHAPTER);
+  return (
+    <Popup key={chapter} label={`${chapter}장 ${theme.name}`} onClose={seeChapter} glow="#ffcf7a">
+      <p className="text-[13px] font-bold text-ember">{chapter}장 · {theme.place}</p>
+      <p className="mt-1 font-display text-[26px] leading-tight font-extrabold">{theme.name}</p>
+      <p className="mt-3 text-left text-sm leading-relaxed break-keep text-bone-dim">{theme.story}</p>
+      <p className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[13px] font-bold">
+        <span className="text-bone-mute">만나는 사람</span>
+        <span style={{ color: a.color }}>{a.name}</span>
+        <span style={{ color: b.color }}>{b.name}</span>
+      </p>
+      {theme.joins && draw && (
+        <p className="mt-2 text-[13px] font-bold text-gold">
+          {draw.stage === first ? '뽑기 탭에 도착' : `${stageLabel(draw.stage)} 클리어 시`} · {theme.joins}
+        </p>
+      )}
+      <Button size="lg" variant="primary" className="mt-5 w-full" onClick={seeChapter}>시작</Button>
     </Popup>
   );
 }
@@ -46,12 +103,11 @@ function SlotPopup({ def, onClose }: { def: FeatureDef; onClose: () => void }) {
   const slot = SLOT_FEATURES.indexOf(def.id) + 1;
   const heroes = useGame((s) => s.presets.stage.heroes);
   const open = useGame((s) => openSlots(s.unlocked));
-  const byStage = useGame((s) => s.stage - 1 >= def.stage);
   const bench = useGame((s) => Object.keys(s.heroes).length > s.presets.stage.heroes.filter(Boolean).length);
   return (
     <Popup label={def.name + ' 개방'} onClose={onClose} glow="#ffcf7a">
-      <p className="text-[13px] font-bold text-ember">{byStage ? `스테이지 ${stageLabel(def.stage)} 클리어` : `길잡이 임무 #${def.guide} 달성`}</p>
-      <p className="mt-1 font-display text-[26px] leading-tight font-extrabold">{slot + 1}번 출격 슬롯 개방</p>
+      <p className="text-[13px] font-bold text-ember">스테이지 {stageLabel(def.stage)} 클리어</p>
+      <p className="mt-1 font-display text-[26px] leading-tight font-extrabold">{slot + 1}번 출격 자리 개방</p>
       <div className="mt-5 flex justify-center gap-1.5" aria-hidden="true">
         {Array.from({ length: SLOT_COUNT }, (_, i) => {
           const id = heroes[i];
@@ -70,7 +126,7 @@ function SlotPopup({ def, onClose }: { def: FeatureDef; onClose: () => void }) {
           );
         })}
       </div>
-      <p className="mt-5 text-sm text-bone-dim">{def.desc}</p>
+      <p className="mt-5 text-sm break-keep text-bone-dim">{def.desc}</p>
       <div className="mt-5 flex gap-2">
         <Button size="lg" variant={bench ? 'secondary' : 'primary'} className="flex-1" onClick={onClose}>확인</Button>
         {bench && <Button size="lg" variant="primary" className="flex-1" onClick={() => { onClose(); openTab('party'); }}>편성하기</Button>}
@@ -95,56 +151,5 @@ export function GainPopup() {
         <RewardTiles reward={gained.reward} />
       </div>
     </div>
-  );
-}
-
-/** 예전 버전의 저장을 새 밸런스로 옮긴 뒤 한 번 보여 주는 안내 */
-export function NoticeSheet() {
-  const notice = useGame((s) => s.notice);
-  const close = useGame((s) => s.closeNotice);
-  const offline = useUi((s) => s.offline !== null);
-  const named = useGame((s) => s.profile.name !== '');
-  const nameOf = useHeroName();
-  if (!notice || offline || !named) return null;
-  return (
-    <Sheet title="새 단장을 마쳤습니다" onClose={close} footer={<Button size="lg" variant="primary" className="w-full" onClick={close}>계속하기</Button>}>
-      <p className="text-sm leading-relaxed text-bone-dim">
-        이전에 모은 동료, 장비, 신물, 재화와 성장 레벨은 그대로 옮겼습니다.
-      </p>
-      {notice.from !== notice.to && (
-        <p className="mt-3 oriental-card px-4 py-3 text-center text-base font-bold">
-          스테이지 {stageLabel(notice.from)} <span className="text-bone-mute">→</span> <span className="text-ember">{stageLabel(notice.to)}</span>
-          <span className="mt-1 block text-[13px] font-medium text-bone-dim">새 기준에서 지금 전투력으로 싸울 수 있는 곳입니다.</span>
-        </p>
-      )}
-      {notice.benched.length > 0 && (
-        <div className="mt-3 oriental-card px-4 py-3">
-          <p className="text-sm font-bold">출격 슬롯이 하나씩 열리는 방식으로 바뀌었습니다</p>
-          <p className="mt-1 text-[13px] leading-relaxed text-bone-dim">아직 열리지 않은 자리에 있던 동료를 대기 명단으로 옮겼습니다. 스테이지를 깨거나 길잡이 임무를 이어 가면 다시 세울 수 있습니다.</p>
-          <ul className="mt-2.5 flex gap-3">
-            {notice.benched.map((id) => (
-              <li key={id} className="flex w-14 flex-col items-center gap-1 text-xs font-semibold"><HeroPortrait id={id} className="size-12" />{nameOf(id)}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {notice.paid && (
-        <div className="mt-3 oriental-card px-4 py-3">
-          <p className="text-sm font-bold">사라진 콘텐츠의 재화를 돌려드렸습니다</p>
-          <p className="mt-1 text-[13px] leading-relaxed text-bone-dim">모험과 신물 소환이 없어졌습니다. 남은 신물 소환권과 아직 받지 않은 모험·기념비 보상을 지금 쓰는 재화로 바꿨습니다.</p>
-          <RewardTiles reward={notice.paid} className="mt-3" />
-        </div>
-      )}
-      {notice.trophies.length > 0 && (
-        <div className="mt-3 oriental-card px-4 py-3">
-          <p className="text-sm font-bold">신물이 토벌 트로피가 되었습니다</p>
-          <p className="mt-1 text-[13px] leading-relaxed text-bone-dim">이미 깬 챕터 보스와 던전 단계의 트로피를 한꺼번에 드렸습니다.</p>
-          <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[13px] font-bold">
-            {notice.trophies.map((id) => { const r = RELIC_MAP.get(id); return r && <li key={id} style={{ color: r.color }}>{r.name}</li>; })}
-          </ul>
-        </div>
-      )}
-      <p className="mt-3 text-sm leading-relaxed text-bone-dim">전투와 캐릭터가 도트 그래픽으로 바뀌었고, 처음 만나는 전설·신화 영웅은 저마다 등장 장면이 있습니다.</p>
-    </Sheet>
   );
 }

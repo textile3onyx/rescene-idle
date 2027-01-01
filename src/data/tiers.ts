@@ -9,18 +9,18 @@ export interface CpTier {
 }
 
 const BASE: readonly CpTier[] = [
-  { name: '청동', at: 1e4, colors: ['#d8935a', '#6b3a1c'], shape: 0 },
-  { name: '강철', at: 5e4, colors: ['#c9d3de', '#4a5666'], shape: 1 },
-  { name: '현철', at: 2.5e5, colors: ['#8fe3f0', '#1f5a78'], shape: 2 },
-  { name: '금강', at: 1e6, colors: ['#ffd76a', '#8a4b10'], shape: 3 },
-  { name: '신명 군주', at: 1e7, colors: ['#ff7a3d', '#7a1220'], shape: 4 },
+  { name: '새싹', at: 1e4, colors: ['#d8935a', '#6b3a1c'], shape: 0 },
+  { name: '루키', at: 5e4, colors: ['#c9d3de', '#4a5666'], shape: 1 },
+  { name: '라이징', at: 2.5e5, colors: ['#8fe3f0', '#1f5a78'], shape: 2 },
+  { name: '스타', at: 1e6, colors: ['#ffd76a', '#8a4b10'], shape: 3 },
+  { name: '레전드', at: 1e7, colors: ['#ff7a3d', '#7a1220'], shape: 4 },
 ];
 const ROMAN = ['II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
-/** 신명 군주 뒤로는 열 배마다 한 단계씩 이어진다. */
+/** 레전드 뒤로는 열 배마다 한 단계씩 이어진다. */
 export const CP_TIERS: readonly CpTier[] = [
   ...BASE,
-  ...ROMAN.map((r, i): CpTier => ({ name: `신명 군주 ${r}`, at: 10 ** (8 + i), colors: ['#ff7a3d', '#7a1220'], shape: 4 })),
+  ...ROMAN.map((r, i): CpTier => ({ name: `레전드 ${r}`, at: 10 ** (8 + i), colors: ['#ff7a3d', '#7a1220'], shape: 4 })),
 ];
 
 /** 0은 휘장 없음, 1부터 CP_TIERS의 순서 */
@@ -37,7 +37,7 @@ export function cpTier(index: number): CpTier | null {
   return index > 0 ? (CP_TIERS[Math.min(index, CP_TIERS.length) - 1] ?? null) : null;
 }
 
-/** 슬롯 총 강화 단계가 넘을 때마다 발밑 마법진과 무기 빛이 진화한다. */
+/** 1번 자리의 강화 합이 넘을 때마다 발밑 마법진과 무기 빛이 진화한다. */
 export const AURA_STEPS: readonly number[] = [15, 40, 80, 150, 250, 400];
 
 export function auraTier(totalEnhance: number): number {

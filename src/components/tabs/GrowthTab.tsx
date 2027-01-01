@@ -40,8 +40,8 @@ export function GrowthTab() {
             useUi.setState({ growthView: v });
           }}
           options={[
-            { value: 'gold', label: '엽전 단련' },
-            { value: 'tactic', label: open ? '병법 연구' : <span className="inline-flex items-center gap-1"><Lock size={12} aria-hidden="true" />병법 연구 {stageLabel(FEATURE_MAP.get('tactic')?.stage ?? 1)}</span>, badge: alert && view !== 'tactic' },
+            { value: 'gold', label: '하트 연습' },
+            { value: 'tactic', label: open ? '특훈' : <span className="inline-flex items-center gap-1"><Lock size={12} aria-hidden="true" />특훈 {stageLabel(FEATURE_MAP.get('tactic')?.stage ?? 1)}</span>, badge: alert && view !== 'tactic' },
           ]}
         />
         <Segmented label="한 번에 올릴 레벨" value={multi} onChange={(v) => { play('tap'); setMulti(v); }} options={MULTI} />
@@ -118,8 +118,8 @@ function GoldRow({ id, multi }: { id: GrowthId; multi: Multiplier }) {
 }
 
 const TREE_STYLE: Record<TacticTree, { name: string; color: string; deep: string }> = {
-  attack: { name: '공격 병법', color: '#ff8f5a', deep: '#4a1f10' },
-  defense: { name: '방어 병법', color: '#7ac3d6', deep: '#12353f' },
+  attack: { name: '무대 특훈', color: '#ff8f5a', deep: '#4a1f10' },
+  defense: { name: '체력 특훈', color: '#7ac3d6', deep: '#12353f' },
 };
 
 /** 트리 좌표(%): 단마다 1개 또는 2개 */
@@ -140,12 +140,12 @@ function Tactics({ multi }: { multi: Multiplier }) {
       <div className="flex items-center gap-2">
         <Segmented
           className="flex-1"
-          label="병법 갈래"
+          label="특훈 갈래"
           value={tree}
           onChange={(v) => { play('tap'); setTree(v); }}
           options={(['attack', 'defense'] as const).map((id) => ({ value: id, label: <span style={{ color: tree === id ? TREE_STYLE[id].color : undefined }}>{TREE_STYLE[id].name}</span> }))}
         />
-        <p className="flex items-center gap-1.5 self-stretch text-sm font-bold"><GameIcon name="scroll" size={18} /><span className="sr-only">병법서</span><Num value={scroll} /></p>
+        <p className="flex items-center gap-1.5 self-stretch text-sm font-bold"><GameIcon name="scroll" size={18} /><span className="sr-only">연습 노트</span><Num value={scroll} /></p>
       </div>
       {current && <TacticPanel def={current} multi={multi} color={style.color} />}
       <div className="relative mt-2" style={{ height: TIER_H * 4 }}>
@@ -200,7 +200,7 @@ function Tactics({ multi }: { multi: Multiplier }) {
           );
         })}
       </div>
-      <p className="mt-1 text-[13px] text-bone-mute">병법 효과는 스테이지, 던전, 결투장, 토벌전 전투에 모두 더해집니다.</p>
+      <p className="mt-1 text-[13px] text-bone-mute">특훈 효과는 모든 전투에 더해집니다.</p>
     </div>
   );
 }

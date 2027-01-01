@@ -10,8 +10,7 @@ import { Bar, Num } from '../ui/bits';
 
 export function OfflineSheet() {
   const reward = useUi((s) => s.offline);
-  const named = useGame((s) => s.profile.name !== '');
-  return reward && named ? <OfflineBody reward={reward} /> : null;
+  return reward ? <OfflineBody reward={reward} /> : null;
 }
 
 function OfflineBody({ reward }: { reward: OfflineReward }) {
@@ -23,18 +22,17 @@ function OfflineBody({ reward }: { reward: OfflineReward }) {
     play('coin');
   };
   const items: { icon: CurrencyIcon; label: string; value: number }[] = [
-    { icon: 'gold', label: '엽전', value: reward.gold },
+    { icon: 'gold', label: '하트', value: reward.gold },
     { icon: 'exp', label: '경험치', value: reward.exp },
-    { icon: 'box', label: '도깨비 보따리', value: reward.box },
-    { icon: 'ticket', label: '소환권', value: reward.ticket },
-    { icon: 'scroll', label: '병법서', value: reward.scroll },
-    { icon: 'stone', label: '강화석', value: reward.stone },
+    { icon: 'box', label: '선물 상자', value: reward.box },
+    { icon: 'scroll', label: '연습 노트', value: reward.scroll },
+    { icon: 'stone', label: '큐빅', value: reward.stone },
   ];
   const max = OFFLINE.maxSeconds;
   return (
-    <Sheet title="패거리가 모아 둔 것" onClose={collect} footer={<Button variant="primary" size="lg" className="w-full" sfx={null} onClick={collect}>모두 받기</Button>}>
+    <Sheet title="자리를 비운 사이" onClose={collect} footer={<Button variant="primary" size="lg" className="w-full" sfx={null} onClick={collect}>모두 받기</Button>}>
       <p className="text-sm text-bone-dim">
-        자리를 비운 <b className="text-bone">{formatDuration(reward.seconds)}</b> 동안 계속 싸웠습니다.
+        자리를 비운 <b className="text-bone">{formatDuration(reward.seconds)}</b> 동안 멤버들이 계속 달렸습니다.
       </p>
       <Bar className="mt-2 h-2.5" value={reward.seconds / max} color="#ff5722" label="방치 시간" />
       <p className="mt-1 text-right text-xs text-bone-mute">{reward.seconds >= max ? '보관함이 가득 찼습니다' : `최대 ${max / 3600}시간`}</p>

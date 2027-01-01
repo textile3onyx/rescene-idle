@@ -17,26 +17,20 @@ export function ensureOpen(id: FeatureId): boolean {
 }
 
 export function openTab(tab: TabId): boolean {
-  if (!ensureOpen(TAB_FEATURE[tab])) return false;
+  const need = TAB_FEATURE[tab];
+  if (need && !ensureOpen(need)) return false;
   useUi.getState().setTab(tab);
   return true;
 }
 
-/** 잠긴 출격 슬롯(0부터)의 해금 조건을 알린다. */
+/** 잠긴 출격 자리(0부터)의 해금 조건을 알린다. */
 export function lockedToast(slot: number): void {
   const def = slotFeature(slot);
   play('error');
-  if (def) useUi.getState().toast(`${slot + 1}번 슬롯: ${unlockText(def)} 시 열립니다.`, 'bad');
+  if (def) useUi.getState().toast(`${slot + 1}번 자리: ${unlockText(def)} 시 열립니다.`, 'bad');
 }
 
-/** 팝업을 여는 데 필요한 기능. 프로필과 설정은 처음부터 열린다. */
-const SHEET_FEATURE: Partial<Record<SheetId, FeatureId>> = {
-  quest: 'menu', achievement: 'menu', benefit: 'menu', rank: 'promotion', codex: 'summon', skins: 'forge', guild: 'guild',
-};
-
 export function openSheet(sheet: SheetId): boolean {
-  const need = SHEET_FEATURE[sheet];
-  if (need && !ensureOpen(need)) return false;
   useUi.setState({ sheet });
   return true;
 }
@@ -47,11 +41,11 @@ function toBattle(): void {
     s.setAutoBoss(true);
     battleController.challengeBoss();
   } else {
-    useUi.getState().toast(`웨이브를 ${wavesFor(s.stage) - s.waves}번 더 정리하면 보스가 나타납니다.`);
+    useUi.getState().toast(`방해꾼 무리를 ${wavesFor(s.stage) - s.waves}번 더 정리하면 보스가 나타납니다.`);
   }
 }
 
-/** 길잡이와 임무의 바로가기 */
+/** 퀘스트의 바로가기 */
 export function goTo(go: GuideGo): void {
   play('tap');
   switch (go) {
@@ -68,25 +62,6 @@ export function goTo(go: GuideGo): void {
       return;
     case 'enhance':
       if (openTab('forge')) useUi.setState({ enhanceOpen: true });
-      return;
-    case 'dungeon':
-      if (openTab('field')) useUi.setState({ fieldView: 'daily' });
-      return;
-    case 'arena':
-      if (ensureOpen('arena') && openTab('field')) useUi.setState({ fieldView: 'arena' });
-      return;
-    case 'raid':
-      if (openSheet('guild')) useUi.setState({ guildView: 'raid' });
-      return;
-    case 'shop':
-      if (openTab('shop')) useUi.setState({ shopView: 'deals' });
-      return;
-    case 'attend':
-      if (openSheet('benefit')) useUi.setState({ benefitView: 'attend' });
-      return;
-    case 'quest':
-    case 'rank':
-      openSheet(go);
       return;
     default:
       openTab(go);

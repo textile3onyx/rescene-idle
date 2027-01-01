@@ -1,5 +1,5 @@
 /**
- * 모든 성장 요소(장비 옵션·병법·도감·신물·시너지·열 버프·칭호)는 같은 키의 합산 표로 환산된다.
+ * 모든 성장 요소(장비 옵션·특훈·멤버 효과·기념품·시너지·열 버프)는 같은 키의 합산 표로 환산된다.
  * 새 효과를 추가할 때는 여기에 키를 더하고 stats.ts 또는 battle.ts에서 한 번만 해석한다.
  */
 export const MOD_KEYS = [
@@ -33,12 +33,12 @@ export const MOD_LABEL: Record<ModKey, string> = {
   healPower: '회복량',
   shieldPower: '보호막 강도',
   statusResist: '상태이상 저항',
-  chainChance: '연쇄 벽력 확률',
-  chainCoef: '연쇄 벽력 피해',
+  chainChance: '연쇄 스파크 확률',
+  chainCoef: '연쇄 스파크 피해',
   shieldAtk: '보호막 보유 시 공격력',
   startShield: '전투 시작 보호막',
   extraHit: '추가 타격 확률',
-  skillBurn: '스킬 화상',
+  skillBurn: '스킬 열기',
   revive: '부활 횟수',
   judgment: '심판 피해',
 };

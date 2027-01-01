@@ -41,7 +41,7 @@ export function maxAffordable(budget: number, base: number, r: number, lv: numbe
 
 export type Rng = () => number;
 
-/** 시드 고정 난수. 결투장 상대처럼 새로고침해도 같아야 하는 값에 쓴다. */
+/** 시드 고정 난수. 배경의 별처럼 새로고침해도 같아야 하는 값에 쓴다. */
 export function mulberry32(seed: number): Rng {
   let a = seed >>> 0;
   return () => {

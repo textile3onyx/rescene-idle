@@ -1,10 +1,8 @@
 import { ChevronsRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { TRACKS } from '@/data/quests';
 import { bossTier, BOSS_TIER, stageLabel, wavesFor } from '@/data/stages';
 import { useNow } from '@/hooks/useNow';
 import { useWakeLock } from '@/hooks/useWakeLock';
-import { formatMinutes } from '@/lib/format';
 import { clock } from '@/lib/time';
 import { useGame } from '@/store/gameStore';
 import { useUi } from '@/store/uiStore';
@@ -22,16 +20,13 @@ function Body() {
   const now = useNow(true);
   const [start] = useState(() => {
     const { counters } = useGame.getState();
-    return { at: Date.now(), gold: counters.earnGold ?? 0, box: counters.earnBox ?? 0 };
+    return { at: Date.now(), gold: counters.earnGold ?? 0, box: counters.earnBox ?? 0, kill: counters.kill ?? 0 };
   });
   const gold = useGame((s) => (s.counters.earnGold ?? 0) - start.gold);
   const box = useGame((s) => (s.counters.earnBox ?? 0) - start.box);
   const stage = useGame((s) => s.stage);
   const waves = useGame((s) => s.waves);
-  const online = useGame((s) => s.daily.counts.online ?? 0);
-  const kills = useGame((s) => s.daily.counts.kill ?? 0);
-  const nextOnline = TRACKS.online.steps.find((step) => step.at > online);
-  const nextHunt = TRACKS.hunt.steps.find((step) => step.at > kills);
+  const kills = useGame((s) => s.counters.kill ?? 0);
   const f = useFormat();
   const time = new Date(now);
   const need = wavesFor(stage);
@@ -43,11 +38,10 @@ function Body() {
         {!awake && <p className="mx-auto mt-3 max-w-[280px] text-sm leading-relaxed break-keep text-bone-dim">이 기기는 화면이 저절로 꺼질 수 있습니다. 오래 켜 두려면 기기 설정에서 자동 잠금을 꺼 주세요.</p>}
       </div>
       <dl className="w-full max-w-[280px] space-y-3 text-[15px]">
-        <div className="flex justify-between"><dt>스테이지</dt><dd className="font-bold text-bone-dim">{stageLabel(stage)} · {waves >= need ? BOSS_TIER[bossTier(stage)].name : `웨이브 ${waves}/${need}`}</dd></div>
-        <div className="flex justify-between"><dt className="flex items-center gap-2"><GameIcon name="gold" size={16} />획득 엽전</dt><dd className="font-bold text-bone-dim">{f(gold)}</dd></div>
-        <div className="flex justify-between"><dt className="flex items-center gap-2"><GameIcon name="box" size={16} />획득 보따리</dt><dd className="font-bold text-bone-dim">{box.toLocaleString('en-US')}</dd></div>
-        <div className="flex justify-between"><dt>다음 접속 보상</dt><dd className="font-bold text-bone-dim">{nextOnline ? `${formatMinutes(nextOnline.at - online + 59)} 뒤` : '모두 채움'}</dd></div>
-        <div className="flex justify-between"><dt>다음 처치 보상</dt><dd className="font-bold text-bone-dim">{nextHunt ? `${(nextHunt.at - kills).toLocaleString('en-US')}마리 남음` : '모두 채움'}</dd></div>
+        <div className="flex justify-between"><dt>스테이지</dt><dd className="font-bold text-bone-dim">{stageLabel(stage)} · {waves >= need ? BOSS_TIER[bossTier(stage)].name : `무리 ${waves}/${need}`}</dd></div>
+        <div className="flex justify-between"><dt className="flex items-center gap-2"><GameIcon name="gold" size={16} />모은 하트</dt><dd className="font-bold text-bone-dim">{f(gold)}</dd></div>
+        <div className="flex justify-between"><dt className="flex items-center gap-2"><GameIcon name="box" size={16} />받은 선물 상자</dt><dd className="font-bold text-bone-dim">{box.toLocaleString('en-US')}</dd></div>
+        <div className="flex justify-between"><dt>물리친 방해꾼</dt><dd className="font-bold text-bone-dim">{(kills - start.kill).toLocaleString('en-US')}</dd></div>
       </dl>
       <DragToUnlock onUnlock={() => useUi.setState({ powerSave: false })} />
     </div>

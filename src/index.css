@@ -39,9 +39,9 @@
   --border-wood: #2C3A63;     /* 기본 청석 테두리 */
   --border-gold: #D4A24C;     /* 신기 황금 장식 테두리 */
   --accent-lantern: #FF5722;  /* 청사초롱 주홍 포인트 (주요 CTA 버튼) */
-  --accent-jade: #2CE6D8;     /* 옥색 도깨비불 (보호막/버프/보조 강조) */
-  --accent-coin: #FFC940;     /* 황금 엽전 */
-  --accent-crimson: #F42C56;  /* 여의주/UR 진홍 */
+  --accent-jade: #2CE6D8;     /* 옥색 (보호막/버프/보조 강조) */
+  --accent-coin: #FFC940;     /* 황금색 */
+  --accent-crimson: #F42C56;  /* 진홍 */
   --text-main: #F4F1EA;       /* 한지 미색 본문 텍스트 */
   --text-sub: #9AA7C7;        /* 보조 청회색 텍스트 */
 }
@@ -60,7 +60,7 @@ canvas.pixel-canvas {
   border-radius: 10px;
 }
 
-/* 도깨비 화로/단조 등 핵심 주홍 청사초롱 버튼 */
+/* 화면마다 하나뿐인 주홍색 주 버튼 */
 .btn-lantern {
   background: linear-gradient(180deg, #FF6E3A 0%, #D93814 100%);
   border: 1px solid #FFA06A;
@@ -139,7 +139,7 @@ canvas.pixel-canvas {
   --color-ember-deep: #d93814;
   --color-ember-ink: #3d0f04;
 
-  /* 옥색 도깨비불: 상승·보호 */
+  /* 옥색: 상승·보호 */
   --color-patina: #2ce6d8;
   --color-blood: #ff7d8c;
   --color-gold: #ffc940;

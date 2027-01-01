@@ -1,4 +1,4 @@
-import { Anvil, Lock, Sparkles, Store, Swords, TrendingUp, Users, type LucideIcon } from 'lucide-react';
+import { BookOpen, Gift, Lock, Sparkles, TrendingUp, Users, type LucideIcon } from 'lucide-react';
 import { FEATURE_MAP, TAB_FEATURE, unlockText, type TabId } from '@/data/features';
 import { stageLabel } from '@/data/stages';
 import { ALERTS } from '@/engine/progress';
@@ -9,20 +9,19 @@ import { useUi } from '@/store/uiStore';
 import { RedDot } from './ui/bits';
 
 const ITEMS: { id: TabId; label: string; icon: LucideIcon }[] = [
-  { id: 'forge', label: '벼리기', icon: Anvil },
+  { id: 'forge', label: '언박싱', icon: Gift },
   { id: 'party', label: '편성', icon: Users },
-  { id: 'growth', label: '성장', icon: TrendingUp },
-  { id: 'summon', label: '소환', icon: Sparkles },
-  { id: 'field', label: '전장', icon: Swords },
-  { id: 'shop', label: '상점', icon: Store },
+  { id: 'growth', label: '연습', icon: TrendingUp },
+  { id: 'summon', label: '뽑기', icon: Sparkles },
+  { id: 'story', label: '이야기', icon: BookOpen },
 ];
 
 function NavItem({ item }: { item: (typeof ITEMS)[number] }) {
   const feature = TAB_FEATURE[item.id];
-  const open = useGame((s) => s.unlocked.includes(feature));
+  const open = useGame((s) => feature === null || s.unlocked.includes(feature));
   const active = useUi((s) => s.tab === item.id) && open;
   const alert = useGame((s) => open && ALERTS[item.id](s));
-  const def = FEATURE_MAP.get(feature);
+  const def = feature ? FEATURE_MAP.get(feature) : undefined;
   const need = stageLabel(def?.stage ?? 1);
   const Icon = open ? item.icon : Lock;
   return (

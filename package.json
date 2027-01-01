@@ -1,5 +1,5 @@
 {
-  "name": "dokkaebi-forge",
+  "name": "rescene-idle",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -7,7 +7,8 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "sim": "tsx tools/sim.ts"
   },
   "dependencies": {
     "@fontsource-variable/noto-serif-kr": "^6.0.1",
@@ -24,6 +25,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.18",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
   }

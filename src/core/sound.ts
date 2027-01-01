@@ -4,7 +4,7 @@ export type Sfx =
   | 'tap' | 'error' | 'buy' | 'coin' | 'flip'
   // 전투
   | 'hit' | 'slash' | 'crit' | 'skill' | 'thunder' | 'boss' | 'win' | 'lose'
-  // 벼리기·성장
+  // 언박싱·연습
   | 'hammer' | 'drop' | 'rare' | 'equip' | 'enhance' | 'scrap' | 'level'
   // 해금·각성
   | 'levelup' | 'unlock' | 'oath'

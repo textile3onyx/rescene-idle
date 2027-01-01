@@ -1,11 +1,11 @@
 import { ChevronsUp, CircleHelp, Settings2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { ANVIL_MAX, anvilRow, gradeOf, GRADES, hasteDia, PART_IDS, PARTS, type PartId } from '@/data/equipment';
+import { ANVIL_MAX, anvilRow, gradeOf, GRADES, PART_IDS, PARTS, type PartId } from '@/data/equipment';
+import { getHero } from '@/data/heroes';
 import { openSlots } from '@/data/features';
 import { anvilState } from '@/engine/progress';
 import { useForgeFx } from '@/hooks/useAutoForge';
 import { lockedToast } from '@/hooks/navigate';
-import { useHeroName } from '@/hooks/useHeroName';
 import { useNow } from '@/hooks/useNow';
 import { play } from '@/core/sound';
 import { countdown } from '@/lib/time';
@@ -17,8 +17,7 @@ import { CompareSheet } from '../forge/CompareSheet';
 import { EnhanceSheet } from '../forge/EnhanceSheet';
 import { EquipSheet } from '../forge/EquipSheet';
 import { EquipFace } from '../forge/equipView';
-import { ForgeHero, SkinButton } from '../forge/ForgeHero';
-import { HelpButton } from '../forge/HelpButton';
+import { ForgeHero } from '../forge/ForgeHero';
 import { Button } from '../ui/Button';
 import { GameIcon } from '../ui/GameIcon';
 import { HeroPortrait } from '../ui/HeroPortrait';
@@ -35,13 +34,13 @@ function SlotStrip() {
   const select = useGame((s) => s.selectSlot);
   const open = useGame((s) => openSlots(s.unlocked));
   return (
-    <div className="grid grid-cols-5 gap-1.5" role="group" aria-label="장비를 볼 출격 슬롯">
+    <div className="grid grid-cols-5 gap-1.5" role="group" aria-label="장비를 볼 자리">
       {heroes.map((id, i) => (
         <button
           key={i}
           type="button"
           aria-pressed={i === selected}
-          aria-label={`${i + 1}번 슬롯${i >= open ? ' 잠김' : ''}`}
+          aria-label={`${i + 1}번 자리${i >= open ? ' 잠김' : ''}`}
           onClick={() => {
             if (i >= open) {
               play('error');
@@ -112,14 +111,14 @@ function RecentStrip() {
   );
 }
 
-/** 화로 레벨과 승급 상태. 승급할 수 있으면 색이 바뀌고, 승급 중이면 남은 시간을 보여 준다. */
+/** 팬덤 레벨과 레벨업 상태. 올릴 수 있으면 색이 바뀌고, 준비 중이면 남은 시간을 보여 준다. */
 function AnvilBar({ onOpen }: { onOpen: () => void }) {
   const level = useGame((s) => s.anvilLevel);
   const exp = useGame((s) => s.anvilExp);
   const end = useGame((s) => s.anvilEnd);
   const gold = useGame((s) => s.gold);
   const a = anvilState({ anvilLevel: level, anvilExp: exp, anvilEnd: end, gold });
-  const text = level >= ANVIL_MAX ? '최대' : a.full ? '승급 가능' : `${exp.toLocaleString('en-US')}/${a.need.toLocaleString('en-US')}`;
+  const text = level >= ANVIL_MAX ? '최대' : a.full ? '레벨업 가능' : `${exp.toLocaleString('en-US')}/${a.need.toLocaleString('en-US')}`;
   if (a.working) return <AnvilTimer end={end} level={level} onOpen={onOpen} />;
   return (
     <button
@@ -132,48 +131,39 @@ function AnvilBar({ onOpen }: { onOpen: () => void }) {
       className={`w-full shrink-0 rounded-lg px-2 py-1.5 text-xs font-bold ${a.full ? 'bg-[#0e4a52] text-[#d6fffb]' : 'bg-soot-850 hover:bg-soot-800'}`}
     >
       <span className="flex items-center justify-between gap-1 leading-none">
-        <span className="text-[13px] whitespace-nowrap">화로 Lv.{level}</span>
-        <CircleHelp size={14} className="shrink-0 text-bone-mute" aria-label="승급과 확률 보기" />
+        <span className="text-[13px] whitespace-nowrap">팬덤 Lv.{level}</span>
+        <CircleHelp size={14} className="shrink-0 text-bone-mute" aria-label="레벨업과 확률 보기" />
       </span>
-      <Bar value={level >= ANVIL_MAX ? 1 : a.need > 0 ? exp / a.need : 1} color={a.full ? '#2ce6d8' : '#ff5722'} className="mt-1 h-1.5" label="화로 경험치" />
+      <Bar value={level >= ANVIL_MAX ? 1 : a.need > 0 ? exp / a.need : 1} color={a.full ? '#2ce6d8' : '#ff5722'} className="mt-1 h-1.5" label="팬덤 경험치" />
       <span className={`mt-1 block truncate leading-none ${a.full ? '' : 'text-bone-mute'}`}>{text}</span>
     </button>
   );
 }
 
-/** 한 번 눌러 이만큼 넘게 쓰게 되면 바로 결제하지 않고 화로 창에서 확인한다. */
-const QUICK_DIA = 300;
-
-/** 승급 대기 중: 남은 시간과 함께 풀무질 부적·즉시 완료를 바로 누를 수 있다. */
+/** 레벨업 준비 중: 남은 시간과 함께 시간 단축권을 바로 쓸 수 있다. */
 function AnvilTimer({ end, level, onOpen }: { end: number; level: number; onOpen: () => void }) {
   const now = useNow();
   const haste = useGame((s) => s.haste);
-  const dia = useGame((s) => s.dia);
   const total = useGame(anvilSeconds);
   const left = Math.max(0, (end - now) / 1000);
-  const cost = hasteDia(left);
-  const pay = (kind: 'haste' | 'dia') => play(useGame.getState().hasteAnvil(kind, 1) ? 'enhance' : 'error');
   return (
     <div className="w-full shrink-0 oriental-card p-1.5 [@media(max-height:700px)]:p-1" data-tour="anvil-info">
-      <button type="button" onClick={() => { play('tap'); onOpen(); }} aria-label={`화로 Lv.${level + 1} 승급 중, ${countdown(left)} 남음. 자세히 보기`} className="block w-full">
+      <button type="button" onClick={() => { play('tap'); onOpen(); }} aria-label={`팬덤 Lv.${level + 1} 준비 중, ${countdown(left)} 남음. 자세히 보기`} className="block w-full">
         <span className="flex items-baseline justify-between gap-1 leading-none">
           <span className="text-[11px] font-bold whitespace-nowrap">Lv.{level + 1}</span>
           <span className="font-display text-sm font-extrabold text-ember">{countdown(left)}</span>
         </span>
-        <Bar value={1 - left / total} color="#ff5722" className="mt-1 h-1.5" label="화로 승급 진행" />
+        <Bar value={1 - left / total} color="#ff5722" className="mt-1 h-1.5" label="팬덤 레벨업 진행" />
       </button>
-      <div className="mt-1.5 grid grid-cols-2 gap-1 text-[11px] [@media(max-height:700px)]:mt-1 leading-none font-bold">
-        <button type="button" disabled={haste < 1} onClick={() => pay('haste')} aria-label={`풀무질 부적 1장 사용, 보유 ${haste}장`} className="flex h-8 flex-col items-center justify-center gap-0.5 rounded-md [@media(max-height:700px)]:h-7 [@media(max-height:700px)]:gap-0 bg-soot-600 disabled:bg-soot-800 disabled:text-bone-mute">
-          부적 사용<span className="flex items-center gap-0.5 text-[10px]"><GameIcon name="haste" size={11} />{haste.toLocaleString('en-US')}</span>
-        </button>
-        <button type="button" disabled={dia < cost && cost <= QUICK_DIA} onClick={() => (cost > QUICK_DIA ? onOpen() : pay('dia'))} aria-label={`여의주 ${cost}개로 즉시 완료`} className="flex h-8 flex-col items-center justify-center gap-0.5 rounded-md [@media(max-height:700px)]:h-7 [@media(max-height:700px)]:gap-0 bg-ember-deep text-white disabled:bg-soot-800 disabled:text-bone-mute">
-          즉시 완료<span className="flex items-center gap-0.5 text-[10px]"><GameIcon name="dia" size={11} />{cost.toLocaleString('en-US')}</span>
-        </button>
-      </div>
-      <div className="flex gap-1">
-        <HelpButton compact />
-        <SkinButton className="mt-1 hidden h-6 w-8 shrink-0 rounded-md bg-soot-600 [@media(max-height:700px)]:flex" />
-      </div>
+      <button
+        type="button"
+        disabled={haste < 1}
+        onClick={() => play(useGame.getState().hasteAnvil(1) ? 'enhance' : 'error')}
+        aria-label={`시간 단축권 1장 사용, 보유 ${haste}장`}
+        className="mt-1.5 flex h-8 w-full items-center justify-center gap-1 rounded-md bg-soot-600 text-[11px] leading-none font-bold disabled:bg-soot-800 disabled:text-bone-mute [@media(max-height:700px)]:mt-1 [@media(max-height:700px)]:h-7"
+      >
+        단축권 사용<GameIcon name="haste" size={12} />{haste.toLocaleString('en-US')}
+      </button>
     </div>
   );
 }
@@ -195,7 +185,6 @@ export function ForgeTab() {
   const stone = useGame((s) => s.stone);
   const hero = useGame((s) => s.presets.stage.heroes[s.selectedSlot]);
   const working = useGame((s) => s.anvilEnd > 0);
-  const nameOf = useHeroName();
   const [striking, setStriking] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
@@ -228,7 +217,7 @@ export function ForgeTab() {
           {PART_IDS.slice(0, 3).map((p) => <GearTile key={p} slot={slot} part={p} onOpen={() => setPart(p)} />)}
         </div>
         <div className="flex min-h-0 flex-col justify-center">
-          <p className="shrink-0 truncate text-center text-[13px] leading-tight font-bold [@media(max-height:760px)]:hidden">{hero ? nameOf(hero) : `${slot + 1}번 슬롯`}</p>
+          <p className="shrink-0 truncate text-center text-[13px] leading-tight font-bold [@media(max-height:760px)]:hidden">{hero ? getHero(hero).name : `${slot + 1}번 자리`}</p>
           <ForgeHero hero={hero ?? null} heat={bestGrade} onForge={forge} tight={working} />
           <AnvilBar onOpen={() => showAnvil(true)} />
         </div>
@@ -241,14 +230,14 @@ export function ForgeTab() {
       <div className="mt-auto flex shrink-0 gap-2 pt-2">
         <Button className={`min-h-13 w-[84px] flex-col !gap-0.5 !px-1 !text-[13px] ${auto.on ? '!bg-[#0e4a52] !text-[#d6fffb]' : ''}`} onClick={() => (auto.on ? setAuto({ on: false }) : setAutoSheet(true))}>
           <span className="flex items-center gap-1"><Settings2 size={15} aria-hidden="true" />{auto.on ? '멈추기' : '자동'}</span>
-          <span className="line-clamp-1 text-xs font-medium opacity-80">{stopText || '전부 분해'}</span>
+          <span className="line-clamp-1 text-xs font-medium opacity-80">{stopText || '전부 정리'}</span>
         </Button>
         <Button variant="primary" sfx={null} data-tour="forge-open" className="min-h-13 min-w-0 flex-1 flex-col !gap-0.5 !px-1" disabled={box < 1 || auto.on} onClick={forge}>
-          <span className="text-[17px]">{auto.on ? '자동 벼리기 중' : box < 1 ? '보따리 없음' : '신기 벼리기'}</span>
+          <span className="text-[17px]">{auto.on ? '자동 언박싱 중' : box < 1 ? '상자 없음' : '선물 상자 열기'}</span>
           <span className="flex items-center gap-1 text-[13px]"><GameIcon name="box" size={16} />{box.toLocaleString('en-US')}</span>
         </Button>
         <Button data-tour="forge-enhance" className="relative min-h-13 w-[84px] flex-col !gap-0.5 !px-1 !text-[13px]" onClick={() => showEnhance(true)}>
-          <span className="flex items-center gap-1"><ChevronsUp size={16} className="text-ember" aria-hidden="true" />슬롯 강화</span>
+          <span className="flex items-center gap-1"><ChevronsUp size={16} className="text-ember" aria-hidden="true" />장비 강화</span>
           <span className="flex items-center gap-1 text-xs font-medium"><GameIcon name="stone" size={13} /><Num value={stone} /></span>
         </Button>
       </div>

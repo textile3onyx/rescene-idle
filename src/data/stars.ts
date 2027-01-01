@@ -31,7 +31,7 @@ const STAR_COST: readonly number[] = [
   160, 240, 320, 420, 540,
   300, 400, 520, 660, 820,
 ];
-/** ★6부터 곱하는 조각 비율. 만나기 어려운 등급일수록 적게 든다. */
+/** ★6부터 곱하는 조각 비율. 멤버는 모두 UR이라 0.4를 쓴다. */
 const COST_RATE: Record<Rarity, number> = { N: 1, UC: 1, R: 1, SR: 0.7, SSR: 0.5, UR: 0.4 };
 
 /** 다음 별까지 드는 조각. 끝까지 올렸으면 Infinity */
@@ -43,17 +43,7 @@ export function starCost(rarity: Rarity, star: number): number {
 
 export const canPromote = (rarity: Rarity, h: { star: number; shards: number }): boolean => h.shards >= starCost(rarity, h.star);
 
-export const SHARDS_PER_DUPLICATE = 10;
-/** 조각 10개의 값어치(영웅의 정수). ★6부터 승급에 쓴 조각과 ★20에 남은 조각에 쳐 준다. */
-export const SURPLUS_ESSENCE: Record<Rarity, number> = { N: 1, UC: 2, R: 5, SR: 15, SSR: 60, UR: 250 };
-
-/** ★n에서 승급할 때 함께 받는 정수 */
-export function starEssence(rarity: Rarity, star: number): number {
-  const cost = starCost(rarity, star);
-  return star >= STARS_PER_COLOR && Number.isFinite(cost) ? Math.floor(cost / SHARDS_PER_DUPLICATE) * SURPLUS_ESSENCE[rarity] : 0;
-}
-
-/** 출격 능력치 배율. ★5 R(1.75)은 ★1 UR(1.9)을, ★10 N(1.53)은 ★5 R을 넘지 않는다. */
+/** 출격 능력치 배율 */
 export const STAR_POWER: readonly number[] = [
   1, 1.15, 1.32, 1.52, 1.75,
   1.83, 1.9, 1.97, 2.04, 2.12,

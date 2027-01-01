@@ -1,7 +1,7 @@
 import { pixelBuffer } from './pixel';
 import { bakePixelSprite, type Palette } from './pixelArtKit';
 import { sheetSmear, type SheetSmear, arc, ARC_PHASES, crack, CRACK_PHASES, pillar, PILLAR_PHASES, spark, SPARK_PHASES, talisman, type Cut, type Stamp } from './smear';
-import { fitHeight, sprite, type CellId } from './spriteAssets';
+import { sprite } from './spriteAssets';
 import type { KitElement } from './sprites';
 
 type Ctx = CanvasRenderingContext2D;
@@ -69,7 +69,7 @@ export interface Smear {
   y: number;
   /** Scale2x로 두 배 크게 찍은 그림을 쓴다 */
   big: boolean;
-  /** 베지 않고 찌른다(번개야차). 시트의 연속 찌르기를 쓴다 */
+  /** 베지 않고 찌른다(몰아치기형). 시트의 연속 찌르기를 쓴다 */
   stab: boolean;
   /** 왼쪽을 향하면 -1 */
   flip: 1 | -1;
@@ -183,16 +183,16 @@ export function moveLoot(l: Loot, dt: number, tx: number, ty: number): boolean {
 const LOOT_PAL: Palette = {
   G: '#FFC940', L: '#FFF0A8', D: '#A67914', K: '#5a3a08', W: '#FFFDF7',
   R: '#F42C56', P: '#FF9DB4', C: '#8C1238', J: '#2CE6D8', j: '#0E7C86', I: '#C8FFF8',
-  B: '#C8402C', b: '#7E1B06', F: '#FF7A4A',
+  B: '#7a8fe0', b: '#4a5aa8', F: '#aab8f4',
 };
 
-/** 네모 구멍이 뚫린 엽전, 여의주, 도깨비 보따리, 강화석 */
+/** 하트, 보석, 조각, 선물 상자 */
 const LOOT_ART: Record<LootKind, readonly (readonly string[])[]> = {
   gold: [
-    ['.LLL.', 'LGGGD', 'LGKGD', 'LGGGD', '.DDD.'],
-    ['.LL..', '.LGD.', '.LKD.', '.LGD.', '..DD.'],
-    ['..L..', '..G..', '..G..', '..G..', '..D..'],
-    ['..LL.', '.LGD.', '.LKD.', '.LGD.', '.DD..'],
+    ['.P.P.', 'PWRRC', 'RRRRC', '.RRC.', '..C..'],
+    ['.PP..', '.PRC.', '.RRC.', '.RC..', '..C..'],
+    ['..P..', '..R..', '..R..', '..R..', '..C..'],
+    ['..PP.', '.PRC.', '.RRC.', '..RC.', '..C..'],
   ],
   gem: [
     ['.PRR.', 'PWRRC', 'RRRRC', 'RRRCC', '.CCC.'],
@@ -203,7 +203,7 @@ const LOOT_ART: Record<LootKind, readonly (readonly string[])[]> = {
     ['..J.', '.WJ.', 'IWJj', 'JIJj', 'JJjj', '.jj.'],
   ],
   box: [
-    ['..G...G..', '...GGG...', '..FBBBb..', '.FBBGBBb.', 'FBBGGGBBb', 'FBBBGBBBb', 'BBBBBBBbb', '.bbbbbbb.'],
+    ['..G...G..', '...GGG...', 'FFFFGBBBb', 'FBBBGBBBb', '.FBBGBBb.', '.FBBGBBb.', '.FBBGBBb.', '.bbbbbbb.'],
   ],
 };
 
@@ -216,23 +216,7 @@ function lootFrames(kind: LootKind): HTMLCanvasElement[] {
   return made;
 }
 
-const TAIL: Record<LootKind, string> = { gold: '#FFC940', gem: '#F42C56', shard: '#2CE6D8', box: '#FF7A4A' };
-
-/** 시트의 엽전·여의주와 도깨비 보따리 */
-const LOOT_CELL: Partial<Record<LootKind, { cell: CellId; h: number }>> = { gold: { cell: 'coin', h: 5 }, gem: { cell: 'orb', h: 6 }, box: { cell: 'bundle', h: 8 } };
-const lootSheets = new Map<string, HTMLCanvasElement>();
-
-function lootSheet(kind: LootKind, px: number): HTMLCanvasElement | null {
-  const spec = LOOT_CELL[kind];
-  const src = spec && sprite(spec.cell);
-  if (!src) return null;
-  const key = `${kind}:${px}`;
-  const hit = lootSheets.get(key);
-  if (hit) return hit;
-  const made = fitHeight(src, spec.h * px);
-  lootSheets.set(key, made);
-  return made;
-}
+const TAIL: Record<LootKind, string> = { gold: '#FF7A9A', gem: '#F42C56', shard: '#2CE6D8', box: '#8FA4F0' };
 
 export function drawLoot(ctx: Ctx, l: Loot): void {
   const all = lootFrames(l.kind);
@@ -245,12 +229,7 @@ export function drawLoot(ctx: Ctx, l: Loot): void {
     ctx.fillStyle = TAIL[l.kind];
     for (let i = 1; i <= 3; i++) ctx.fillRect(Math.round(l.x + (l.sx - l.x) * i * 0.07), Math.round(l.y + (l.sy - l.y) * i * 0.07), i === 1 ? 1 : 2 / 3, i === 1 ? 1 : 2 / 3);
   }
-  const px = ctx.getTransform().a;
-  const sheet = lootSheet(l.kind, px);
-  if (sheet) {
-    const [w, h] = [sheet.width / px, sheet.height / px];
-    ctx.drawImage(sheet, Math.round(l.x - w / 2), Math.round(l.y - h + 1), w, h);
-  } else ctx.drawImage(img, x - (img.width >> 1), y - img.height + 2);
+  ctx.drawImage(img, x - (img.width >> 1), y - img.height + 2);
 }
 
 // ── 축하 폭죽 ───────────────────────────────────────────────

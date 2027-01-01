@@ -20,7 +20,7 @@ export function CompareSheet({ item }: { item: Equip }) {
   const open = useGame((s) => openSlots(s.unlocked));
   const autoOn = useGame((s) => s.autoForge.on);
   const { selectSlot, equipPending, dismantlePending, setAutoForge } = useGame.getState();
-  // 슬롯 5개의 전투력 변화를 한꺼번에 보여 준다. 장비가 같으면 다시 계산하지 않는다.
+  // 자리 5개의 전투력 변화를 한꺼번에 보여 준다. 장비가 같으면 다시 계산하지 않는다.
   const deltas = useMemo(() => {
     const s = useGame.getState();
     return gear.map((_, i) => equipDelta(s, i, item));
@@ -58,7 +58,7 @@ export function CompareSheet({ item }: { item: Equip }) {
             <span className="flex items-center gap-1.5 text-xs font-semibold opacity-90">
               <GameIcon name="gold" size={13} />
               <Num value={scrap.gold} />
-              <Hammer size={12} aria-label="화로 경험치" /> +{scrap.exp}
+              <Hammer size={12} aria-label="팬덤 경험치" /> +{scrap.exp}
             </span>
           </Button>
           <Button
@@ -72,13 +72,13 @@ export function CompareSheet({ item }: { item: Equip }) {
               equipPending(slot);
             }}
           >
-            {before ? '장착 후 기존 장비 분해' : `${slot + 1}번 슬롯에 장착`}
+            {before ? '장착 후 기존 장비 분해' : `${slot + 1}번 자리에 장착`}
             <span className="flex items-center gap-1.5 text-xs font-semibold opacity-90">
               {oldScrap ? (
                 <>
                   <GameIcon name="gold" size={13} />
                   <Num value={oldScrap.gold} />
-                  <Hammer size={12} aria-label="화로 경험치" /> +{oldScrap.exp}
+                  <Hammer size={12} aria-label="팬덤 경험치" /> +{oldScrap.exp}
                 </>
               ) : (
                 '빈 부위에 바로 장착'
@@ -100,7 +100,7 @@ export function CompareSheet({ item }: { item: Equip }) {
         </div>
       </div>
 
-      <div className="mt-3 grid grid-cols-5 gap-1.5" role="group" aria-label="장착할 슬롯">
+      <div className="mt-3 grid grid-cols-5 gap-1.5" role="group" aria-label="장착할 자리">
         {deltas.map((d, i) => {
           const hero = heroes[i];
           return (
@@ -108,7 +108,7 @@ export function CompareSheet({ item }: { item: Equip }) {
               key={i}
               type="button"
               aria-pressed={i === slot}
-              aria-label={`${i + 1}번 슬롯`}
+              aria-label={`${i + 1}번 자리`}
               disabled={i >= open}
               onClick={() => {
                 play('tap');
@@ -126,10 +126,10 @@ export function CompareSheet({ item }: { item: Equip }) {
       <div className="mt-2">
         <CompareTable before={before} after={item} enhance={enhance} />
       </div>
-      {enhance > 0 && <p className="mt-2 text-xs text-bone-mute">{slot + 1}번 슬롯의 강화 +{enhance}이 양쪽 수치에 반영되어 있습니다.</p>}
+      {enhance > 0 && <p className="mt-2 text-xs text-bone-mute">{slot + 1}번 자리의 강화 +{enhance}이 양쪽 수치에 반영되어 있습니다.</p>}
       {autoOn && (
         <Button size="sm" variant="quiet" className="mt-2 w-full" onClick={() => setAutoForge({ on: false })}>
-          자동 벼리기 끄기
+          자동 언박싱 끄기
         </Button>
       )}
     </Sheet>

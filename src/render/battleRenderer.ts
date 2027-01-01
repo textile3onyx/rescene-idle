@@ -1,22 +1,20 @@
 import { ELEMENTS } from '../data/elements';
 import { FEVER } from '../data/fever';
 import { getHero, LEADER_ID, RARITIES, type SkillVfx, type StatusKind } from '../data/heroes';
-import { rankOf } from '../data/ranks';
 import type { ThemeId } from '../data/stages';
 import { auraTier } from '../data/tiers';
-import { BRAZIER, type Battle, type BattleEvent, type TextTone, type Unit } from '../engine/battle';
+import { type Battle, type BattleEvent, type TextTone, type Unit } from '../engine/battle';
 import { mix } from '../lib/color';
 import { formatNumber } from '../lib/format';
 import { clamp } from '../lib/math';
 import type { DamageTextMode } from '../store/types';
-import { buildBackdrop, HORIZON, lanternArt, PALETTES, stonePad, stoneTile } from './backdrop';
+import { buildBackdrop, HORIZON, lanternArt, PALETTES, stoneTile } from './backdrop';
 import { drawLoot, drawSmear, moveLoot, newLoot, newParticle, newSmear, Pool, type LootKind, type Smear, type SmearKind } from './fx';
 import type { PoseId } from './heroSprite';
 import { dither, Grid, ink, pixelBuffer, toCanvas } from './pixel';
 import { loadPixelFont, pixelText, textWidth, type TextColor } from './pixelText';
 import { ELEMENT_PALETTES } from './pixelArtKit';
-import { backgroundImage, sceneImage } from './spriteAssets';
-import { dissolve, drawFrame, ghost, KIT, setDensity, motionOf, POSES, TALL, unitFrame, weaponGlow, wispFrames, type KitElement } from './sprites';
+import { dissolve, drawFrame, ghost, KIT, motionOf, POSES, TALL, unitFrame, weaponGlow, wispFrames, type KitElement } from './sprites';
 import { dot, drawVfx, fine, pixelBolt, pixelDisc, pixelFlame, pixelRing } from './vfx';
 
 type Ctx = CanvasRenderingContext2D;
@@ -118,22 +116,8 @@ const COMBO_WINDOW = 3.4;
 const SUB_INK = '#F4F1EA';
 const COMBO_SHOW = 5;
 const HITSTOP = 0.035;
-/** bg_night 위의 세로 자리(화면 높이 비율): 마당이 시작되는 곳, 첫 줄의 발밑, 줄 간격 */
-const YARD_TOP = 0.585;
-const YARD_ROW = 0.665;
-const YARD_STEP = 0.135;
-/** 배경 그림에서 돌마당의 뒤쪽 모서리와 앞쪽 턱 아래(그림 높이 비율) */
-const SEAM = [0.788, 0.925] as const;
-/**
- * 지역 배경마다 돌마당이 놓인 자리와, 화면에 다 들어가지 않는 만큼을 하늘에서 덜어 낼 비율(rise).
- * 볼거리가 낮게 깔린 그림일수록 rise를 키워 건물이 마당에 덜 묻히게 한다.
- */
-const SCENE_SEAM: Partial<Record<ThemeId, { seam: readonly [number, number]; rise: number }>> = {
-  frost: { seam: [0.775, 0.89], rise: 0.3 },
-  fungal: { seam: [0.745, 0.885], rise: 0.35 },
-  cathedral: { seam: [0.75, 0.885], rise: 0.6 },
-  abyss: { seam: [0.79, 0.885], rise: 0.6 },
-};
+/** 리더의 별 색이 오를 때마다 달라지는 오라. 노랑 별에는 없다 */
+const AURA: readonly (string | null)[] = [null, '#b06af0', '#ff4c6a', '#3ce6b8'];
 /** 이펙트와 막대를 찍을 때 도트 하나를 나누는 칸 수. 시트 그림의 촘촘한 도트와 굵기를 맞춘다. */
 const M = 3;
 /** 도트 하나의 크기(CSS 픽셀). 기기 배율을 곱해 정수로 맞춘다. */
@@ -221,11 +205,8 @@ export class BattleRenderer {
     // 좌표는 도트 단위로 쓰되 버퍼는 기기 해상도로 잡는다. 도트는 정수 배율로 커지고 시트 그림은 제 해상도로 찍힌다.
     this.art = pixelBuffer(Math.max(1, this.w * this.px), Math.max(1, this.h * this.px)).ctx;
     this.art.setTransform(this.px, 0, 0, this.px, 0, 0);
-    // 영웅의 키를 줄 간격에 맞춘다. 낮은 화면에서는 함께 작아진다.
-    setDensity(this.px, Math.round(clamp(this.rowGap * 1.64, 14, 21) * 2) / 2);
     this.warm = [];
     this.layers = null;
-    this.night = null;
     this.vignette = [];
     this.views.clear();
     this.motes = Array.from({ length: this.calm ? 8 : 22 }, () => ({
@@ -255,7 +236,7 @@ export class BattleRenderer {
   }
 
   private get rowGap(): number {
-    return backgroundImage() ? this.h * YARD_STEP : (this.h * (1 - HORIZON) - 8) / 3;
+    return (this.h * (1 - HORIZON) - 8) / 3;
   }
 
   private get colGap(): number {
@@ -267,7 +248,7 @@ export class BattleRenderer {
     const col = cell % 3;
     // 양쪽 가장자리의 아이콘 열과 겹치지 않게 안쪽으로 들인다.
     const x = (this.cssW * 0.05 + 46 + (2 - row) * 8) * this.unit + col * this.colGap;
-    const y = Math.round(backgroundImage() ? this.h * YARD_ROW + row * this.rowGap : this.h * HORIZON + 4 + (row + 0.74) * this.rowGap);
+    const y = Math.round(this.h * HORIZON + 4 + (row + 0.74) * this.rowGap);
     return { x: side === 0 ? Math.round(x) : this.w - 1 - Math.round(x), y };
   }
 
@@ -340,9 +321,6 @@ export class BattleRenderer {
             if (c) this.bolt(c.x, -4, c.x, c.foot, '#FFD60A', 0.4, 1);
           }
           this.addShake(3.5);
-          break;
-        case 'inferno':
-          this.onInferno();
           break;
         case 'splash': {
           const c = this.center(b, e.dst);
@@ -482,7 +460,7 @@ export class BattleRenderer {
       this.burst(c.x, c.foot - 3, '#FF7A3A', 5, 36, -46);
       return;
     }
-    if ((vfx === 'void' || vfx === 'root') && c.u.side === (dir > 0 ? 1 : 0) && backgroundImage()) {
+    if ((vfx === 'void' || vfx === 'root') && c.u.side === (dir > 0 ? 1 : 0)) {
       this.smear('pillar', vfx === 'void' ? 'abyss' : 'wind', c.x, c.foot + 1, 0.3, 0.5, { big: true });
       return;
     }
@@ -502,12 +480,6 @@ export class BattleRenderer {
     if (!c) return;
     const v = this.view(c.u);
     const jitter = (Math.random() - 0.5) * 7;
-    if (e.fixed) {
-      this.addText(c.x + jitter, c.y - 2, '1', 1, '#FFE9A8', false, 0.55, false, e.dst);
-      this.smear('spark', 'thunder', c.x + jitter, c.y + (Math.random() - 0.5) * 12, 0, 0.12);
-      this.blink(v, 0.07);
-      return;
-    }
     if (e.kind === 'dot') {
       this.addText(c.x + jitter, c.y + 2, formatNumber(e.amount), 1, '#FF8F7A', false, 0.6, false, e.dst);
       return;
@@ -551,22 +523,6 @@ export class BattleRenderer {
       const p1 = this.center(b, path[i + 1] ?? 0);
       if (p0 && p1) this.bolt(p0.x, p0.y, p1.x, p1.y, '#FFD60A', 0.26, 1, i * 0.04);
     }
-  }
-
-  private onInferno(): void {
-    if (!this.effectsOn) return;
-    this.addShake(4.5);
-    // 오른쪽에서 왼쪽으로 쓸고 가는 불의 벽
-    this.effects.push({
-      t: 0, dur: 0.8,
-      draw: (ctx, p) => {
-        const x = this.w * (0.85 - easeOut(p) * 0.95);
-        fine(ctx, x, this.h, M, () => {
-          for (let i = 0; i < 6; i++) pixelFlame(ctx, i * 8 * M, 0, 9 * M, this.h * M * 0.62 * (1 - i * 0.13), this.time + i, 1 - p * 0.75);
-        });
-      },
-    });
-    for (let i = 0; i < 24; i++) this.burst(Math.random() * this.w * 0.5, this.h * (0.6 + Math.random() * 0.4), '#FF7A3A', 1, 28, -54);
   }
 
   // ── 연출 부품 ───────────────────────────────────────────────
@@ -758,7 +714,7 @@ export class BattleRenderer {
     });
   }
 
-  /** 요괴가 던지는 도깨비불. 지나간 자리에 점점 작아지는 네모 꼬리가 남는다. */
+  /** 방해꾼이 던지는 빛 덩어리. 지나간 자리에 점점 작아지는 네모 꼬리가 남는다. */
   private projectile(a: Spot, c: Spot, color: string, dur: number): void {
     if (!this.effectsOn) return;
     const lite = mix(color, '#ffffff', 0.6);
@@ -830,7 +786,6 @@ export class BattleRenderer {
     this.drawParticles(step);
     if (fever > 0) this.drawFever(fever);
     this.drawLoots(b, dt);
-    if (b?.cast) this.drawCast(b.cast);
     this.drawSlainBand(dt);
 
     // 도트 버퍼를 정수 배율로 옮긴다. 흔들릴 때 드러나는 가장자리는 흔들리지 않은 그림으로 메운다.
@@ -854,22 +809,15 @@ export class BattleRenderer {
       const g = buildBackdrop(theme, this.w, this.h);
       const tw = Math.max(8, Math.round(this.colGap) - 2);
       const th = Math.max(5, Math.round(this.rowGap * 0.66));
-      const painted = backgroundImage() !== null;
-      const tiles = [false, true].flatMap((foe) => ([0, 1, 2] as const).map((col) => (painted ? stonePad(tw, th, M, col, foe) : toCanvas(stoneTile(theme, tw, th, col, foe)))));
+      const tiles = [false, true].flatMap((foe) => ([0, 1, 2] as const).map((col) => toCanvas(stoneTile(theme, tw, th, col, foe))));
       const halo = new Grid(21, 21);
       for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) if (dither(x, y, 0.42 * (1 - Math.hypot(x - 10, y - 10) / 10))) halo.set(x, y, ink('#FF8A3A'));
       this.layers = { theme, sky: toCanvas(g.sky), far: toCanvas(g.far), mid: toCanvas(g.mid), ground: toCanvas(g.ground), tiles, lanterns: g.lanterns, glow: toCanvas(halo) };
     }
     const { sky, far, mid, ground, tiles, lanterns, glow } = this.layers;
     const ctx = this.art;
-    const night = this.nightScene(theme);
-    if (night) {
-      // 그림 한 장이라 이어 붙일 수 없다. 화면보다 넓게 깔고 행군하는 만큼 좌우로 천천히 오간다.
-      const spare = night.width / this.px - this.w;
-      const sway = 1 - Math.abs(((this.scroll * 0.12) % (spare * 2 || 1)) / (spare || 1) - 1);
-      ctx.drawImage(night, -Math.round(spare * sway * this.px) / this.px, 0, night.width / this.px, night.height / this.px);
-    } else ctx.drawImage(sky, 0, 0);
-    if (!night) for (const [img, rate] of [[far, 0.25], [mid, 0.6], [ground, 1]] as const) {
+    ctx.drawImage(sky, 0, 0);
+    for (const [img, rate] of [[far, 0.25], [mid, 0.6], [ground, 1]] as const) {
       const x = -(Math.floor(this.scroll * rate) % img.width);
       ctx.drawImage(img, x, 0);
       if (x + img.width < this.w) ctx.drawImage(img, x + img.width, 0);
@@ -889,69 +837,12 @@ export class BattleRenderer {
         const img = tiles[side * 3 + (cell % 3)];
         const { x, y } = this.cellPos(side, cell);
         if (!img) continue;
-        if (night) ctx.drawImage(img, x - Math.round(img.width / M / 2), y - Math.round(this.rowGap * 0.42), img.width / M, img.height / M);
-        else ctx.drawImage(img, x - (img.width >> 1), y - Math.round(this.rowGap * 0.46));
+        ctx.drawImage(img, x - (img.width >> 1), y - Math.round(this.rowGap * 0.46));
       }
     }
   }
 
-  private night: { theme: ThemeId; src: HTMLImageElement; img: HTMLCanvasElement } | null = null;
-
-  /**
-   * 그 지역의 배경 시트를 화면 높이에 맞춘 배경.
-   * 지역 그림을 아직 받지 못했거나 없으면 bg_night에 그 지역의 하늘빛을 옅게 덧입혀 쓰고, 도착하면 바꿔 건다.
-   */
-  private nightScene(theme: ThemeId): HTMLCanvasElement | null {
-    const own = sceneImage(theme);
-    const src = own ?? backgroundImage();
-    if (!src) return null;
-    if (this.night?.theme === theme && this.night.src === src) return this.night.img;
-    const place = own ? SCENE_SEAM[theme] : undefined;
-    const band = place?.seam ?? SEAM;
-    const [w, h] = [this.w * this.px, this.h * this.px];
-    const { naturalWidth: sw, naturalHeight: sh } = src;
-    const k = Math.max((w * 1.12) / sw, h / sh);
-    const img = document.createElement('canvas');
-    img.width = Math.ceil(sw * k);
-    img.height = h;
-    const ctx = img.getContext('2d');
-    if (!ctx) return null;
-    ctx.imageSmoothingQuality = 'high';
-    // 하늘과 집은 제 비율로 깔고, 그 앞의 돌마당은 가운데를 가까이 당겨 세 줄이 모두 돌 위에 서게 한다.
-    const top = Math.round(h * YARD_TOP);
-    ctx.imageSmoothingEnabled = k < 1;
-    // 지역 그림은 제 마당이 화면의 마당 뒤로 숨는 만큼만 올려 건다.
-    const up = place ? Math.max(0, sh * k * band[0] - top) * place.rise : h * 0.05 + (sh * k - h) * 0.4;
-    ctx.drawImage(src, 0, -Math.round(up), Math.ceil(sw * k), Math.round(sh * k));
-    const near = 1.9;
-    ctx.imageSmoothingEnabled = k * near < 1;
-    ctx.drawImage(src, (sw * (1 - 1 / near)) / 2, sh * band[0], sw / near, sh * (band[1] - band[0]), 0, top, img.width, h - top);
-    // 달빛 아래의 마당이라 남색을 덧입혀 하늘과 맞추고, 캐릭터가 또렷하게 떠오르게 한다.
-    ctx.globalCompositeOperation = 'multiply';
-    ctx.fillStyle = '#8c98cc';
-    ctx.fillRect(0, top, img.width, h - top);
-    ctx.globalCompositeOperation = 'source-over';
-    // 집과 마당이 만나는 자리의 그늘
-    const seam = ctx.createLinearGradient(0, top - h * 0.09, 0, top);
-    seam.addColorStop(0, 'rgba(5,8,20,0)');
-    seam.addColorStop(1, 'rgba(5,8,20,0.72)');
-    ctx.fillStyle = seam;
-    ctx.fillRect(0, Math.round(top - h * 0.09), img.width, Math.round(h * 0.09));
-    if (theme !== 'ash' && !own) {
-      // 하늘에서 마당으로 내려오며 사라지는 옅은 빛. 자정의 남색은 남겨 둔다.
-      const glow = ctx.createLinearGradient(0, 0, 0, h);
-      glow.addColorStop(0, `${PALETTES[theme].rim}66`);
-      glow.addColorStop(0.62, `${PALETTES[theme].rim}1f`);
-      glow.addColorStop(1, `${PALETTES[theme].rim}00`);
-      ctx.globalCompositeOperation = 'soft-light';
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, img.width, h);
-    }
-    this.night = { theme, src, img };
-    return img;
-  }
-
-  /** 공중을 떠다니는 옥색·주홍 반딧불 */
+  /** 공중을 떠다니는 두 빛깔의 불티 */
   private drawMotes(theme: ThemeId, dt: number): void {
     const { art: ctx, w, h } = this;
     const p = PALETTES[theme];
@@ -1058,9 +949,9 @@ export class BattleRenderer {
     }
     if (this.effectsOn && u.init.sprite.type === 'hero') this.drawWisps(u, x, y, dir, v.phase);
     if (this.effectsOn && v.act && Math.abs(v.act.dx) > 6 && (v.act.rush ? pose.startsWith('smear') : dash > 0)) {
-      // 지나온 자리에 겹치는 바둑판 잔상 두 장. 번개처럼 파고드는 번개야차는 타격 내내 남긴다.
+      // 지나온 자리에 겹치는 바둑판 잔상 두 장. 번개처럼 파고드는 몰아치기형은 타격 내내 남긴다.
       const far = v.act.rush ? 0.5 : 0.4;
-      for (const [q, density] of (f.stance ? [[far, 0.4], [far + 0.27, 0.6]] : [[far, 0.26], [far + 0.27, 0.5]]) as [number, number][]) put(ghost(f, v.act.color, density), Math.round(v.x + v.act.dx * q), Math.round(v.y + v.act.dy * q));
+      for (const [q, density] of [[far, 0.26], [far + 0.27, 0.5]] as [number, number][]) put(ghost(f, v.act.color, density), Math.round(v.x + v.act.dx * q), Math.round(v.y + v.act.dy * q));
     }
     if (tier > 0 && u.init.sprite.type === 'hero') put(weaponGlow(u.init.sprite.id, u.init.sprite.look, pose, Math.sin(this.time * 7) > 0.2 ? this.auraColor : mix(this.auraColor, '#ffffff', 0.45), tier), x, y);
     if (v.flash > 0) put(f.white, x, y);
@@ -1099,10 +990,10 @@ export class BattleRenderer {
   }
 
   private get auraColor(): string {
-    return rankOf(this.rank).aura ?? '#FF7A3A';
+    return AURA[this.rank] ?? '#FF7A3A';
   }
 
-  /** 등 뒤를 떠다니는 4×4 도깨비불. 높은 등급은 하나 더 거느린다. */
+  /** 등 뒤를 떠다니는 4×4 불빛. 높은 등급은 하나 더 거느린다. */
   private drawWisps(u: Unit, x: number, y: number, dir: 1 | -1, phase: number): void {
     const sp = u.init.sprite;
     if (sp.type !== 'hero') return;
@@ -1117,7 +1008,7 @@ export class BattleRenderer {
     }
   }
 
-  /** 강화 단계 마법진. 단계마다 고리·문양·눈금·빛기둥·떠도는 도깨비불이 하나씩 더해진다. */
+  /** 강화 단계 마법진. 단계마다 고리·문양·눈금·빛기둥·떠도는 불빛이 하나씩 더해진다. */
   private drawCircle(tier: number): void {
     const ctx = this.art;
     const color = this.auraColor;
@@ -1167,7 +1058,7 @@ export class BattleRenderer {
 
   /** 주인공 계급 오라. 계급이 오를수록 고리와 불티가 하나씩 늘고 빛기둥이 높아진다. */
   private drawAura(): void {
-    const color = rankOf(this.rank).aura;
+    const color = AURA[this.rank];
     if (!color) return;
     const ctx = this.art;
     const n = this.rank;
@@ -1210,7 +1101,7 @@ export class BattleRenderer {
     const width = boss ? 78 : Math.round(clamp(this.colGap * M * 0.68, 24, 34));
     const thick = boss ? 6 : 3;
     const shield = v.shield > 0.005;
-    const lower = u.guard || u.init.skill;
+    const lower = u.init.skill;
     const rim = shield ? 1 + (boss ? 1 : 0) : 0;
     const gauge = lower ? (boss ? 2 : 1) : 0;
     const height = rim + thick + (gauge ? gauge + 1 : 0) + 2;
@@ -1242,11 +1133,7 @@ export class BattleRenderer {
     if (u.side === 0) bar(at, thick, v.hp, v.hp < 0.3 ? '#FF7A1E' : '#22B86A', v.hp < 0.3 ? '#FFC940' : '#7DF5A8');
     else bar(at, thick, v.hp, '#D01F3C', '#FF7A8A');
     at += thick + 1;
-    if (u.guard) {
-      const open = u.guard.openLeft > 0;
-      bar(at, gauge, open ? u.guard.openLeft / 6 : u.guard.hits / u.guard.max, open ? '#ff7a4a' : '#f0c05a');
-      this.labels.push({ text: open ? `붕괴 ${u.guard.openLeft.toFixed(1)}초` : `돌담 ${u.guard.hits}타`, x: v.x, y: at / M + 6, color: '#ffe9ad' });
-    } else if (u.init.skill) {
+    if (u.init.skill) {
       bar(at, gauge, 1 - u.skillIn / u.skillCd, u.statuses.some((s) => s.kind === 'silence') ? '#6a7096' : '#2CE6D8');
     }
     // 상태이상 점
@@ -1298,7 +1185,7 @@ export class BattleRenderer {
     }
   }
 
-  /** 재화는 배속과 상관없이 같은 빠르기로 빨려 든다. 엽전·보석은 재화 바로, 보따리와 강화석은 주인공에게 간다. */
+  /** 재화는 배속과 상관없이 같은 빠르기로 빨려 든다. 하트·큐빅은 재화 바로, 선물 상자와 그 밖의 것은 리더에게 간다. */
   private drawLoots(b: Battle | null, dt: number): void {
     const leader = b?.units.find(isLeader);
     const me = leader ? this.view(leader) : null;
@@ -1346,31 +1233,6 @@ export class BattleRenderer {
       const edge = Math.abs(u - 0.5) * 2;
       fine(ctx, u * w, h, M, () => pixelFlame(ctx, 0, 0, 9 * M, (3 + edge * edge * 14) * M, this.time + i * 0.7, k));
     }
-  }
-
-  private drawCast(cast: { name: string; left: number; total: number }): void {
-    const { art: ctx, w, h } = this;
-    const p = 1 - cast.left / cast.total;
-    const width = Math.round(w * 0.46);
-    const x = Math.round((w - width) / 2);
-    const y = Math.round(h * 0.3);
-    // 위험한 자리를 붉은 디더링으로 깜빡여 알린다.
-    if (Math.sin(this.time * 10) > 0) {
-      ctx.fillStyle = 'rgba(255,74,26,0.22)';
-      ctx.fillRect(0, 0, Math.round(w * BRAZIER.damage), h);
-    }
-    ctx.fillStyle = '#07090F';
-    ctx.fillRect(x - 1, y - 1, width + 2, 6);
-    ctx.fillStyle = '#D4A24C';
-    ctx.fillRect(x, y - 2, width, 1);
-    ctx.fillRect(x, y + 5, width, 1);
-    ctx.fillRect(x - 2, y - 1, 1, 6);
-    ctx.fillRect(x + width + 1, y - 1, 1, 6);
-    ctx.fillStyle = p > 0.7 ? '#e8301a' : '#ff8a3d';
-    ctx.fillRect(x, y, Math.round(width * p), 4);
-    ctx.fillStyle = p > 0.7 ? '#ff8a6a' : '#ffd07a';
-    ctx.fillRect(x, y, Math.round(width * p), 1);
-    this.labels.push({ text: `${cast.name} ${Math.max(0, cast.left).toFixed(1)}초 뒤`, x: w / 2, y: y - 4, color: '#ffd0a0' });
   }
 
   /** 보스 마무리 배너의 어두운 띠. 글자는 화면에 옮긴 뒤 찍는다. */

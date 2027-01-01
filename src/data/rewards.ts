@@ -1,35 +1,21 @@
-/** 임무·업적·패스·출석·해금이 공통으로 쓰는 보상 꾸러미 */
+/** 퀘스트와 해금이 함께 쓰는 보상 꾸러미 */
 export interface Reward {
-  /** 현재 스테이지 처치 엽전의 몇 배인지. 후반에도 엽전 보상이 낡지 않는다. */
+  /** 지금 스테이지 처치 하트의 몇 배인지. 후반에도 보상이 낡지 않는다. */
   kills?: number;
-  dia?: number;
-  ticket?: number;
   box?: number;
   stone?: number;
   scroll?: number;
   memory?: number;
   haste?: number;
-  /** 픽업 소환권 */
-  pickup?: number;
-  /** 결투장 주화, 영웅의 정수(교환소) */
-  coin?: number;
-  essence?: number;
-  /** 문파 주화 */
-  guildCoin?: number;
-  /** 모든 던전 열쇠 */
-  key?: number;
-  /** 등급 확정 소환권 */
-  pickSR?: number;
-  pickSSR?: number;
-  pickUR?: number;
+  /** 합류한 멤버 모두에게 주는 팬레터 */
+  letter?: number;
 }
 
-export const REWARD_KEYS = ['kills', 'dia', 'ticket', 'pickup', 'box', 'stone', 'scroll', 'memory', 'haste', 'key', 'coin', 'essence', 'guildCoin', 'pickSR', 'pickSSR', 'pickUR'] as const;
+export const REWARD_KEYS = ['kills', 'box', 'stone', 'scroll', 'memory', 'haste', 'letter'] as const;
 export type RewardKey = (typeof REWARD_KEYS)[number];
 
 export const REWARD_NAME: Record<RewardKey, string> = {
-  kills: '엽전', dia: '여의주', ticket: '소환권', box: '도깨비 보따리', stone: '강화석', scroll: '병법서', memory: '고대의 기억',
-  haste: '풀무질 부적', pickup: '픽업 소환권', coin: '결투 주화', essence: '영웅의 정수', guildCoin: '문파 주화', key: '던전 열쇠', pickSR: 'SR 확정권', pickSSR: 'SSR 확정권', pickUR: 'UR 확정권',
+  kills: '하트', box: '선물 상자', stone: '큐빅', scroll: '연습 노트', memory: '추억 필름', haste: '시간 단축권', letter: '팬레터',
 };
 
 /** 들어 있는 항목만 순서대로 */

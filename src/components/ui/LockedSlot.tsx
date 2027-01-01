@@ -2,7 +2,7 @@ import { Lock } from 'lucide-react';
 import { slotFeature } from '@/data/features';
 import { stageLabel } from '@/data/stages';
 
-/** 아직 열리지 않은 출격 슬롯의 자리 */
+/** 아직 열리지 않은 자리의 자리 */
 export function LockedSlot({ slot, className = 'size-11' }: { slot: number; className?: string }) {
   const need = slotFeature(slot);
   return (

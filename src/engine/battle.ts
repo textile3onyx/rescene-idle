@@ -15,13 +15,10 @@ export const TURN_SEC = 2;
 
 export type Side = 0 | 1;
 
-/** 보스의 격. 스프라이트 시트에서 어느 요괴로 나타날지 정한다 */
-export type YokaiRank = 'elite' | 'chapter';
-
 export interface UnitInit {
   key: string;
-  /** look는 장비 외형 열쇠(data/skins.ts). 주인공과 염탐한 유저에게만 있다 */
-  sprite: { type: 'hero'; id: string; look?: string } | { type: 'monster'; shape: MonsterShape; color: string; accent: string; rank?: YokaiRank };
+  /** look은 지금 입은 의상 id(data/draws.ts) */
+  sprite: { type: 'hero'; id: string; look?: string } | { type: 'monster'; shape: MonsterShape; color: string; accent: string };
   name: string;
   cls: ClassId | null;
   element: ElementId;
@@ -63,7 +60,6 @@ export interface Unit {
   statuses: Status[];
   target: number;
   /** 타수 보호막(황금 장승) */
-  guard: { hits: number; max: number; openLeft: number } | null;
   /** 전투 통계: 준 피해, 받은 피해, 보호막이 막은 피해 */
   dealt: number;
   taken: number;
@@ -76,13 +72,12 @@ export type TextTone = 'stun' | 'silence' | 'bleed' | 'burn' | 'counter' | 'bloc
 export type BattleEvent =
   | { t: 'attack'; src: number; dst: number[]; style: 'melee' | 'magic' | 'heavy' }
   | { t: 'skill'; src: number; dst: number[]; name: string; vfx: SkillVfx }
-  | { t: 'hit'; src: number; dst: number; amount: number; crit: boolean; kind: DamageKind; blocked: boolean; fixed?: boolean }
+  | { t: 'hit'; src: number; dst: number; amount: number; crit: boolean; kind: DamageKind; blocked: boolean }
   | { t: 'text'; dst: number; text: string; tone: TextTone }
   | { t: 'heal'; dst: number; amount: number }
   | { t: 'shield'; dst: number }
   | { t: 'chain'; path: number[] }
   | { t: 'judgment'; dst: number[] }
-  | { t: 'inferno'; dst: number[] }
   | { t: 'splash'; dst: number }
   | { t: 'fever'; on: boolean }
   | { t: 'death'; dst: number }
@@ -91,9 +86,7 @@ export type BattleEvent =
   | { t: 'waveClear'; index: number }
   | { t: 'end'; result: 'win' | 'lose' };
 
-export type BattleRule = 'normal' | 'golem' | 'brazier' | 'ruins' | 'arena' | 'raid';
-
-/** 신명 폭주 상태. heat는 0~1, left는 남은 발동 시간(초) */
+/** 떼창 타임 상태. heat는 0~1, left는 남은 발동 시간(초) */
 export interface Fever {
   heat: number;
   left: number;
@@ -103,11 +96,10 @@ export interface Fever {
 }
 
 export interface BattleConfig {
-  /** 있으면 아군이 폭주 게이지를 쓴다. 전투가 바뀌어도 이어 받을 수 있다 */
+  /** 있으면 멤버들이 떼창 게이지를 쓴다. 전투가 바뀌어도 이어 받을 수 있다 */
   fever?: Pick<Fever, 'heat' | 'left' | 'auto'>;
   allies: UnitInit[];
   waves: UnitInit[][];
-  rule?: BattleRule;
   /** 0이면 무제한 */
   timeLimit?: number;
   allyTeam?: Mods;
@@ -116,8 +108,6 @@ export interface BattleConfig {
   intermission?: number;
   /** 웨이브를 정리할 때마다 회복하는 체력 비율 */
   waveHeal?: number;
-  /** 황금 장승 타수 보호막 */
-  guardHits?: number;
   rng?: Rng;
 }
 
@@ -144,28 +134,16 @@ export interface Battle {
   pause: number;
   over: 'win' | 'lose' | null;
   events: BattleEvent[];
-  rule: BattleRule;
   timeLimit: number;
   team: [Mods, Mods];
   revives: [number, number];
   intermission: number;
   waveHeal: number;
-  guardHits: number;
-  cast: { name: string; left: number; total: number; count: number } | null;
-  castIn: number;
   queue: QueuedHit[];
   rng: Rng;
   nextUid: number;
   fever: Fever | null;
 }
-
-export const GOLEM = { open: 6, exposed: 1.8 } as const;
-/** 흑이무기의 숨결: 토벌전에서 주기적으로 아군 전체를 태운다. 갈수록 뜨거워진다. */
-export const BREATH = { every: 11, cast: 2.2, damage: 0.32, damageUp: 0.16, burn: 0.02, burnDur: 4 } as const;
-export const BRAZIER = { every: 9, cast: 2.6, damage: 0.45, damageUp: 0.1, burn: 0.03, burnDur: 5, shieldTax: 0.12, single: 1.5, aoe: 0.4 } as const;
-/** 결투장은 양쪽 모두 플레이어급 화력이라 피해를 줄여 진형과 패시브가 드러날 시간을 만든다. */
-export const ARENA_DAMAGE = 0.2;
-export const RUINS = { aoe: 1.6, single: 0.6 } as const;
 
 const NO_MODS: Mods = {};
 
@@ -214,7 +192,6 @@ function makeUnit(b: Battle, init: UnitInit, side: Side): Unit {
     passiveIn: 0.2,
     statuses: [],
     target: 0,
-    guard: b.rule === 'golem' && init.boss ? { hits: b.guardHits, max: b.guardHits, openLeft: 0 } : null,
     dealt: 0,
     taken: 0,
     absorbed: 0,
@@ -226,11 +203,11 @@ export function createBattle(cfg: BattleConfig): Battle {
   const enemyTeam = cfg.enemyTeam ?? {};
   const b: Battle = {
     t: 0, turn: 0, units: [], waves: cfg.waves, waveIndex: -1, pause: 0, over: null, events: [],
-    rule: cfg.rule ?? 'normal', timeLimit: cfg.timeLimit ?? 0,
+    timeLimit: cfg.timeLimit ?? 0,
     team: [allyTeam, enemyTeam],
     revives: [Math.floor(allyTeam.revive ?? 0), Math.floor(enemyTeam.revive ?? 0)],
-    intermission: cfg.intermission ?? 0.9, waveHeal: cfg.waveHeal ?? 0, guardHits: cfg.guardHits ?? 0,
-    cast: null, castIn: cfg.rule === 'raid' ? BREATH.every : BRAZIER.every * 0.7, queue: [], rng: cfg.rng ?? Math.random, nextUid: 0,
+    intermission: cfg.intermission ?? 0.9, waveHeal: cfg.waveHeal ?? 0,
+    queue: [], rng: cfg.rng ?? Math.random, nextUid: 0,
     fever: cfg.fever ? { ...cfg.fever, hitAt: -1 } : null,
   };
   b.units = cfg.allies.map((u) => makeUnit(b, u, 0));
@@ -278,16 +255,16 @@ function healUnit(b: Battle, u: Unit, amount: number, quiet = false): void {
 const CONTROL: ReadonlySet<StatusKind> = new Set<StatusKind>(['stun', 'silence']);
 const HARMFUL: ReadonlySet<StatusKind> = new Set<StatusKind>(['stun', 'silence', 'bleed', 'burn', 'defDown', 'atkDown', 'slow', 'mark']);
 const TONE: Partial<Record<StatusKind, { text: string; tone: TextTone }>> = {
-  stun: { text: '기절', tone: 'stun' },
-  silence: { text: '침묵', tone: 'silence' },
-  bleed: { text: '출혈', tone: 'bleed' },
-  burn: { text: '화상', tone: 'burn' },
+  stun: { text: '멈칫', tone: 'stun' },
+  silence: { text: '음소거', tone: 'silence' },
+  bleed: { text: '여운', tone: 'bleed' },
+  burn: { text: '열기', tone: 'burn' },
   mark: { text: '표식', tone: 'break' },
   slow: { text: '둔화', tone: 'silence' },
   atkDown: { text: '약화', tone: 'silence' },
 };
 /** 자신이나 아군에게 걸 때 이름을 띄우는 강화 */
-const BUFF_TEXT: Partial<Record<StatusKind, string>> = { taunt: '도발!', undying: '불사', sureCrit: '치명 확정', counterUp: '받아치기 태세' };
+const BUFF_TEXT: Partial<Record<StatusKind, string>> = { taunt: '시선 집중!', undying: '버티기', sureCrit: '치명 확정', counterUp: '받아치기 태세' };
 
 export function applyStatus(b: Battle, dst: Unit, src: Unit, e: SkillEffect, stacks = 1): void {
   if (!dst.alive) return;
@@ -322,24 +299,9 @@ function attackOf(b: Battle, u: Unit): number {
 }
 
 /** 피해 한 번. 실제로 들어간 피해량을 돌려준다. */
-function dealDamage(b: Battle, src: Unit, dst: Unit, coef: number, kind: DamageKind, aoe: boolean, skill?: SkillDef): number {
+function dealDamage(b: Battle, src: Unit, dst: Unit, coef: number, kind: DamageKind, _aoe: boolean, skill?: SkillDef): number {
   if (!dst.alive || b.over) return 0;
   const sm = src.init.mods;
-
-  // 황금 장승: 보호막이 남아 있는 동안은 위력과 무관하게 1타로만 계산한다.
-  if (dst.guard && dst.guard.openLeft <= 0) {
-    if (kind === 'dot') return 0;
-    // 보호막을 부수는 기술은 성벽을 여러 겹 깎는다.
-    dst.guard.hits -= 1 + Math.round((skill?.breakShield ?? 0) * 10);
-    b.events.push({ t: 'hit', src: src.uid, dst: dst.uid, amount: 1, crit: false, kind, blocked: true, fixed: true });
-    if (dst.guard.hits <= 0) {
-      dst.guard.hits = 0;
-      dst.guard.openLeft = GOLEM.open;
-      dst.statuses.push({ kind: 'stun', left: GOLEM.open * 0.6, val: 0, stacks: 1, src: src.uid });
-      b.events.push({ t: 'text', dst: dst.uid, text: '돌담 붕괴!', tone: 'break' });
-    }
-    return 0;
-  }
 
   if (skill?.breakShield && dst.shield > 0) {
     dst.shield = Math.max(0, dst.shield - dst.maxHp * skill.breakShield);
@@ -356,10 +318,6 @@ function dealDamage(b: Battle, src: Unit, dst: Unit, coef: number, kind: DamageK
   mult *= 1 + Math.min(0.6, statusSum(dst, 'mark'));
   mult *= elementMultiplier(src.init.element, dst.init.element);
   mult *= 1 - capped(dst.init.mods, 'dmgReduce');
-  if (dst.guard) mult *= GOLEM.exposed;
-  if (b.rule === 'brazier' && dst.init.boss) mult *= aoe ? BRAZIER.aoe : BRAZIER.single;
-  if (b.rule === 'arena') mult *= ARENA_DAMAGE;
-  if (b.rule === 'ruins' && dst.side === 1) mult *= aoe ? RUINS.aoe : RUINS.single;
 
   const def = Math.max(0, dst.init.def * (1 + statusSum(dst, 'defUp') - Math.min(0.8, statusSum(dst, 'defDown'))));
   // atk/(atk+def): 규모가 커져도 비율만 남아 무한 성장에서 0이나 무한대로 튀지 않는다.
@@ -375,9 +333,7 @@ function dealDamage(b: Battle, src: Unit, dst: Unit, coef: number, kind: DamageK
   if (steal > 0 && src.alive) healUnit(b, src, amount * steal, true);
   const thorns = statusSum(dst, 'thorns');
   if (thorns > 0 && src.alive && (kind === 'basic' || kind === 'skill')) {
-    // 성벽이 남은 장승에게는 반사도 1타로만 들어간다.
-    if (src.guard && src.guard.openLeft <= 0) dealDamage(b, dst, src, 0.1, 'proc', false);
-    else applyDamage(b, dst, src, Math.max(1, safe(amount * Math.min(0.8, thorns))), false, 'proc');
+    applyDamage(b, dst, src, Math.max(1, safe(amount * Math.min(0.8, thorns))), false, 'proc');
   }
   return amount;
 }
@@ -480,7 +436,7 @@ function currentTarget(b: Battle, u: Unit): Unit | null {
   const foes = living(b, u.side === 0 ? 1 : 0);
   if (foes.length === 0) return null;
   // 적은 매번 어그로 비율대로 고르고, 아군은 한 대상을 쓰러질 때까지 집중한다.
-  if (u.side === 0 && b.rule !== 'arena') {
+  if (u.side === 0) {
     const kept = foes.find((f) => f.uid === u.target);
     if (kept) return kept;
   }
@@ -598,9 +554,9 @@ function skillAftermath(b: Battle, src: Unit, dst: Unit, q: QueuedHit, skill: Sk
     const { kind, mult } = skill.detonate;
     for (const f of skill.target === 'single' || skill.target === 'lowest' ? [dst] : foes) {
       const dot = f.statuses.find((s) => s.kind === kind);
-      if (!dot || !f.alive || (f.guard && f.guard.openLeft <= 0)) continue;
+      if (!dot || !f.alive) continue;
       f.statuses = f.statuses.filter((s) => s !== dot);
-      b.events.push({ t: 'text', dst: f.uid, text: kind === 'burn' ? '화상 폭발' : '출혈 폭발', tone: kind });
+      b.events.push({ t: 'text', dst: f.uid, text: kind === 'burn' ? '열기 폭발' : '여운 폭발', tone: kind });
       applyDamage(b, src, f, Math.max(1, safe(dot.val * dot.stacks * dot.left * mult)), false, 'proc');
     }
   }
@@ -671,51 +627,12 @@ function tickStatuses(b: Battle, u: Unit, dt: number): void {
     if (!secondPassed || !u.alive) continue;
     if (s.kind === 'regen') healUnit(b, u, u.maxHp * s.val, true);
     if (s.kind === 'bleed' || s.kind === 'burn') {
-      if (u.guard && u.guard.openLeft <= 0) continue;
       const src = unitById(b, s.src) ?? null;
       const amount = Math.max(1, safe(s.val * s.stacks * (1 - capped(u.init.mods, 'dmgReduce')), 1));
       applyDamage(b, src, u, amount, false, 'dot');
     }
   }
   u.statuses = u.statuses.filter((s) => s.left > 1e-6);
-}
-
-/** 꺼지지 않는 불가마: 주기적인 전체 화상. 보호막이 있으면 화상을 막고 보호막만 깎인다. */
-/** 화로의 전체 화상과 흑이무기의 숨결. 규칙은 같고 수치와 보호막 판정만 다르다. */
-function tickInferno(b: Battle, dt: number): void {
-  const raid = b.rule === 'raid';
-  const spell = raid ? BREATH : BRAZIER;
-  const boss = living(b, 1).find((u) => u.init.boss);
-  if (!boss) return;
-  if (b.cast) {
-    b.cast.left -= dt;
-    if (b.cast.left > 0) return;
-    const { count } = b.cast;
-    b.cast = null;
-    b.castIn = spell.every;
-    const targets = living(b, 0);
-    b.events.push({ t: 'inferno', dst: targets.map((u) => u.uid) });
-    for (const u of targets) {
-      // 화로는 보호막이 조금이라도 있으면 막는다. 숨결은 보호막 양만큼만 막는다.
-      if (!raid && u.shield > 0) {
-        u.shield = Math.max(0, u.shield - u.maxHp * BRAZIER.shieldTax);
-        b.events.push({ t: 'text', dst: u.uid, text: '막아냄!', tone: 'block' });
-      } else {
-        applyDamage(b, boss, u, u.maxHp * (spell.damage + spell.damageUp * count), false, 'skill');
-        if (u.alive) {
-          u.statuses.push({ kind: 'burn', left: spell.burnDur, val: u.maxHp * spell.burn, stacks: 1, src: boss.uid });
-          b.events.push({ t: 'text', dst: u.uid, text: '화상', tone: 'burn' });
-        }
-      }
-    }
-    return;
-  }
-  b.castIn -= dt;
-  if (b.castIn <= 0) {
-    const first = raid ? BREATH.every : BRAZIER.every * 0.7;
-    const count = Math.max(0, Math.round((b.t - first) / (spell.every + spell.cast)));
-    b.cast = { name: raid ? '흑이무기의 숨결' : '전체 화상', left: spell.cast, total: spell.cast, count };
-  }
 }
 
 function finish(b: Battle, result: 'win' | 'lose'): void {
@@ -749,19 +666,11 @@ export function stepBattle(b: Battle, dt = TICK): void {
   b.t += dt;
   if (Math.floor(b.t / TURN_SEC + 1e-6) > b.turn) startTurn(b);
   resolveQueue(b);
-  if (b.rule === 'brazier' || b.rule === 'raid') tickInferno(b, dt);
 
   for (const u of b.units) {
     if (!u.alive || b.over) continue;
     tickStatuses(b, u, dt);
     if (!u.alive) continue;
-    if (u.guard && u.guard.openLeft > 0) {
-      u.guard.openLeft -= dt;
-      if (u.guard.openLeft <= 0) {
-        u.guard.hits = u.guard.max;
-        b.events.push({ t: 'text', dst: u.uid, text: '돌담 재건', tone: 'block' });
-      }
-    }
     if (u.init.cls === 'guardian') {
       u.passiveIn -= dt;
       if (u.passiveIn <= 0) {
@@ -802,7 +711,7 @@ export function stepBattle(b: Battle, dt = TICK): void {
     return;
   }
   if (b.timeLimit > 0 && b.t >= b.timeLimit) {
-    finish(b, b.rule === 'arena' && hpRatio(b, 0) > hpRatio(b, 1) ? 'win' : 'lose');
+    finish(b, 'lose');
   }
 }
 

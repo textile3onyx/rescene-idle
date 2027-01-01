@@ -7,6 +7,7 @@ import type { Reward } from '../data/rewards';
 import { chapterOf, killGold, LAST_STAGE } from '../data/stages';
 import { canPromote } from '../data/stars';
 import { bulkCost, safe } from '../lib/math';
+import { nextAfter } from '../data/scenes';
 import type { SaveState } from '../store/types';
 
 /** 부탁·해금·보상의 규칙. 화면과 스토어가 같은 판정을 쓰도록 순수 함수로만 둔다. */
@@ -76,6 +77,9 @@ export const ALERTS = {
   summon: (s: SaveState) => availableDraws(s.stage - 1, s.drawn).length > 0,
   story: () => false,
 } as const;
+
+/** 아직 보지 않은 보스 뒷이야기의 스테이지. 없으면 0. 해금 축하와 장 소개, 튜토리얼보다 먼저 나온다 */
+export const pendingAfter = (s: Pick<SaveState, 'stage' | 'after'>): number => nextAfter(s.stage, s.after);
 
 /** 지금 보여 줄 이야기 카드. 8-10을 넘겼으면 엔딩, 처음 들어선 장이면 장 소개, 없으면 null */
 export function storyCard(s: Pick<SaveState, 'stage' | 'seenChapter' | 'ended'>): 'chapter' | 'ending' | null {

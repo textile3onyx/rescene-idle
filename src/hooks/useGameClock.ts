@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
+import { jukebox } from '@/core/music';
 import { configureSound, play } from '@/core/sound';
+import { configureVoice } from '@/core/voice';
 import { RELIC_MAP } from '@/data/relics';
 import { cpTierIndex } from '@/data/tiers';
 import { partyOf } from '@/engine/stats';
@@ -13,8 +15,14 @@ const HEARTBEAT = 10_000;
 export function useGameClock(): void {
   const sound = useGame((s) => s.settings.sound);
   const volume = useGame((s) => s.settings.volume);
+  const music = useGame((s) => s.settings.music);
+  const voice = useGame((s) => s.settings.voice);
 
-  useEffect(() => configureSound(sound, volume), [sound, volume]);
+  useEffect(() => {
+    configureSound(sound, volume);
+    jukebox.configure(music);
+    configureVoice(voice);
+  }, [sound, volume, music, voice]);
 
   // 새로 얻은 기념품과 오른 휘장을 알린다. 뽑기 연출 중에는 결과를 흘리지 않게 미룬다.
   useEffect(() => {

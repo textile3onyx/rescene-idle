@@ -52,6 +52,9 @@ interface GameActions {
   /** 지금 장의 소개를 봤다 */
   seeChapter: () => void;
   closeEnding: () => void;
+  /** 여는 장면과 보스 뒷이야기를 봤다 */
+  seeScene: (stage: number) => void;
+  seeAfter: (stage: number) => void;
 
   touch: () => void;
   collectOffline: (reward: OfflineReward) => void;
@@ -195,6 +198,8 @@ export const useGame = create<GameState>()(
       finishTutorial: (id) => set((s) => (s.tutorials.includes(id) ? s : { tutorials: [...s.tutorials, id] })),
       seeChapter: () => set((s) => ({ seenChapter: Math.max(s.seenChapter, chapterOf(s.stage)) })),
       closeEnding: () => set({ ended: true }),
+      seeScene: (stage) => set((s) => ({ scene: Math.max(s.scene, stage) })),
+      seeAfter: (stage) => set((s) => ({ after: Math.max(s.after, stage) })),
 
       touch: () => set({ lastSeen: Date.now() }),
       collectOffline: (r) => set((s) => ({ gold: safe(s.gold + r.gold), ...grantExp(s, r.exp) })),
@@ -219,7 +224,7 @@ export const useGame = create<GameState>()(
               const stage = Math.min(LAST_STAGE + 1, chapterOf(s.stage) * STAGES_PER_CHAPTER + 1);
               const trophies = Array.from({ length: stage - s.stage }, (_, i) => stageTrophy(s.stage + i)).filter((t): t is string => t !== undefined);
               const fresh = featuresAt(stage - 1).filter((f) => !s.unlocked.includes(f));
-              return { stage, waves: 0, relics: giveTrophies(s.relics, trophies), unlocked: [...s.unlocked, ...fresh], tutorials: [...TUTORIAL_IDS] };
+              return { stage, waves: 0, after: Math.min(stage, LAST_STAGE) - 1, relics: giveTrophies(s.relics, trophies), unlocked: [...s.unlocked, ...fresh], tutorials: [...TUTORIAL_IDS] };
             }
           }
         }),

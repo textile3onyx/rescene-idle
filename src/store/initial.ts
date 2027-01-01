@@ -22,9 +22,9 @@ export function initialState(now = Date.now()): SaveState {
     unlocked: [], celebrate: [], tutorials: [],
     guide: makeGuide(0, { stage: 1, counters: {}, drawn: 0, draws: 0 }),
     counters: {},
-    cpTier: 0, seenChapter: 0, ended: false,
+    cpTier: 0, seenChapter: 0, ended: false, scene: 0, after: 0,
     lastSeen: now,
-    settings: { sound: true, volume: 0.5, unit: 'alpha', effects: true, damageText: 'all', skipSummon: false, cutscene: true, autoFever: true },
+    settings: { sound: true, volume: 0.5, unit: 'alpha', effects: true, damageText: 'all', skipSummon: false, cutscene: true, autoFever: true, music: 'always', voice: true },
   };
 }
 
@@ -102,6 +102,9 @@ export function restoreSave(saved: unknown, base: SaveState = initialState()): S
     cpTier: Math.floor(num(s.cpTier, -1, -1)),
     seenChapter: Math.floor(num(s.seenChapter, 0)),
     ended: bool(s.ended, false),
+    // 장면이 생기기 전의 저장본은 지나온 곳을 모두 본 것으로 친다. 밀린 장면이 한꺼번에 쏟아지지 않는다.
+    scene: Math.floor(num(s.scene, stage)),
+    after: Math.floor(num(s.after, stage - 1)),
     lastSeen: num(s.lastSeen, base.lastSeen),
     settings: {
       sound: bool(settings.sound, true),
@@ -112,6 +115,8 @@ export function restoreSave(saved: unknown, base: SaveState = initialState()): S
       skipSummon: bool(settings.skipSummon, false),
       cutscene: bool(settings.cutscene, true),
       autoFever: bool(settings.autoFever, true),
+      music: settings.music === 'fever' || settings.music === 'off' ? settings.music : 'always',
+      voice: bool(settings.voice, true),
     },
   };
 }

@@ -1,6 +1,8 @@
 import { FEVER } from '../data/fever';
 import { BOSS_TIER, bossTier, stageLabel, themeOf, wavesFor } from '../data/stages';
+import { jukebox } from '../core/music';
 import { play, playCoin, type Sfx } from '../core/sound';
+import { shout, SHOUT_TEXT, type Shout } from '../core/voice';
 import { BattleRenderer } from '../render/battleRenderer';
 import type { LootKind } from '../render/fx';
 import { useGame } from '../store/gameStore';
@@ -8,12 +10,15 @@ import { useUi, type BattleMode, type Hud } from '../store/uiStore';
 import {
   createBattle, hpRatio, igniteFever, living, stepBattle, syncAllies, TICK, type Battle, type BattleConfig,
 } from './battle';
-import { partyUnits, stageBoss, stageWave } from './encounterBuilder';
+import { partyUnits, replayBoss, stageBoss, stageWave } from './encounterBuilder';
 import { LEADER_ID } from '../data/heroes';
 import { partyOf, type Party } from './stats';
 
 const MAX_STEPS_PER_FRAME = 6;
 const HUD_INTERVAL = 0.15;
+
+/** 기술을 쓸 때 외치는 말 */
+const SKILL_SHOUT: Readonly<Record<string, Shout>> = { woni: 'hello', minami: 'geoje', zena: 'mwo', liv: 'ttuk', may: 'fight', zipBear: 'eoheung' };
 
 /**
  * 화면 상단 전투를 굴리는 단일 컨트롤러. React 바깥에서 requestAnimationFrame으로 그리고,
@@ -87,13 +92,14 @@ class BattleController {
   private startStage(): void {
     const s = useGame.getState();
     this.mode = 'stage';
-    this.stage = s.stage;
+    this.stage = this.visiting ?? s.stage;
+    jukebox.setTheme(themeOf(this.stage).id);
     this.party = partyOf(s);
     this.wear = s.wear;
     this.battle = createBattle({
       fever: this.feverSeed(),
       allies: partyUnits(this.party, s.wear), allyTeam: this.party.teamMods,
-      waves: [stageWave(s.stage, 0)], waveHeal: 0.2, intermission: 0.85,
+      waves: [stageWave(this.stage, 0)], waveHeal: 0.2, intermission: 0.85,
     });
     this.endIn = 0;
     this.renderer?.reset();
@@ -102,35 +108,60 @@ class BattleController {
 
   challengeBoss(): boolean {
     const s = useGame.getState();
-    if (this.mode !== 'stage' || s.waves < wavesFor(s.stage)) return false;
+    const again = this.visiting !== null;
+    if (this.mode !== 'stage' || (!again && s.waves < wavesFor(s.stage))) return false;
     this.mode = 'boss';
-    this.stage = s.stage;
+    this.stage = this.visiting ?? s.stage;
     this.party = partyOf(s);
     this.wear = s.wear;
     this.battle = createBattle({
       fever: this.feverSeed(),
-      allies: partyUnits(this.party, s.wear), allyTeam: this.party.teamMods, waves: [stageBoss(s.stage)], timeLimit: BOSS_TIER[bossTier(s.stage)].time,
+      allies: partyUnits(this.party, s.wear), allyTeam: this.party.teamMods, waves: [again ? replayBoss(this.stage, s.stage) : stageBoss(this.stage)], timeLimit: BOSS_TIER[bossTier(this.stage)].time,
     });
     this.endIn = 0;
     this.renderer?.reset();
     const boss = living(this.battle, 1)[0];
-    this.renderer?.showBanner(boss?.init.name ?? '보스', `${stageLabel(s.stage)} ${BOSS_TIER[bossTier(s.stage)].name}`, '#ff8f70');
+    this.renderer?.showBanner(boss?.init.name ?? '보스', `${stageLabel(this.stage)} ${BOSS_TIER[bossTier(this.stage)].name}`, '#ff8f70');
     play('boss');
-    s.bossChallenged();
+    // 지난 보스를 다시 부르는 것은 도전 횟수로 세지 않는다.
+    if (!again) s.bossChallenged();
+    if (this.has('minami')) this.cry(this.battle, 'minami', 'oide');
     this.pushHud();
     return true;
   }
 
   /** 세이브를 바꾼 뒤 전투를 처음부터 다시 시작한다. */
   restart(): void {
+    useUi.setState({ visiting: null });
     this.startStage();
   }
 
   /** 보스전에서 물러난다. */
   retreat(): void {
     if (this.mode !== 'boss') return;
-    useGame.getState().setAutoBoss(false);
+    if (this.visiting === null) useGame.getState().setAutoBoss(false);
     this.startStage();
+  }
+
+  private get visiting(): number | null {
+    return useUi.getState().visiting;
+  }
+
+  /** 이미 넘긴 스테이지로 구경을 간다. null이면 지금 스테이지로 돌아온다. 진행은 그대로 멈춰 있다. */
+  visit(stage: number | null): void {
+    const at = stage !== null && stage >= 1 && stage < useGame.getState().stage ? stage : null;
+    useUi.setState({ visiting: at });
+    this.startStage();
+    this.renderer?.showBanner(`스테이지 ${stageLabel(this.stage)}`, at === null ? '' : '다시 왔어요');
+  }
+
+  private has(hero: string): boolean {
+    return useGame.getState().heroes[hero] !== undefined;
+  }
+
+  /** 멤버나 보스가 외친다. 쉬는 시간이면 조용히 넘어간다. */
+  private cry(b: Battle | null, key: string, id: Shout): void {
+    if (shout(id) && b) this.renderer?.say(b, key, SHOUT_TEXT[id]);
   }
 
   private finish(): void {
@@ -139,6 +170,12 @@ class BattleController {
     const won = b.over === 'win';
     if (this.mode === 'boss') {
       const s = useGame.getState();
+      if (this.visiting !== null) {
+        play(won ? 'win' : 'lose');
+        this.startStage();
+        this.renderer?.showBanner(won ? '다시 이겼다!' : '이번엔 졌다!', stageLabel(this.stage), won ? '#ffb35c' : '#ff8f70');
+        return;
+      }
       if (won) {
         s.stageCleared(this.stage);
         play('win');
@@ -219,10 +256,20 @@ class BattleController {
         else if (hit !== 'slash') hit = b.units.some((u) => u.uid === e.src && u.side === 0) ? 'slash' : 'hit';
       }
       if (e.t === 'skill') play(e.vfx === 'lightning' || e.vfx === 'quake' ? 'thunder' : 'skill');
-      if (e.t === 'fever' && e.on) play('fever');
+      if (e.t === 'skill') {
+        const key = b.units.find((u) => u.uid === e.src)?.init.key ?? '';
+        const id = SKILL_SHOUT[key];
+        if (id) this.cry(b, key, id);
+      }
+      if (e.t === 'fever' && e.on) {
+        play('fever');
+        this.cry(b, 'woni', 'fight');
+      }
       const fell = e.t === 'death' && b.units.some((u) => u.uid === e.dst && u.side === 1) ? e.dst : 0;
       if (fell && this.mode === 'boss') {
         play('slain');
+        if (this.has('minami')) this.cry(b, 'minami', 'oishii');
+        else this.cry(b, 'woni', 'gaja');
         this.spill(b, fell, [...Array<LootKind>(12).fill('gold'), 'letter', 'letter', 'letter']);
       }
       if (this.mode !== 'stage') continue;
@@ -242,7 +289,9 @@ class BattleController {
 
   private onWaveClear(b: Battle): void {
     const s = useGame.getState();
-    s.waveCleared();
+    // 다시 찾아간 곳에서는 진행을 세지 않고 보스도 부를 때만 나온다.
+    const again = this.visiting !== null;
+    if (!again) s.waveCleared();
     const { waves, autoBoss } = useGame.getState();
     // 사냥은 끝나지 않는다. 다음 무리를 이어 붙이고 전투 종료 판정을 되돌린다.
     b.waves = [stageWave(this.stage, waves)];
@@ -250,7 +299,7 @@ class BattleController {
     b.over = null;
     b.pause = b.intermission;
     b.events = [];
-    if (autoBoss && waves >= wavesFor(this.stage)) this.challengeBoss();
+    if (!again && autoBoss && waves >= wavesFor(this.stage)) this.challengeBoss();
   }
 
   private pushHud(): void {
@@ -271,6 +320,7 @@ class BattleController {
       fever: b.fever ? Math.floor((b.fever.left > 0 ? b.fever.left / FEVER.time : b.fever.heat) * 100) / 100 : -1,
       raging: (b.fever?.left ?? 0) > 0,
     };
+    jukebox.setFever(next.raging);
     const prev = useUi.getState().hud;
     if ((Object.keys(next) as (keyof Hud)[]).some((k) => next[k] !== prev[k])) useUi.getState().setHud(next);
   }

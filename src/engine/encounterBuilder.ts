@@ -89,6 +89,17 @@ export function stageWave(stage: number, wave: number, rng: Rng = Math.random): 
   return placeMonsters(ids, rng).map(({ id, cell }) => monsterUnit(getMonster(id), scale, cell));
 }
 
+/** 다시 찾아간 보스의 생명: 지금 스테이지의 보통 보스를 1로 본 배율. 한 방에 끝나지도, 벽이 되지도 않게 한다 */
+const REPLAY_HP = { normal: 1, mid: 1.5, chapter: 2.5 } as const;
+
+/**
+ * 지난 스테이지의 보스를 다시 부른다. 공격은 그때 그대로이고 생명만 지금 수준으로 올려, 기술까지 구경할 만큼 버틴다.
+ */
+export function replayBoss(stage: number, now: number): UnitInit[] {
+  const hp = enemyScale(Math.max(stage, now)).hp * ENEMY.bossHp * REPLAY_HP[bossTier(stage)];
+  return stageBoss(stage).map((u) => ({ ...u, hp }));
+}
+
 /** 일반 보스는 그 장 방해꾼의 우두머리, 중보스(X-5)는 한 줄을 때리는 그 장의 중간 보스, 챕터 보스(X-10)는 전체 공격을 쓰는 그 장의 보스다. */
 export function stageBoss(stage: number): UnitInit[] {
   const tier = bossTier(stage);

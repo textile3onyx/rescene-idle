@@ -1,4 +1,4 @@
-import { FastForward, Flag, Skull, Timer } from 'lucide-react';
+import { FastForward, Flag, Skull, Timer, Undo2 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { FeverGauge } from './FeverGauge';
 import { BOSS_TIER, bossTier, stageLabel, themeOf, wavesFor } from '@/data/stages';
@@ -67,6 +67,27 @@ function StageHud() {
   );
 }
 
+/** 지난 스테이지를 다시 찾았을 때. 보스는 언제든 부를 수 있다 */
+function VisitHud({ stage }: { stage: number }) {
+  return (
+    <>
+      <div className="min-w-0 flex-1">
+        <p className="flex items-baseline gap-2 font-display leading-none font-bold [text-shadow:0_1px_4px_rgba(0,0,0,0.9)]">
+          <span className="text-[19px]">{stageLabel(stage)}</span>
+          <span className="truncate text-[13px] text-bone-dim">{themeOf(stage).name}</span>
+        </p>
+        <p className="mt-1.5 text-xs leading-none font-bold text-patina [text-shadow:0_1px_3px_#000]">다시 온 스테이지</p>
+      </div>
+      <button type="button" onClick={() => { play('tap'); battleController.visit(null); }} className="flex h-9 items-center gap-1 rounded-lg bg-soot-950/80 px-2.5 text-[13px] font-bold">
+        <Undo2 size={15} aria-hidden="true" />돌아가기
+      </button>
+      <button type="button" onClick={() => battleController.challengeBoss()} className="flex h-9 items-center gap-1 rounded-lg bg-ember-deep px-2.5 text-[13px] font-extrabold text-white shadow-[inset_0_1px_0_rgba(255,220,190,0.4)]">
+        <Skull size={15} aria-hidden="true" />{BOSS_TIER[bossTier(stage)].name}
+      </button>
+    </>
+  );
+}
+
 function BossHud() {
   const hud = useUi((s) => s.hud);
   return (
@@ -98,6 +119,7 @@ function BossHud() {
 export function BattleStage() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const farming = useUi((s) => s.hud.mode === 'stage');
+  const visiting = useUi((s) => s.visiting);
   useEffect(() => (canvas.current ? battleController.attach(canvas.current) : undefined), []);
   // 빨려 든 재화가 닿을 때마다 그 재화 칸이 튀어 오른다.
   useEffect(() => {
@@ -115,7 +137,7 @@ export function BattleStage() {
     <section aria-label="전투" data-tour="battle" className="relative h-[clamp(196px,31dvh,300px)] [@media(max-height:700px)]:h-[clamp(176px,30dvh,204px)] shrink-0 overflow-hidden bg-soot-950">
       <canvas ref={canvas} className="absolute inset-0 size-full" />
       <div className="absolute inset-x-0 top-0 flex items-start gap-2 bg-linear-to-b from-black/60 to-transparent px-3 pt-2 pb-4">
-        {farming ? <StageHud /> : <BossHud />}
+        {!farming ? <BossHud /> : visiting !== null ? <VisitHud stage={visiting} /> : <StageHud />}
         <SpeedButton />
       </div>
       <QuickToggles />

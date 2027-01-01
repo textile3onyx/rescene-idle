@@ -49,6 +49,8 @@ interface UiState {
   touring: boolean;
   /** 뽑기 결과를 보여 주는 중이면 튜토리얼과 축하 화면을 미룬다 */
   revealing: boolean;
+  /** 다시 찾아간 지난 스테이지. 저장하지 않는다 */
+  visiting: number | null;
   setTab: (tab: TabId) => void;
   setHud: (hud: Partial<Hud>) => void;
   toast: (text: string, tone?: Toast['tone']) => void;
@@ -69,6 +71,7 @@ export const useUi = create<UiState>()((set) => ({
   tierUp: null,
   touring: false,
   revealing: false,
+  visiting: null,
   setTab: (tab) => set({ tab }),
   setHud: (hud) => set((s) => ({ hud: { ...s.hud, ...hud } })),
   toast: (text, tone = 'info') =>

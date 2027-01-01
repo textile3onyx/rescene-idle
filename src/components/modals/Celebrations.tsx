@@ -4,7 +4,7 @@ import { FEATURE_MAP, unlockText } from '@/data/features';
 import { DRAWS } from '@/data/draws';
 import { ENDING, faceOf, NPCS } from '@/data/story';
 import { chapterOf, stageLabel, STAGES_PER_CHAPTER, THEMES } from '@/data/stages';
-import { storyCard } from '@/engine/progress';
+import { pendingAfter, storyCard } from '@/engine/progress';
 import { play } from '@/core/sound';
 import { useGame } from '@/store/gameStore';
 import { useUi } from '@/store/uiStore';
@@ -18,7 +18,8 @@ import { Popup } from '../ui/Sheet';
 export function UnlockPopup() {
   const id = useGame((s) => s.celebrate[0]);
   const close = useGame((s) => s.closeCelebrate);
-  const wait = useUi((s) => s.revealing || s.powerSave || s.offline !== null);
+  const after = useGame(pendingAfter);
+  const wait = useUi((s) => s.revealing || s.powerSave || s.offline !== null) || after > 0;
   const def = id ? FEATURE_MAP.get(id) : undefined;
   const show = def !== undefined && !wait;
   useEffect(() => {
@@ -46,7 +47,7 @@ export function UnlockPopup() {
 export function StoryCard() {
   const card = useGame(storyCard);
   const chapter = useGame((s) => chapterOf(s.stage));
-  const busy = useGame((s) => s.celebrate.length > 0);
+  const busy = useGame((s) => s.celebrate.length > 0 || pendingAfter(s) > 0);
   const wait = useUi((s) => s.revealing || s.powerSave || s.offline !== null);
   const seeChapter = useGame((s) => s.seeChapter);
   const closeEnding = useGame((s) => s.closeEnding);

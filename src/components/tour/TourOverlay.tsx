@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LEADER_ID } from '@/data/heroes';
 import { TUTORIALS, type TourUntil, type Tutorial } from '@/data/tutorials';
-import { guideDone, storyCard } from '@/engine/progress';
+import { guideDone, pendingAfter, storyCard } from '@/engine/progress';
 import { scrollWithin } from '@/lib/scroll';
 import { play } from '@/core/sound';
 import { useGame } from '@/store/gameStore';
@@ -47,7 +47,7 @@ function satisfied(until: TourUntil): boolean {
 
 export function TourOverlay() {
   const tutorial = useGame(nextTutorial);
-  const intro = useGame((s) => storyCard(s) !== null);
+  const intro = useGame((s) => storyCard(s) !== null || pendingAfter(s) > 0);
   const paused = useUi((s) => s.powerSave || s.offline !== null);
   const on = tutorial !== null && !intro && !paused;
   return on ? <Tour key={tutorial.id} tutorial={tutorial} /> : null;

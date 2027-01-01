@@ -85,6 +85,18 @@ export function SettingsSheet() {
           />
           <span className="w-9 text-right font-semibold">{Math.round(settings.volume * 100)}</span>
         </label>
+        <p className="mt-0.5 font-bold">배경음악</p>
+        <Segmented
+          className="mt-1.5 mb-1.5"
+          label="배경음악"
+          value={settings.music}
+          onChange={(music) => set({ music })}
+          options={[{ value: 'always', label: '항상' }, { value: 'fever', label: '떼창 때만' }, { value: 'off', label: '끄기' }]}
+        />
+        <div className="flex items-center justify-between gap-3">
+          <span><span className="font-bold">외침</span><span className="block text-[13px] text-bone-mute">기술과 보스전에서 나오는 목소리</span></span>
+          <Toggle on={settings.voice} onChange={(voice) => set({ voice })} label="외침" />
+        </div>
       </div>
 
       <div className="mt-2 oriental-card px-3.5 py-3">
@@ -153,7 +165,7 @@ export function SettingsSheet() {
           {arming === 'wipe' ? '한 번 더 누르면 모든 진행이 지워집니다' : '저장 지우기'}
         </Button>
       </section>
-      <p className="mt-4 text-[13px] break-keep text-bone-mute">진행 상황은 이 브라우저에만 자동으로 저장됩니다. 팬이 만든 비공식 게임이고, 결제도 광고도 없습니다.</p>
+      <p className="mt-4 text-[13px] break-keep text-bone-mute">진행 상황은 이 브라우저에만 자동으로 저장됩니다. 팬이 만든 비공식 게임이고, 결제도 광고도 없습니다. 음악은 이 게임을 위해 새로 지었고, 외침은 음성 합성기(Supertonic)가 만든 가상의 목소리입니다.</p>
     </Sheet>
   );
 }

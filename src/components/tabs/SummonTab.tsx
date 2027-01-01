@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { COSTUME_MAP, drawCondition, DRAWS, type DrawDef } from '@/data/draws';
 import { getHero } from '@/data/heroes';
 import { play } from '@/core/sound';
+import { shout } from '@/core/voice';
 import { useGame, type DrawResult } from '@/store/gameStore';
 import { useUi } from '@/store/uiStore';
 import { DrawReveal } from '../summon/DrawReveal';
@@ -60,6 +61,7 @@ export function SummonTab() {
     if (!result) return play('error');
     // 결과를 보는 동안에는 튜토리얼과 해금 축하를 미룬다.
     useUi.setState({ revealing: true });
+    if (DRAWS.find((d) => d.id === id)?.heroes.length) shout('oide', true);
     setShown(result);
   };
 

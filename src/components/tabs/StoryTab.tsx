@@ -2,10 +2,15 @@ import { Check, Lock, MapPin, Trophy } from 'lucide-react';
 import { useState } from 'react';
 import { RELICS, TROPHIES } from '@/data/relics';
 import { faceOf, NPCS } from '@/data/story';
-import { chapterOf, LAST_STAGE, stageLabel, THEMES } from '@/data/stages';
+import { SONGS, songLink } from '@/data/music';
+import { bossOf } from '@/data/scenes';
+import { bossTier, chapterOf, LAST_STAGE, stageLabel, STAGES_PER_CHAPTER, THEMES } from '@/data/stages';
 import { play } from '@/core/sound';
 import { useGame } from '@/store/gameStore';
+import { useUi } from '@/store/uiStore';
+import { SongLink, StageSheet } from '../modals/StageSheet';
 import { NpcFace } from '../ui/HeroPortrait';
+import { FoePortrait } from '../ui/SpeakerFace';
 import { RelicBadge } from '../ui/RelicBadge';
 import { Bar } from '../ui/bits';
 
@@ -18,6 +23,7 @@ export function StoryTab() {
   const now = encore ? THEMES.length + 1 : chapterOf(stage);
   const [open, setOpen] = useState(Math.min(now, THEMES.length));
   const cleared = Math.min(LAST_STAGE, stage - 1);
+  const [picked, setPicked] = useState<number | null>(null);
 
   return (
     <div className="scroll-y h-full px-3 pt-2.5 pb-4">
@@ -62,7 +68,8 @@ export function StoryTab() {
                     <span className="flex items-center gap-2" style={{ color: a.color }}><NpcFace face={faceOf(t.id, 0)} color={a.color} className="size-9" />{a.name}</span>
                     <span className="flex items-center gap-2" style={{ color: b.color }}><NpcFace face={faceOf(t.id, 1)} color={b.color} className="size-9" />{b.name}</span>
                   </p>
-                  <ul className="mt-2 space-y-1.5">
+                  <StageGrid chapter={chapter} now={stage} onPick={setPicked} />
+                  <ul className="mt-3 space-y-1.5">
                     {souvenirs.map((r) => {
                       const have = relics.includes(r.id);
                       const src = TROPHIES[r.id];
@@ -78,6 +85,7 @@ export function StoryTab() {
                       );
                     })}
                   </ul>
+                  <SongLink title={SONGS[t.id]} href={songLink(t.id)} />
                 </div>
               )}
             </li>
@@ -87,8 +95,43 @@ export function StoryTab() {
 
       <p className="mt-3 text-center text-[13px] break-keep text-bone-dim">기념품 {relics.length}/{RELICS.length}개 · 얻은 기념품의 효과는 저절로 적용됩니다.</p>
       <p className="mt-2 text-center text-xs leading-relaxed break-keep text-bone-mute">
-        팬이 만든 비공식 게임입니다. 줄거리와 대사, 등장하는 사람들은 모두 지어낸 것이고 그림도 새로 그렸습니다.
+        팬이 만든 비공식 게임입니다. 줄거리와 대사, 등장하는 사람들은 모두 지어낸 것이고 그림과 음악도 새로 만들었습니다. 외침은 음성 합성기의 목소리입니다.
       </p>
+      {picked !== null && <StageSheet stage={picked} onClose={() => setPicked(null)} />}
+    </div>
+  );
+}
+
+/** 그 장의 열 스테이지를 보스 얼굴로 늘어놓는다. 누르면 보스와 장면을 보고, 넘긴 곳은 다시 찾아간다. */
+function StageGrid({ chapter, now, onPick }: { chapter: number; now: number; onPick: (stage: number) => void }) {
+  const visiting = useUi((s) => s.visiting);
+  const first = (chapter - 1) * STAGES_PER_CHAPTER + 1;
+  return (
+    <div className="mt-3">
+      <p className="text-[13px] font-bold">스테이지 <span className="font-normal text-bone-mute">누르면 장면을 보고 다시 갈 수 있어요</span></p>
+      <ol className="mt-1.5 grid grid-cols-5 gap-1.5">
+        {Array.from({ length: STAGES_PER_CHAPTER }, (_, i) => {
+          const at = first + i;
+          const open = at <= now;
+          const tier = bossTier(at);
+          const big = tier !== 'normal';
+          const boss = bossOf(at);
+          return (
+            <li key={at}>
+              <button
+                type="button"
+                disabled={!open}
+                aria-label={open ? `${stageLabel(at)} ${at < now ? boss.name : '지금 스테이지'}` : `${stageLabel(at)} 아직 열리지 않음`}
+                onClick={() => { play('tap'); onPick(at); }}
+                className={`relative flex h-[62px] w-full flex-col items-center justify-end rounded-lg pb-1 ${open ? 'bg-soot-700/70' : 'bg-soot-950/40 opacity-60'} ${visiting === at ? 'shadow-[inset_0_0_0_2px_#2ce6d8]' : at === now ? 'shadow-[inset_0_0_0_2px_#ffc940]' : big && open ? 'shadow-[inset_0_0_0_1px_#c98a4a]' : ''}`}
+              >
+                <FoePortrait id={boss.id} className={big ? 'size-10' : 'size-8'} shadow={at > now || (at === now && big)} />
+                <span className={`mt-0.5 text-[11px] leading-none font-bold ${big && open ? 'text-gold' : open ? 'text-bone-dim' : 'text-bone-mute'}`}>{stageLabel(at)}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }

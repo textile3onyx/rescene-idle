@@ -28,6 +28,11 @@ const GAP: Partial<Record<Sfx, number>> = {
 
 const level = () => (enabled ? volume * 0.6 : 0);
 
+/** 배경음악과 외침이 함께 쓰는 길. 소리가 아직 열리지 않았거나 꺼져 있으면 null */
+export function audioBus(): { ctx: AudioContext; out: AudioNode; hiss: AudioBuffer } | null {
+  return enabled && ctx && master && hiss ? { ctx, out: master, hiss } : null;
+}
+
 /** 끄면 울리고 있던 소리까지 바로 잦아든다. */
 export function configureSound(on: boolean, loudness: number): void {
   enabled = on;

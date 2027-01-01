@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BattleStage } from './components/battle/BattleStage';
 import { GuideBar } from './components/battle/GuideBar';
+import { SceneStrip } from './components/battle/SceneStrip';
 import { BottomNav } from './components/BottomNav';
 import { PowerSave } from './components/PowerSave';
 import { RoadMap } from './components/RoadMap';
@@ -8,6 +9,7 @@ import { TierToast } from './components/TierToast';
 import { CpToast, Toasts } from './components/Toasts';
 import { TopBar } from './components/TopBar';
 import { GainPopup, StoryCard, UnlockPopup } from './components/modals/Celebrations';
+import { AftermathScene } from './components/modals/AftermathScene';
 import { ItemTip } from './components/ui/ItemTip';
 import { OfflineSheet } from './components/modals/OfflineSheet';
 import { SettingsSheet } from './components/modals/SettingsSheet';
@@ -18,6 +20,7 @@ import { SummonTab } from './components/tabs/SummonTab';
 import { TourOverlay } from './components/tour/TourOverlay';
 import { TAB_FEATURE } from './data/features';
 import { useGameClock } from './hooks/useGameClock';
+import { jukebox } from './core/music';
 import { unlockSound } from './core/sound';
 import { useGame } from './store/gameStore';
 import { useUi, type TabId } from './store/uiStore';
@@ -42,7 +45,10 @@ export function App() {
   const [overlay, setOverlay] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
-    const unlock = () => unlockSound();
+    const unlock = () => {
+      unlockSound();
+      jukebox.wake();
+    };
     window.addEventListener('pointerdown', unlock);
     window.addEventListener('keydown', unlock);
     return () => {
@@ -56,7 +62,10 @@ export function App() {
       <div className="relative flex h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-soot-900 sm:shadow-[0_0_60px_rgba(0,0,0,0.7)]">
         <TopBar />
         <BattleStage />
-        <GuideBar />
+        <div className="relative shrink-0">
+          <GuideBar />
+          <SceneStrip />
+        </div>
         <main key={open ? tab : 'road'} className="relative min-h-0 flex-1 animate-fade" aria-live="off">
           <Tab />
         </main>
@@ -69,6 +78,7 @@ export function App() {
           <>
             <OfflineSheet />
             {settings && <SettingsSheet />}
+            <AftermathScene />
             <UnlockPopup />
             <StoryCard />
           </>

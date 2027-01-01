@@ -250,6 +250,14 @@ export function npcFaceOf(key: string): { img: HTMLImageElement | null; cell: Ce
   return cell ? { img: sheetImage('heroes'), cell } : null;
 }
 
+/** 방해꾼과 보스의 정면 그림 */
+export function foePortrait(id: string): { img: HTMLImageElement; cell: Cell } | null {
+  const img = sheetImage('foes');
+  const cells = FOE_ART[id]?.cells;
+  const cell = cells?.[3] ?? cells?.[0];
+  return img && cell ? { img, cell } : null;
+}
+
 const tints = new Map<string, HTMLCanvasElement>();
 
 function tinted(key: string, make: () => HTMLCanvasElement): HTMLCanvasElement {

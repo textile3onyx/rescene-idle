@@ -283,6 +283,13 @@ export class BattleRenderer {
     return { x: v.x + v.kx, y: v.y - this.tall(u) * 0.48, foot: v.y, u };
   }
 
+  /** 멤버나 보스의 머리 위에 외침을 띄운다. */
+  say(b: Battle, key: string, text: string): void {
+    const u = b.units.find((q) => q.init.key === key && q.hp > 0);
+    const c = u ? this.center(b, u.uid) : null;
+    if (c) this.addText(c.x, c.y - this.tall(c.u) * 0.9, text, 1.25, ['#ffffff', '#ffe27a'], true, 1.5);
+  }
+
   // ── 이벤트 → 연출 ───────────────────────────────────────────
   consume(b: Battle, events: readonly BattleEvent[]): void {
     for (const e of events) {

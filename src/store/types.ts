@@ -1,6 +1,7 @@
 import type { FeatureId } from '../data/features';
 import type { GrowthId } from '../data/growth';
 import type { Counts, GuideQuest } from '../data/quests';
+import type { MusicMode } from '../core/music';
 import type { UnitMode } from '../lib/format';
 
 export interface HeroState {
@@ -24,6 +25,10 @@ export interface Settings {
   cutscene: boolean;
   /** 떼창 타임이 가득 차면 스스로 터진다. 끄면 눌러서 터뜨린다 */
   autoFever: boolean;
+  /** 배경음악: 늘, 떼창 타임에만, 끄기 */
+  music: MusicMode;
+  /** 멤버의 외침 */
+  voice: boolean;
 }
 
 /** LocalStorage에 저장되는 전체 상태 */
@@ -63,6 +68,9 @@ export interface SaveState {
   seenChapter: number;
   /** 엔딩을 봤는지 */
   ended: boolean;
+  /** 여는 장면을 본 가장 높은 스테이지와, 뒷이야기를 본 가장 높은 보스 스테이지 */
+  scene: number;
+  after: number;
 
   lastSeen: number;
   settings: Settings;

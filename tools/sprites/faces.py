@@ -33,7 +33,7 @@ def ceo(o,N=200):
     b.alpha_composite(im.resize((N,N),Image.BOX)); return np.asarray(b).copy()
 # 안경이나 수염 때문에 턱을 잘못 재는 얼굴은 배율로 바로잡는다
 UP={53:1.72,25:1.1,61:1.06}
-WHO={18:'bear:0',19:'bear:1',25:'gyaru:0',26:'gyaru:1',32:'saturi:0',33:'saturi:1',39:'geoje:0',40:'geoje:1',46:'duo:0',47:'duo:1',76:'japan:0',77:'japan:1',53:'silla:0',79:'silla:1',60:'stage:0',61:'stage:1'}
+WHO={18:'bear:0',19:'bear:1',25:'gyaru:0',26:'gyaru:1',32:'saturi:0',33:'saturi:1',39:'geoje:0',40:'geoje:1',46:'duo:0',47:'duo:1',76:'japan:0',84:'japan:1',77:'boxer',53:'silla:0',79:'silla:1',60:'stage:0',61:'stage:1'}
 def faces():
     F={w:head(rd(f'{n}_face'),UP.get(n,1)) for n,w in WHO.items()}
     F['debut:0']=head(pd(rd('60_face'))); F['debut:1']=head(coach(rd('46_face'))); F['ceo']=ceo(rd('60_face'))

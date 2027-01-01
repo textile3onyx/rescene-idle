@@ -1,18 +1,20 @@
-import { Check, Lock, MapPin, Trophy } from 'lucide-react';
-import { useState } from 'react';
+import { Check, Lock, MapPin, MessageCircle, Trophy } from 'lucide-react';
+import { Fragment, useState } from 'react';
+import { extraOpen, EXTRAS, type Extra } from '@/data/extras';
 import { RELICS, TROPHIES } from '@/data/relics';
 import { faceOf, NPCS } from '@/data/story';
 import { SONGS, songLink } from '@/data/music';
-import { bossOf } from '@/data/scenes';
+import { bossOf, GUESTS } from '@/data/scenes';
 import { bossTier, chapterOf, LAST_STAGE, stageLabel, STAGES_PER_CHAPTER, THEMES } from '@/data/stages';
 import { play } from '@/core/sound';
 import { useGame } from '@/store/gameStore';
 import { useUi } from '@/store/uiStore';
+import { Dialogue } from '../modals/AftermathScene';
 import { SongLink, StageSheet } from '../modals/StageSheet';
 import { NpcFace } from '../ui/HeroPortrait';
 import { FoePortrait } from '../ui/SpeakerFace';
 import { RelicBadge } from '../ui/RelicBadge';
-import { Bar } from '../ui/bits';
+import { Bar, RedDot } from '../ui/bits';
 
 /** 지금까지 걸어온 장과 앞으로 남은 장. 지난 장의 줄거리는 언제든 다시 읽는다. */
 export function StoryTab() {
@@ -42,7 +44,8 @@ export function StoryTab() {
           const [a, b] = NPCS[t.id];
           const souvenirs = RELICS.filter((r) => TROPHIES[r.id]?.chapter === chapter);
           return (
-            <li key={t.id} className={`oriental-card overflow-hidden ${state === 'now' ? '!border-brass' : ''}`}>
+            <Fragment key={t.id}>
+            <li className={`oriental-card overflow-hidden ${state === 'now' ? '!border-brass' : ''}`}>
               <button
                 type="button"
                 aria-expanded={shown}
@@ -89,6 +92,8 @@ export function StoryTab() {
                 </div>
               )}
             </li>
+            {EXTRAS.filter((e) => e.chapter === chapter).map((e) => <ExtraCard key={e.id} extra={e} />)}
+            </Fragment>
           );
         })}
       </ol>
@@ -99,6 +104,58 @@ export function StoryTab() {
       </p>
       {picked !== null && <StageSheet stage={picked} onClose={() => setPicked(null)} />}
     </div>
+  );
+}
+
+/** 스테이지와 따로 보는 번외 이야기. 토막을 누르면 대화가 열린다 */
+function ExtraCard({ extra }: { extra: Extra }) {
+  const unlocked = useGame((s) => extraOpen(extra, s.stage));
+  const seen = useGame((s) => s.extras);
+  const see = useGame((s) => s.seeExtra);
+  const fresh = unlocked && extra.parts.some((p) => !seen.includes(p.id));
+  const [open, setOpen] = useState(fresh);
+  const [part, setPart] = useState<number | null>(null);
+  const shown = open && unlocked;
+  const now = part === null ? undefined : extra.parts[part];
+  return (
+    <li className="oriental-card overflow-hidden">
+      <button type="button" aria-expanded={shown} disabled={!unlocked} onClick={() => { play('tap'); setOpen(!shown); }} className="flex min-h-[52px] w-full items-center gap-3 px-3 text-left">
+        <span className={`relative grid size-8 shrink-0 place-items-center rounded-full ${unlocked ? 'bg-[#7a4a9a] text-white' : 'bg-soot-800 text-bone-mute'}`}>
+          {unlocked ? <MessageCircle size={16} aria-hidden="true" /> : <Lock size={14} aria-label="아직 열리지 않은 이야기" />}
+          {fresh && <RedDot />}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className={`block truncate text-sm font-bold ${unlocked ? '' : 'text-bone-mute'}`}>번외 {unlocked ? extra.name : '???'}</span>
+          <span className="flex items-center gap-1 truncate text-xs text-bone-mute">
+            {unlocked ? <><MapPin size={11} aria-hidden="true" />{extra.place}</> : `${stageLabel(extra.chapter * STAGES_PER_CHAPTER)} 클리어 후`}
+          </span>
+        </span>
+        {unlocked && <span className="shrink-0 text-xs font-bold text-patina">이야기만</span>}
+      </button>
+      {shown && (
+        <div className="animate-fade border-t border-soot-700 px-3 pt-2.5 pb-3">
+          <p className="text-[13px] leading-relaxed break-keep text-bone-dim">{extra.story}</p>
+          <p className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] font-bold" aria-label="만나는 사람">
+            {extra.cast.map((id) => {
+              const g = GUESTS[id];
+              return g && <span key={id} className="flex items-center gap-2" style={{ color: g.color }}><NpcFace face={g.face} color={g.color} className="size-9" />{g.name}</span>;
+            })}
+          </p>
+          <ol className="mt-3 space-y-1.5">
+            {extra.parts.map((p, i) => (
+              <li key={p.id}>
+                <button type="button" onClick={() => { play('tap'); setPart(i); }} className="flex min-h-11 w-full items-center gap-2.5 rounded-lg bg-soot-700/70 px-3 text-left text-[13px] font-bold">
+                  <span className="text-gold">{i + 1}</span>
+                  <span className="min-w-0 flex-1 truncate">{p.title}</span>
+                  {seen.includes(p.id) ? <Check size={15} className="shrink-0 text-patina" aria-label="봤음" /> : <span className="shrink-0 text-xs text-ember">새 이야기</span>}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+      {now && <Dialogue key={now.id} stage={extra.chapter * STAGES_PER_CHAPTER} scene={now} label={`번외 · ${extra.name}`} onClose={() => { see(now.id); setPart(null); }} />}
+    </li>
   );
 }
 

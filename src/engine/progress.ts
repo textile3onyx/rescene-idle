@@ -1,4 +1,5 @@
 import { availableDraws } from '../data/draws';
+import { extraWaiting } from '../data/extras';
 import { featuresAt, type FeatureId } from '../data/features';
 import { GROWTH } from '../data/growth';
 import { isStateKind, type CounterId, type Counts, type GuideContext, type GuideQuest } from '../data/quests';
@@ -75,7 +76,7 @@ export const ALERTS = {
   },
   members: (s: SaveState) => Object.values(s.heroes).some(canPromote),
   summon: (s: SaveState) => availableDraws(s.stage - 1, s.drawn).length > 0,
-  story: () => false,
+  story: (s: SaveState) => extraWaiting(s.stage, s.extras),
 } as const;
 
 /** 아직 보지 않은 보스 뒷이야기의 스테이지. 없으면 0. 해금 축하와 장 소개, 튜토리얼보다 먼저 나온다 */

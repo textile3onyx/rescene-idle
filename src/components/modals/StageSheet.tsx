@@ -28,7 +28,7 @@ export function StageSheet({ stage, onClose }: { stage: number; onClose: () => v
     battleController.visit(to);
     onClose();
   };
-  if (replay) return <Dialogue stage={stage} onClose={() => setReplay(false)} />;
+  if (replay && after) return <Dialogue stage={stage} scene={after} onClose={() => setReplay(false)} />;
   return (
     <Sheet
       title={`${stageLabel(stage)} ${themeOf(stage).name}`}

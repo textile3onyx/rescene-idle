@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { play } from '@/core/sound';
 import { shoutIn } from '@/core/voice';
-import { aftermathOf, speakerOf } from '@/data/scenes';
+import { aftermathOf, speakerOf, type Aftermath } from '@/data/scenes';
 import { stageLabel } from '@/data/stages';
 import { pendingAfter } from '@/engine/progress';
 import { useGame } from '@/store/gameStore';
@@ -15,26 +15,26 @@ export function AftermathScene() {
   const stage = useGame(pendingAfter);
   const see = useGame((s) => s.seeAfter);
   const wait = useUi((s) => s.revealing || s.powerSave || s.offline !== null || s.touring);
-  return stage > 0 && !wait ? <Dialogue key={stage} stage={stage} onClose={() => see(stage)} /> : null;
+  const scene = aftermathOf(stage);
+  return scene && !wait ? <Dialogue key={stage} stage={stage} scene={scene} onClose={() => see(stage)} /> : null;
 }
 
-/** 얼굴을 보며 한 마디씩 눌러 넘기는 창. 이야기 탭에서 다시 볼 때도 쓴다 */
-export function Dialogue({ stage, onClose }: { stage: number; onClose: () => void }) {
-  const scene = aftermathOf(stage);
+/** 얼굴을 보며 한 마디씩 눌러 넘기는 창. 이야기 탭에서 다시 볼 때와 번외 이야기에도 쓴다 */
+export function Dialogue({ stage, scene, label = `${stageLabel(stage)} 그 뒤`, onClose }: { stage: number; scene: Aftermath; label?: string; onClose: () => void }) {
   const [at, setAt] = useState(0);
-  const line = scene?.lines[at];
+  const line = scene.lines[at];
   useEffect(() => {
     if (at === 0) play('unlock');
     else play('pop');
     if (line) shoutIn(line[1]);
   }, [at]);
-  if (!scene || !line) return null;
+  if (!line) return null;
   const last = at + 1 >= scene.lines.length;
   const next = () => (last ? onClose() : setAt(at + 1));
   const who = speakerOf(stage, line[0]);
   return (
     <Popup label={scene.title} onClose={onClose} glow="#ffcf7a">
-      <p className="text-[13px] font-bold text-ember">{stageLabel(stage)} 그 뒤</p>
+      <p className="text-[13px] font-bold text-ember">{label}</p>
       <p className="mt-1 font-display text-[22px] leading-tight font-extrabold break-keep">{scene.title}</p>
       <button type="button" onClick={next} aria-label="다음" className="mt-4 flex h-[176px] w-full flex-col items-center justify-start outline-none">
         <span className="grid h-[76px] place-items-center"><SpeakerFace who={who} className="size-[68px]" /></span>

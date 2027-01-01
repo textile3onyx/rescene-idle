@@ -74,6 +74,8 @@ export interface SaveState {
   /** 여는 장면을 본 가장 높은 스테이지와, 뒷이야기를 본 가장 높은 보스 스테이지 */
   scene: number;
   after: number;
+  /** 본 번외 이야기 토막(data/extras.ts) */
+  extras: string[];
 
   lastSeen: number;
   settings: Settings;

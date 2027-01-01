@@ -2,7 +2,7 @@
 
 쓰는 법: python3 tools/sprites/cut.py <멤버 시트 폴더> <방해꾼·인물 시트 폴더>
   멤버 시트: 1.jpg 원이 · 2.jpg 미나미 · 3.jpg 제나 · 4.jpg 리브 · 5.jpg 메이 (2000x1125)
-  나머지 시트: 13.png … 61.png, 의상 62.png … 70.png, 일본편·백제 자객·응원군 71.png … 83.png (1536x864). 번호는 art/sheets/prompts.md의 NO.와 같다
+  나머지 시트: 13.png … 61.png, 일본편·백제 자객·응원군 71.png … 83.png (1536x864), 멤버 의상 62·63·64·66 … 70.png와 77.png (1376x768, 글자 없는 한 줄 그림). 번호는 art/sheets/prompts.md의 NO.와 같다
 시트 원본은 크고 다른 글자와 장식이 섞여 있어 저장소에 넣지 않는다.
 도면의 남색 바탕과 격자선을 바깥에서부터 채워 지우고, 남은 덩어리 가운데 몸을 고른다.
 """
@@ -79,35 +79,30 @@ def members(no):
         if no==4 and k=='cheer': o[:int(len(o)*.1),int(o.shape[1]*.9):,3]=0   # 머리 옆 반짝이
         d[k]=o
     return f'm{no}',d
-DRESS={66:dict(front=(86,135,246,384),idle=(395,615,500,785),run=(535,622,662,785),act=(700,622,820,785),cheer=(880,618,982,785)),
-67:dict(front=(80,138,232,380),idle=(442,616,548,784),run=(604,616,728,784),act=(782,616,896,784),cheer=(956,616,1064,784)),
-68:dict(front=(106,135,250,360),idle=(410,598,518,770),run=(546,612,674,770),act=(716,598,844,770),cheer=(898,598,1004,770)),
-69:dict(front=(110,124,234,356),idle=(424,590,520,770),run=(566,598,670,770),act=(720,590,828,770),cheer=(900,590,990,770)),
-70:dict(front=(83,148,216,352),idle=(413,600,520,770),run=(573,602,682,770),act=(736,596,846,770),cheer=(916,600,1018,770))}
-# 의상 시트. 62 원이 거제 갸루 · 63 미나미 기본 · 64 제나 기본(정면은 팔짱 낀 두 번째 자세)
-WEAR={62:dict(front=(98,143,222,345),legs=(1340,312,1414,382),idle=(392,620,502,778),run=(552,620,664,778),act=(752,616,838,778),cheer=(924,620,1032,778)),
-63:dict(front=(98,143,222,334),idle=(412,606,508,772),run=(562,608,684,772),act=(736,612,850,772),cheer=(930,606,1020,772)),
-64:dict(front=(920,186,1034,406),idle=(440,606,530,774),run=(580,606,692,774),act=(752,606,868,774),cheer=(954,606,1046,774))}
 BG=lambda r,g,b:(r<38)&(g>44)&(b>84)&(b-r>58)&(g-r>26)&(b<155)&(g>b*.5)   # 팔과 몸 사이에 갇힌 도면 바탕
-def wear(no):
-    a=load(no); p=split(a,30); d={k:drop(figure(a,p,bx,shadow=False,holes=False),BG,size=6) for k,bx in WEAR[no].items()}
-    if no==62:   # 정면 그림의 발은 치수선에 가려 있어 뒷모습의 발을 잇는다
-        o,g=d['front'],d.pop('legs')[32:]; r=np.zeros((168+len(g),o.shape[1],4),np.uint8); r[:168]=o[:168]; r[168:,23:23+g.shape[1]]=g; d['front']=r
-    return f'c{no}',d
-# 원이가 정면과 환호에서 쥔 머리 없는 막대: [지울 다각형…], 막대가 머리카락에 걸친 줄
-STICK={'front':([[(0,187),(28,187),(22,199),(22,206),(0,206)],[(143,187),(116,187),(121,199),(121,206),(143,206)]],(181,187),(22,120)),
-'cheer':([[(0,107),(16,107),(14,114),(0,114)]],(103,107),(14,999))}
-def unstick(o,polys,rows,sides):
-    from PIL import ImageDraw
-    im=Image.new('L',o.shape[1::-1]); d=ImageDraw.Draw(im)
-    for q in polys: d.polygon(q,fill=255)
-    o=o.copy(); o[...,3][np.asarray(im)>0]=0; x=np.arange(o.shape[1])[None]; y=np.arange(o.shape[0])[:,None]
-    o[...,:3][(y>=rows[0])&(y<rows[1])&((x<sides[0])|(x>sides[1]))&(o[...,:3].max(-1)>70)]=(30,30,36); return o
-def dress(no):
-    """무대 의상 시트. 순서는 멤버 시트와 같다: 66 원이 … 70 메이"""
-    a=load(no); p=split(a,30); d={k:drop(figure(a,p,bx,shadow=False),NAVY,size=6) for k,bx in DRESS[no].items()}
-    if no==66: d.update({k:unstick(d[k],*q) for k,q in STICK.items()})
-    return f'd{no-65}',d
+# 의상 시트(1376x768): 글자도 격자도 없는 바탕에 정면·대기·달리기·기술·환호가 한 줄로 서 있다.
+# 62 원이 거제 갸루 · 63 미나미 기본(초록 바탕) · 64 제나 기본 · 66 원이 … 70 메이 무대 의상
+ROW={62:'c62',63:'c63',64:'c64',66:'d1',67:'d2',68:'d3',69:'d4',70:'d5'}
+POSES=('front','idle','run','act','cheer')
+def plain(a,tol=26):
+    """단색 바탕을 지운다. 팔과 머리카락 사이에 갇힌 바탕도 함께 지운다."""
+    h,w,_=a.shape; edge=np.concatenate([a[:60].reshape(-1,3),a[-60:].reshape(-1,3)]); bg=np.median(edge,0)
+    near=np.sqrt(((a-bg)**2).sum(-1))<tol
+    lab,n=nd.label(near); sz=nd.sum(near,lab,np.arange(n+1)); sz[0]=0
+    return ~(sz>12)[lab]
+def bodies(no,count):
+    """왼쪽부터 선 차례대로 몸을 오린다."""
+    a=load(no); f=plain(a); lab,n=nd.label(f,structure=np.ones((3,3))); sz=nd.sum(f,lab,np.arange(n+1)); ob=nd.find_objects(lab)
+    big=sorted(np.argsort(sz)[-count:],key=lambda i:ob[i-1][1].start); out=[]
+    for i in big:
+        y,x=ob[i-1]; out.append(np.dstack([a[y,x],(lab[y,x]==i)*255.]).astype(np.uint8))
+    return out
+def row(no):
+    d=dict(zip(POSES,bodies(no,5)))
+    if no==63: d['front']=d['idle']   # 정면 그림은 휴대폰이 턱을 가린다
+    return ROW[no],d
+PAIR={77:('77','84')}   # 한 장에 두 사람: 복서님(식당 서버 차림)과 문구점 사장님
+def pair(no): return 'pair',dict(zip(PAIR[no],bodies(no,2)))
 KEEP={27,30,31,36,42,44,48,52,56,57,71,74,78}   # 몸에 남색이 들어 있어 얼룩 지우기를 아래쪽만 하는 것
 WHOLE={71,74,78}   # 몸 빛깔이 바탕과 비슷해 얼룩을 지우면 몸이 파이는 것
 DARKFOOT={13,14,16,24,42,43,45,49,50,52}
@@ -146,14 +141,14 @@ def mob(no):
         if no==44: o=hull(a,o,bx)
         out[k]=o
     return str(no),out
-PEOPLE={18:'front',19:'front',25:'front',26:'front',32:'front',33:'front',39:'front',40:'front',46:'hit',47:'front',53:'front',54:'front',60:'hit',61:'hit',76:'front',77:'front',79:'front'}
+PEOPLE={18:'front',19:'front',25:'front',26:'front',32:'front',33:'front',39:'front',40:'front',46:'hit',47:'front',53:'front',54:'front',60:'hit',61:'hit',76:'front',79:'front'}
 def person(no):
     """인물은 얼굴만 쓰므로 얼굴이 가장 잘 보이는 한 장만 오린다."""
     a=load(no); p=split(a,30); f=p[0].copy(); f[:100]=0; f[556:]=0
     lab,n=nd.label(nd.binary_opening(f,iterations=2)); ob=nd.find_objects(lab); sz=nd.sum(f,lab,np.arange(n+1))
     lo,hi=(60,262) if PEOPLE[no]=='front' else (881,1190)
     L=[(o[1].start,o[0].start,o[1].stop,o[0].stop,sz[i+1]) for i,o in enumerate(ob) if lo<(o[1].start+o[1].stop)/2<hi and o[0].stop-o[0].start>=95]
-    q=max(L,key=lambda q:q[4]); o=figure(a,p,(max(0,q[0]-4),max(0,q[1]-4),q[2]+4,min(556,q[3]+4)),holes=no not in (25,26,32,33,39,40,46,47,53,54,60,61,76,77,79),shadow=False)
+    q=max(L,key=lambda q:q[4]); o=figure(a,p,(max(0,q[0]-4),max(0,q[1]-4),q[2]+4,min(556,q[3]+4)),holes=no not in (25,26,32,33,39,40,46,47,53,54,60,61,76,79),shadow=False)
     return str(no),{'face':drop(o,BG,size=12) if no>70 else o}
 # 응원군과 별이: 온몸을 쓴다. 차는 두 삼촌이 탄 채로 오린다
 GUEST={80:dict(idle=(488,592,678,730),run=(690,580,886,722),bump=(900,592,1078,730),seonmin=(640,146,806,382),yeongwoo=(862,150,1002,382)),
@@ -163,11 +158,13 @@ GUEST={80:dict(idle=(488,592,678,730),run=(690,580,886,722),bump=(900,592,1078,7
 def guest(no):
     a=load(no); p=split(a,30); car=lambda k:no==80 and k in ('idle','run','bump')   # 차창 너머는 바탕색 그대로 유리로 쓴다
     return f'g{no}',{k:figure(a,p,bx,holes=False,shadow=True) if car(k) else drop(figure(a,p,bx,holes=False,shadow=False),BG,size=6) for k,bx in GUEST[no].items()}
-def run(x): return members(-x) if x<0 else dress(x) if x in DRESS else wear(x) if x in WEAR else guest(x) if x in GUEST else person(x) if x in PEOPLE else mob(x)
+def run(x): return members(-x) if x<0 else row(x) if x in ROW else pair(x) if x in PAIR else guest(x) if x in GUEST else person(x) if x in PEOPLE else mob(x)
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     with Pool() as pool:
-        for name, poses in pool.imap(run, [-1, -2, -3, -4, -5, *DRESS, *WEAR, *MOBS, *PEOPLE, *GUEST]):
+        for name, poses in pool.imap(run, [-1, -2, -3, -4, -5, *ROW, *PAIR, *MOBS, *PEOPLE, *GUEST]):
             for pose, o in poses.items():
+                if name == 'pair': name_, pose_ = pose, 'face'
+                else: name_, pose_ = name, pose
                 if (name, pose) == ('m5', 'act'): continue   # 메이의 기술 동작은 빛줄기에 몸이 가려져 쓰지 않는다
-                Image.fromarray(o).save(OUT / f'{name}_{pose}.png', optimize=True)
+                Image.fromarray(o).save(OUT / f'{name_}_{pose_}.png', optimize=True)

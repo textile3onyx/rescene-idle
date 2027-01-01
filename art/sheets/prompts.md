@@ -109,13 +109,14 @@
 | NO.74 | 제멋대로 큰 붓 | 중보스 | 7장 |
 | NO.75 | 끝없는 두루마리 | 챕터 보스 | 7장 |
 | NO.76 | 서예 선생님 | 인물 | 7장 |
-| NO.77 | 복서님 | 인물 | 7장 |
+| NO.77 | 복서님 | 인물 | 번외 '첫 파인다이닝' |
 | NO.78 | 백제 자객 | 챕터 보스 | 8장 |
 | NO.79 | 종갓집 종부님 | 인물 | 8장 |
 | NO.80 | 삼촌들과 초보운전 차 | 응원군 | 장 없음 |
 | NO.81 | 원이 어머니 | 응원군 | 장 없음 |
 | NO.82 | 별이 | 응원군 | 장 없음 |
 | NO.83 | 리마인 응원단 | 응원군 | 장 없음 |
+| NO.84 | 문구점 사장님 | 인물 | 7장 |
 
 ## 1장 데뷔와 첫 영상
 
@@ -809,20 +810,24 @@
 
 연말 시상식 무대의 '맞춰 입은 흰 드레스'라는 분위기만 빌렸다. 실제 의상을 베끼지 않고 멤버마다 다르게 지었다. 얼굴과 머리는 멤버 시트 그대로다. 게임의 무대 의상은 이 다섯 장에서 오려 낸 것이다.
 
-머리말은 멤버 시트를 뽑을 때 쓴 것에 다음을 더한다.
+그림체는 멤버 시트에 맞춘다. 도면 틀째 뽑으면 몸이 길고 눈이 작아져 멤버 시트와 어긋났으므로, 멤버 의상(NO.62~64)과 무대 의상은 글자와 격자가 없는 **한 줄 그림**으로 뽑는다. 아래 글에 항목의 외형과 의상을 영어로 옮겨 붙인다. 기준 그림을 첨부할 수 있는 도구라면 멤버 시트도 함께 넣는다. 지금 그림은 Figma의 이미지 생성(gemini-3.1-flash-image, 16:9)으로 뽑았다.
 
 ```text
-얼굴과 머리 모양은 기존 시트 그대로 두고 옷만 흰 무대 드레스로 바꿔줘. 실제 무대 의상이나 기존 게임·애니메이션의 옷과 닮지 않은 새 디자인으로 그려줘.
-목선이 높고 무릎까지 오는 단정하고 귀여운 드레스다. 흰 천은 푸른 회색 주름으로 명암을 넣고, 바깥에는 1px 어두운 외곽선을 둘러줘.
-빛줄기, 반짝이, 색종이가 몸에 닿지 않게 하고, 네 가지 모션 사이에는 빈 자리를 둬줘. 마이크는 한 손에 하나만 든다.
+Pixel art sprite sheet on a plain flat steel-blue background (#2e5c8a), 16:9, no grid, no frames, no text, no labels. One horizontal row of FIVE full-body sprites of the same character, equal height, evenly spaced with wide empty gaps, feet on the same baseline: 1 front view standing; 2 idle standing turned slightly right; 3 running to the right, face turned toward the viewer so both eyes are visible; 4 <기술 동작>, mouth open and eyes open; 5 <환호 동작>, happy closed-eye smile.
+
+STYLE, very important: polished, finely shaded super-deformed chibi sprite for a 2D side-scrolling RPG, slightly under two heads tall. The head is huge: top of hair to chin is 54% of total height. Wide soft round face with soft cheeks. Big sparkling almond-round eyes: thick dark-brown upper lash line with a small outer lash flick, large iris shaded from near-black at the top to warm brown at the bottom, a white highlight, thin soft brown eyebrows showing through the bangs. No visible nose, tiny curved smile, soft pink blush. Hair painted with four or five tones: separate fine strands, pointed see-through bang tips, and a broken glossy lighter highlight band across the crown. Skin #fce2cc with soft peach shading. Short small body, sloping shoulders, short soft legs, tiny hands. Small crisp square pixels, about 90 pixels tall per sprite, soft low-saturation colours, smooth shading steps, and a THIN one-pixel outline in very dark brown, never a thick black border. In all sprites BOTH eyes stay visible; no side profile.
+
+CHARACTER: <외형과 의상>. Identical character, hair and outfit in every sprite. Nothing else in the picture: no sparkles, effects, shadows or props. Original costume, modest, no logos.
 ```
+
+머리색은 멤버 시트에서 잰 값을 적는다: 원이 #2d2c32(거제 갸루는 #d9b27c), 미나미 #6b4a44, 제나 #423138, 리브 #352b31, 메이 #dfbc8a. 옷에 남색이 있으면(미나미 기본) 바탕을 초록(#4f8a5c)으로 바꿔야 깨끗하게 오려진다.
 
 ### NO.66 원이 · 무대 의상
 
 ```text
 - 번호 / 이름: NO.66 WONI (원이 - RESCENE 리센느 • STAGE DRESS / 무대 의상)
 - 외형 / 헤어: 긴 검은 생머리와 일자 앞머리. 옆에 작은 은색 리본 핀
-- 의상 / 소품: 은빛 스팽글을 흩뿌린 흰 윗옷에 짧은 소매, 허리에 넓은 은색 리본, 두 겹의 얇은 치마 밑단에 작은 은색 별. 흰 양말과 흰 구두. 손에 은색 마이크
+- 의상 / 소품: 흰 새틴 윗옷에 짧은 소매, 허리에 넓은 은색 리본, 무릎 길이 치마 밑단에 작은 은색 별. 흰 양말과 흰 구두. 손에 은색 마이크
 - 시그니처 포즈 (히어로 포즈1 & 모션 03): 얼굴이 보이게 숙여 인사하며 한 팔을 앞으로 뻗는다 + 말풍선 "잘 부탁드립니다!"
 - 4x 확대 디테일: 허리의 은색 리본, 별이 놓인 치마 밑단
 - 표정 4종: IDLE / 집중 / 환한 웃음 / 벅참
@@ -833,7 +838,7 @@
 ```text
 - 번호 / 이름: NO.67 MINAMI (미나미 - RESCENE 리센느 • STAGE DRESS / 무대 의상)
 - 외형 / 헤어: 물결치는 긴 밤색 머리와 앞머리, 호박색 눈. 머리에 연분홍 리본
-- 의상 / 소품: 봉긋한 퍼프 소매와 레이스 깃, 허리에 큰 연분홍 리본, 네 층으로 퍼지는 흰 주름치마. 프릴 양말과 흰 구두. 손에 은색 마이크
+- 의상 / 소품: 봉긋한 퍼프 소매, 허리에 큰 연분홍 리본, 밑단이 두 겹으로 퍼지는 흰 치마. 프릴 양말과 흰 구두. 손에 은색 마이크
 - 시그니처 포즈 (히어로 포즈1 & 모션 03): 몸을 내밀고 입가에 손을 모아 외치며 다른 손은 브이 + 말풍선 "야호~!"
 - 4x 확대 디테일: 퍼프 소매, 층진 치마 위의 분홍 리본
 - 표정 4종: IDLE / 외침 / 윙크 / 깔깔
@@ -844,7 +849,7 @@
 ```text
 - 번호 / 이름: NO.68 ZENA (제나 - RESCENE 리센느 • STAGE DRESS / 무대 의상)
 - 외형 / 헤어: 가르마를 탄 짙은 갈색 긴 머리와 정수리의 땋은 머리. 옆에 흰 꽃 세 송이
-- 의상 / 소품: 목까지 올라오는 얇은 흰 윗옷과 팔꿈치까지 오는 종 모양 소매, 가는 금색 허리띠, 앞은 무릎이고 한쪽이 발목까지 흐르는 치마. 흰 리본 구두. 손에 금색 마이크
+- 의상 / 소품: 앞을 여민 얇은 흰 윗옷과 넓은 종 모양 소매, 가는 금색 허리띠, 발목까지 흐르는 긴 치마. 흰 구두. 손에 금색 마이크
 - 시그니처 포즈 (히어로 포즈1 & 모션 03): 마이크에 대고 빠르게 말하며 앞을 가리킨다 + 말풍선 "내 말 좀 들어 보이소!"
 - 4x 확대 디테일: 땋은 머리의 흰 꽃, 금색 허리띠
 - 표정 4종: IDLE / 속사포 / 시치미 / 깔깔
@@ -874,14 +879,14 @@
 
 ## 멤버 의상 (NO.62~64)
 
-해당 멤버의 기존 시트와 얼굴·머리 비율이 같게 하고 멤버 시트의 머리말을 그대로 쓴다. 대기(IDLE) 칸은 반드시 몸과 얼굴이 오른쪽을 보게 한다. 정면을 보면 전투에서 혼자만 객석을 보게 된다.
+무대 의상과 같은 한 줄 그림으로 뽑는다. 위의 글을 그대로 쓴다. 대기(IDLE) 칸은 반드시 몸과 얼굴이 오른쪽을 보게 한다. 정면을 보면 전투에서 혼자만 객석을 보게 된다.
 
 ### NO.62 원이 · 거제 갸루
 
 ```text
 - 번호 / 이름: NO.62 WONI (원이 - RESCENE 리센느 • GEOJE GYARU / 거제 갸루)
 - 외형 / 헤어: 허리까지 오는 꿀빛 긴 생머리와 일자 앞머리. 한쪽에 커다란 분홍 히비스커스 꽃
-- 의상 / 소품: 흰 블라우스와 느슨한 리본 타이 위에 진분홍 반소매 카디건, 옅은 표범 무늬의 무릎 길이 크림색 주름치마, 조개 팔찌, 헐렁한 흰 레그워머와 흰 운동화. 손에 은색 마이크
+- 의상 / 소품: 흰 블라우스와 느슨한 리본 타이 위에 진분홍 카디건, 옅은 표범 무늬의 무릎 길이 크림색 주름치마, 헐렁한 흰 레그워머와 흰 운동화. 손에 은색 마이크
 - 시그니처 포즈 (히어로 포즈1 & 모션 03): 오른쪽으로 몸을 기울여 입가에 손을 대고 외친다 + 말풍선 "거제, 야호~!"
 - 4x 확대 디테일: 히비스커스 꽃, 표범 무늬 치마
 - 표정 4종: IDLE / 외침 / 윙크 / 깔깔
@@ -984,15 +989,20 @@
 - 표정 4종: IDLE / 온화한 미소 / 집중 / 깜짝
 ```
 
-### NO.77 복서님 (인물 · 머리말 C)
+### NO.77 복서님 · NO.84 문구점 사장님 (인물)
+
+복서님은 7장이 아니라 번외 이야기의 식당 서버다. 7장의 두 번째 사람은 문구점 사장님이다. 두 사람을 정면 한 장에 나란히 뽑았다(무대 의상과 같은 그림체의 글, 바탕 #2e5c8a).
 
 ```text
-- 번호 / 이름: NO.77 BOXER (복서님 - CH.7 JAPAN • 인물)
+- 번호 / 이름: NO.77 BOXER (복서님 - EXTRA • 낮에는 복서, 저녁에는 식당 서버)
 - 외형 / 헤어: 짧고 삐죽한 짙은 갈색 머리, 콧등의 작은 반창고, 붉어진 볼
-- 의상 / 소품: 회색 티셔츠 위에 빨간 단을 두른 흰 후드 가운, 빨간 반바지, 흰 복싱화, 크고 둥근 빨간 글러브
-- 시그니처 포즈 (히어로 포즈1 & 모션 03): 글러브로 뒤통수를 긁으며 눈을 피한다 + 말풍선 "아, 안녕하세요…!"
-- 4x 확대 디테일: 빨간 글러브, 콧등의 반창고
-- 표정 4종: IDLE / 부끄 / 불끈 / 깔깔
+- 의상 / 소품: 흰 셔츠와 검은 나비넥타이, 검은 조끼와 바지, 두 손에 감은 흰 붕대, 은빛 뚜껑을 덮은 쟁반, 팔에 걸친 흰 냅킨
+```
+
+```text
+- 번호 / 이름: NO.84 STATIONER (문구점 사장님 - CH.7 JAPAN • 인물)
+- 외형 / 헤어: 단정하게 빗은 회갈색 머리, 짧은 콧수염, 웃는 눈, 귀에 꽂은 노란 연필
+- 의상 / 소품: 소매를 걷은 크림색 셔츠, 붓 두 자루를 꽂은 겨자색 앞치마, 갈색 바지, 옆구리에 낀 흰 종이 뭉치
 ```
 
 ## 8장에 더한 시트 (NO.78~79)

@@ -59,6 +59,8 @@ interface GameActions {
   /** 여는 장면과 보스 뒷이야기를 봤다 */
   seeScene: (stage: number) => void;
   seeAfter: (stage: number) => void;
+  /** 번외 이야기 한 토막을 봤다 */
+  seeExtra: (part: string) => void;
 
   touch: () => void;
   collectOffline: (reward: OfflineReward) => void;
@@ -206,6 +208,7 @@ export const useGame = create<GameState>()(
       closeEnding: () => set({ ended: true }),
       seeScene: (stage) => set((s) => ({ scene: Math.max(s.scene, stage) })),
       seeAfter: (stage) => set((s) => ({ after: Math.max(s.after, stage) })),
+      seeExtra: (part) => set((s) => (s.extras.includes(part) ? s : { extras: [...s.extras, part] })),
 
       touch: () => set({ lastSeen: Date.now() }),
       collectOffline: (r) => set((s) => ({ gold: safe(s.gold + r.gold), ...grantExp(s, r.exp) })),

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { ELEMENTS } from '@/data/elements';
-import { getHero, RARITY } from '@/data/heroes';
+import { getHero } from '@/data/heroes';
 import type { PoseId } from '@/render/heroSprite';
 import { drawFrame, heroFrame } from '@/render/sprites';
 import { useGame } from '@/store/gameStore';
@@ -60,17 +60,15 @@ export function HeroArt({ id, className, full = false, look }: { id: string; cla
   return <canvas ref={ref} className={`pixel-canvas ${className ?? ''}`} aria-hidden="true" />;
 }
 
-/** 빛깔 색 바탕을 가진 멤버 초상 */
+/** 멤버의 빛깔로 바탕과 테두리를 칠한 초상 */
 export function HeroPortrait({ id, className = 'size-14', locked = false, look }: { id: string; className?: string; locked?: boolean; look?: string }) {
-  const hero = getHero(id);
-  const rarity = RARITY[hero.rarity];
-  const element = ELEMENTS[hero.element];
+  const element = ELEMENTS[getHero(id).element];
   return (
     <span
       className={`relative block shrink-0 overflow-hidden rounded-[10px] ${className}`}
       style={{
         background: `linear-gradient(180deg, ${element.color}55 0 34%, ${element.color}33 34% 62%, transparent 62%), linear-gradient(180deg, ${element.deep}, #0b1022)`,
-        boxShadow: `inset 0 0 0 2px ${locked ? '#2c3a63' : rarity.color}`,
+        boxShadow: `inset 0 0 0 2px ${locked ? '#2c3a63' : element.color}`,
         filter: locked ? 'grayscale(1) brightness(0.45)' : undefined,
       }}
     >

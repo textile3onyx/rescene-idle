@@ -37,9 +37,9 @@ export function cpTier(index: number): CpTier | null {
   return index > 0 ? (CP_TIERS[Math.min(index, CP_TIERS.length) - 1] ?? null) : null;
 }
 
-/** 1번 자리의 강화 합이 넘을 때마다 발밑 마법진과 무기 빛이 진화한다. */
-export const AURA_STEPS: readonly number[] = [15, 40, 80, 150, 250, 400];
+/** 공격력 연습이 이 레벨을 넘을 때마다 리더의 발밑 무늬와 손에 든 것의 빛이 한 단계씩 자란다. */
+const AURA_STEPS: readonly number[] = [25, 50, 100, 150, 250, 400];
 
-export function auraTier(totalEnhance: number): number {
-  return AURA_STEPS.filter((n) => totalEnhance >= n).length;
+export function auraTier(practice: number): number {
+  return AURA_STEPS.filter((n) => practice >= n).length;
 }

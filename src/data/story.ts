@@ -19,8 +19,7 @@ export const NPCS: Record<ThemeId, readonly [NpcDef, NpcDef]> = {
       lines: {
         fight: '카메라 앞이 어수선하네. 방해꾼부터 정리하고 다시 가자.',
         train: '첫 영상은 기본기야. 연습 조금만 더 하고 찍자.',
-        gift: '팬들이 보낸 상자가 왔어. 열어 보고 쓸 만한 건 챙겨.',
-        team: '자리는 네가 제일 잘 알지. 동선 한번 맞춰 봐.',
+        team: '혼자 가는 길이 아니야. 멤버들 소식부터 챙기자.',
       },
     },
     {
@@ -28,8 +27,7 @@ export const NPCS: Record<ThemeId, readonly [NpcDef, NpcDef]> = {
       lines: {
         fight: '긴장이 몸에 붙었네. 털어 낼 때까지 움직여.',
         train: '한 번 더. 될 때까지가 아니라 안 틀릴 때까지.',
-        gift: '무대 소품도 실력이야. 손에 맞는 걸 골라 봐.',
-        team: '대형이 무너지면 다 무너져. 줄부터 다시 서자.',
+        team: '혼자 잘하는 건 반이야. 같이 맞을 때까지 챙겨.',
       },
     },
   ],
@@ -39,8 +37,7 @@ export const NPCS: Record<ThemeId, readonly [NpcDef, NpcDef]> = {
       lines: {
         fight: '곰들이 또 내려왔어. 살살 달래서 돌려보내 줘.',
         train: '산은 체력이야. 올라가기 전에 몸부터 풀어.',
-        gift: '등산객이 두고 간 상자가 있는데, 열어 볼 텐가.',
-        team: '산에서는 줄 맞춰 걷는 거야. 앞뒤를 정해 둬.',
+        team: '산은 같이 올라야 덜 힘들어. 일행부터 챙기고 가.',
       },
     },
     {
@@ -48,8 +45,7 @@ export const NPCS: Record<ThemeId, readonly [NpcDef, NpcDef]> = {
       lines: {
         fight: '다람쥐가 과자 진열대를 털어 갔어요. 좀 쫓아 줘요.',
         train: '컵라면 익는 동안 연습 한 판 어때요.',
-        gift: '택배가 잔뜩 왔네. 이건 그쪽 앞으로 온 거예요.',
-        team: '텐트는 자리가 반이에요. 누가 어디 설지 정해요.',
+        team: '편지가 와 있던데요. 읽고 힘내서 다녀와요.',
       },
     },
   ],
@@ -59,8 +55,7 @@ export const NPCS: Record<ThemeId, readonly [NpcDef, NpcDef]> = {
       lines: {
         fight: '반짝이가 사방으로 튀어요. 촬영 전에 좀 걷어 내 줘요.',
         train: '표정도 연습이에요. 거울 보고 열 번만 더.',
-        gift: '새 소품이 도착했어요. 어울리는 걸 골라 봐요.',
-        team: '조명은 서는 자리가 정해요. 한 칸만 옮겨 볼까요.',
+        team: '오늘 주인공이 누군지 알죠. 한 명씩 다 챙겨 봐요.',
       },
     },
     {
@@ -68,8 +63,7 @@ export const NPCS: Record<ThemeId, readonly [NpcDef, NpcDef]> = {
       lines: {
         fight: '속눈썹이 날아다니네. 옷에 붙기 전에 잡아 줘.',
         train: '옷은 자세가 입는 거야. 어깨 펴고 다시.',
-        gift: '협찬 상자 풀어 봐. 마음에 들면 바로 입자.',
-        team: '색이 겹치면 안 돼. 나란히 서 보고 자리 바꾸자.',
+        team: '응원 메시지가 잔뜩 왔어. 읽어 보고 기운 내.',
       },
     },
   ],
@@ -79,8 +73,7 @@ export const NPCS: Record<ThemeId, readonly [NpcDef, NpcDef]> = {
       lines: {
         fight: '길에 말풍선이 잔뜩 떠 있네요. 좀 치워 주시면 갑니다.',
         train: '말은 입에 붙어야지요. 가는 동안 연습하세요.',
-        gift: '뒷자리에 누가 상자를 두고 내렸어요. 손님 건가요.',
-        team: '다섯 분이면 한 분은 앞에 타셔야지요. 자리 정하세요.',
+        team: '일행이 더 있다 카던데요. 다 태우고 갑시다.',
       },
     },
     {
@@ -88,8 +81,7 @@ export const NPCS: Record<ThemeId, readonly [NpcDef, NpcDef]> = {
       lines: {
         fight: '빨간펜이 간판을 자꾸 고쳐 쌓네. 좀 말려 도.',
         train: '말은 배에서 나오는 기라. 밥 묵고 소리 함 질러 봐라.',
-        gift: '이거 덤이다. 풀어 보고 맞는 거 골라 가라.',
-        team: '줄은 똑바로 서야제. 누가 앞에 설 낀지 정해라.',
+        team: '편지는 꼭 읽어 봐라. 쓴 사람 마음이 다 들었다.',
       },
     },
   ],
@@ -99,8 +91,7 @@ export const NPCS: Record<ThemeId, readonly [NpcDef, NpcDef]> = {
       lines: {
         fight: '갈매기가 자꾸 닭을 채 간다 아이가. 좀 쫓아 도.',
         train: '튀기는 동안 가만 있지 말고 몸 좀 풀어라.',
-        gift: '너거 앞으로 택배 왔더라. 뭐가 이래 많노, 열어 봐라.',
-        team: '상은 넓게 앉아야 된다. 자리 함 다시 잡아 봐라.',
+        team: '밥은 다 같이 먹어야 맛있다. 다들 불러 온나.',
       },
     },
     {
@@ -108,8 +99,7 @@ export const NPCS: Record<ThemeId, readonly [NpcDef, NpcDef]> = {
       lines: {
         fight: '갯벌에 지렁이가 천지다. 발 조심하고 좀 걷어 내라.',
         train: '물에 들기 전에 숨부터 고르는 기다. 연습해라.',
-        gift: '망사리에 이상한 상자가 걸렸다. 니 가져가라.',
-        team: '물질은 짝이 있어야 된다. 누가 누구 옆에 설 끼고.',
+        team: '바다는 혼자 드가는 기 아이다. 짝부터 챙기라.',
       },
     },
   ],
@@ -119,8 +109,7 @@ export const NPCS: Record<ThemeId, readonly [NpcDef, NpcDef]> = {
       lines: {
         fight: '대기실이 난장판이야. 굴러다니는 것부터 치우자.',
         train: '순서 기다리는 동안 합 한 번 더 맞춰.',
-        gift: '팬 선물 검수 끝났어. 가져가서 열어 봐.',
-        team: '둘이 붙여 놓으면 꼭 뭘 고치려 들어. 자리 떼어 놔.',
+        team: '저 둘은 붙여 놔야 일이 돼. 같이 데리고 다녀.',
       },
     },
     {
@@ -128,8 +117,7 @@ export const NPCS: Record<ThemeId, readonly [NpcDef, NpcDef]> = {
       lines: {
         fight: '복도에 나사가 굴러다녀요. 밟기 전에 주워 줘요.',
         train: '늦게까지 연습하네. 불은 켜 둘 테니 더 해요.',
-        gift: '로비에 상자가 쌓였어요. 이름 적힌 거 찾아가요.',
-        team: '엘리베이터는 다섯 명 정원이에요. 줄 서서 타요.',
+        team: '대기실에 편지가 쌓였어요. 가는 길에 챙겨 가요.',
       },
     },
   ],
@@ -139,8 +127,7 @@ export const NPCS: Record<ThemeId, readonly [NpcDef, NpcDef]> = {
       lines: {
         fight: '도깨비불이 관람로를 막고 있어요. 길 좀 터 주세요.',
         train: '천 년을 버틴 건 기본기예요. 자세부터 다시 볼까요.',
-        gift: '발굴 상자가 하나 나왔어요. 조심해서 열어 보세요.',
-        team: '행렬은 순서가 있어요. 공주님 자리를 먼저 정하세요.',
+        team: '공주님께 온 서신이 있어요. 잊지 말고 전해 주세요.',
       },
     },
     {
@@ -148,8 +135,7 @@ export const NPCS: Record<ThemeId, readonly [NpcDef, NpcDef]> = {
       lines: {
         fight: '흙 인형들이 찻잔을 자꾸 넘어뜨려요. 좀 말려 줘요.',
         train: '차 우리는 동안 한 곡만 맞춰 보고 가요.',
-        gift: '단골이 맡기고 간 상자예요. 전해 달라더라고요.',
-        team: '창가 자리는 다섯 명이 나란히 앉아요. 순서 정해요.',
+        team: '다섯 잔 준비해 둘게요. 다 같이 오세요.',
       },
     },
   ],
@@ -159,8 +145,7 @@ export const NPCS: Record<ThemeId, readonly [NpcDef, NpcDef]> = {
       lines: {
         fight: '객석에 안개가 깔렸어. 큐 들어가기 전에 걷어 내.',
         train: '리허설 한 번 더 간다. 동선 틀리면 처음부터야.',
-        gift: '소품 박스 도착했다. 본방 전에 확인해.',
-        team: '센터는 비워 두지 마. 대형 다시 잡아.',
+        team: '다섯이 다 있어야 큐를 준다. 빠진 사람 없나 봐.',
       },
     },
     {
@@ -168,8 +153,7 @@ export const NPCS: Record<ThemeId, readonly [NpcDef, NpcDef]> = {
       lines: {
         fight: '응원봉이 꺼져서 안 보여요. 불 좀 켜 주세요!',
         train: '연습 영상도 다 챙겨 봐요. 오늘도 기다릴게요.',
-        gift: '이거 꼭 전해 주고 싶었어요. 열어 봐 주세요!',
-        team: '다섯 명이 다 보이는 자리가 제일 좋아요.',
+        team: '편지 썼어요. 다섯 명 모두한테요!',
       },
     },
   ],

@@ -12,34 +12,30 @@ export interface ClassDef {
   def: number;
   /** 일반 공격 간격(초) */
   interval: number;
-  /** 추천 열 (0 후열, 1 중열, 2 전열) */
-  preferCol: 0 | 1 | 2;
 }
 
 export const CLASSES: Record<ClassId, ClassDef> = {
   guardian: {
     id: 'guardian', name: '든든형', color: '#6fb7c9', passiveName: '든든한 등',
     passive: '전투 시작과 7초마다 멤버 전체에게 자신의 최대 생명력 14%만큼 보호막을 준다. 받는 피해 15% 감소.',
-    atk: 0.72, hp: 1.55, def: 1.6, interval: 1.6, preferCol: 2,
+    atk: 0.72, hp: 1.55, def: 1.6, interval: 1.6,
   },
   swordsman: {
     id: 'swordsman', name: '맞받아형', color: '#e0d2b8', passiveName: '받아치기',
     passive: '피격 시 30% 확률로 공격력 120% 피해를 되돌려준다.',
-    atk: 1.12, hp: 1.05, def: 1.05, interval: 1.25, preferCol: 1,
+    atk: 1.12, hp: 1.05, def: 1.05, interval: 1.25,
   },
   fighter: {
     id: 'fighter', name: '몰아치기형', color: '#e07a5a', passiveName: '연속 스텝',
     passive: '일반 공격이 3연타로 들어가고, 연타마다 35% 확률로 여운(4초, 최대 5중첩)을 남긴다.',
-    atk: 1.08, hp: 1.1, def: 0.9, interval: 1.4, preferCol: 1,
+    atk: 1.08, hp: 1.1, def: 0.9, interval: 1.4,
   },
   strategist: {
     id: 'strategist', name: '울림형', color: '#b794e6', passiveName: '울려 퍼지는 목소리',
     passive: '일반 공격이 방해꾼 전체에 닿는다. 대상마다 9% 확률로 음소거 2초, 5% 확률로 멈칫 1초.',
-    atk: 1.0, hp: 0.82, def: 0.75, interval: 1.7, preferCol: 0,
+    atk: 1.0, hp: 0.82, def: 0.75, interval: 1.7,
   },
 };
-
-export const CLASS_IDS = Object.keys(CLASSES) as ClassId[];
 
 export const PASSIVE = {
   guardianEvery: 7,

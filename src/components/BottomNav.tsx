@@ -1,4 +1,4 @@
-import { BookOpen, Gift, Lock, Sparkles, TrendingUp, Users, type LucideIcon } from 'lucide-react';
+import { BookOpen, Lock, Sparkles, TrendingUp, Users, type LucideIcon } from 'lucide-react';
 import { FEATURE_MAP, TAB_FEATURE, unlockText, type TabId } from '@/data/features';
 import { stageLabel } from '@/data/stages';
 import { ALERTS } from '@/engine/progress';
@@ -9,9 +9,8 @@ import { useUi } from '@/store/uiStore';
 import { RedDot } from './ui/bits';
 
 const ITEMS: { id: TabId; label: string; icon: LucideIcon }[] = [
-  { id: 'forge', label: '언박싱', icon: Gift },
-  { id: 'party', label: '편성', icon: Users },
   { id: 'growth', label: '연습', icon: TrendingUp },
+  { id: 'members', label: '멤버', icon: Users },
   { id: 'summon', label: '뽑기', icon: Sparkles },
   { id: 'story', label: '이야기', icon: BookOpen },
 ];

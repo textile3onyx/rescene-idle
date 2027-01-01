@@ -1,44 +1,12 @@
-import type { Equip, PartId } from '../data/equipment';
 import type { FeatureId } from '../data/features';
 import type { GrowthId } from '../data/growth';
 import type { Counts, GuideQuest } from '../data/quests';
 import type { UnitMode } from '../lib/format';
 
-export type PresetId = 'stage' | 'boss';
-export const PRESET_IDS: readonly PresetId[] = ['stage', 'boss'];
-export const PRESET_NAME: Record<PresetId, string> = {
-  stage: '스테이지 편성',
-  boss: '보스 편성',
-};
-
-export const SLOT_COUNT = 5;
-
-export interface Preset {
-  /** 출격 자리 1~5의 멤버. 1번은 언제나 원이다. 장비와 강화는 이 자리 번호에 귀속된다. */
-  heroes: (string | null)[];
-  /** 각 자리가 서 있는 칸(0~8). 칸 번호 = 행 * 3 + 열, 열 0 후열 · 1 중열 · 2 전열 */
-  cells: number[];
-  /** 기념품 장착 칸 3개 */
-  relics: (string | null)[];
-}
-
 export interface HeroState {
   star: number;
+  /** 이 멤버 앞으로 쌓인 팬레터 */
   shards: number;
-}
-
-export interface SlotGear {
-  items: Partial<Record<PartId, Equip>>;
-  enhance: Record<PartId, number>;
-}
-
-export interface AutoForge {
-  on: boolean;
-  gradeOn: boolean;
-  grade: number;
-  cpOn: boolean;
-  /** 전투력 비교 기준: 선택한 자리 또는 다섯 자리 전체 */
-  scope: 'slot' | 'all';
 }
 
 export type DamageTextMode = 'all' | 'crit' | 'off';
@@ -63,34 +31,17 @@ export interface SaveState {
   userLevel: number;
   userExp: number;
   gold: number;
-  box: number;
-  stone: number;
-  scroll: number;
-  memory: number;
-  /** 팬덤 레벨업 시간 단축권 */
-  haste: number;
 
   stage: number;
   waves: number;
   autoBoss: boolean;
   speed: 1 | 2 | 3;
 
+  /** 합류한 멤버. 여기 있는 멤버는 모두 무대에 선다 */
   heroes: Record<string, HeroState>;
-  presets: Record<PresetId, Preset>;
-  gear: SlotGear[];
-  selectedSlot: number;
-
-  anvilLevel: number;
-  anvilExp: number;
-  /** 팬덤 레벨업이 끝나는 시각(ms). 0이면 진행 중이 아니다. */
-  anvilEnd: number;
-  boxesOpened: number;
-  pending: Equip | null;
-  autoForge: AutoForge;
-
   growth: Record<GrowthId, number>;
-  tactics: Record<string, number>;
-  relics: Record<string, number>;
+  /** 얻은 기념품 id. 가지고만 있어도 효과가 켜진다 */
+  relics: string[];
 
   /** 이미 뽑은 확정 뽑기 id */
   drawn: string[];
@@ -98,7 +49,7 @@ export interface SaveState {
   costumes: string[];
   wear: Record<string, string>;
 
-  /** 열린 콘텐츠와, 아직 축하 화면을 보지 않은 콘텐츠 */
+  /** 열린 탭과, 아직 축하 화면을 보지 않은 탭 */
   unlocked: FeatureId[];
   celebrate: FeatureId[];
   /** 끝낸 튜토리얼 묶음 */
@@ -108,8 +59,6 @@ export interface SaveState {
 
   /** 확인한 전투력 휘장 단계. -1이면 아직 재지 않았다 */
   cpTier: number;
-  /** 최초 보상을 받은 가장 높은 장 */
-  firsts: { chapter: number };
   /** 소개 카드를 본 가장 높은 장 */
   seenChapter: number;
   /** 엔딩을 봤는지 */

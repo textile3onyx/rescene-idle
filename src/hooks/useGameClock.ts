@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { configureSound, play } from '@/core/sound';
-import { bondLevels, BONDS } from '@/data/bonds';
 import { RELIC_MAP } from '@/data/relics';
 import { cpTierIndex } from '@/data/tiers';
 import { partyOf } from '@/engine/stats';
@@ -10,56 +9,30 @@ import { useUi } from '@/store/uiStore';
 
 const HEARTBEAT = 10_000;
 
-/** 접속 시각 기록, 방치 보상 판정, 팬덤 레벨 승급 완료, 케미·기념품·휘장 알림, 종료 직전 저장을 맡는다. */
+/** 접속 시각 기록, 방치 보상 판정, 기념품·휘장 알림, 종료 직전 저장을 맡는다. */
 export function useGameClock(): void {
   const sound = useGame((s) => s.settings.sound);
   const volume = useGame((s) => s.settings.volume);
 
   useEffect(() => configureSound(sound, volume), [sound, volume]);
 
-  // 팬덤 레벨 승급은 어느 탭에 있든 시간이 되면 끝난다.
+  // 새로 얻은 기념품과 오른 휘장을 알린다. 뽑기 연출 중에는 결과를 흘리지 않게 미룬다.
   useEffect(() => {
-    const check = () => {
-      const level = useGame.getState().finishAnvil();
-      if (level === null) return;
-      play('unlock');
-      useUi.getState().toast(`팬덤 레벨이 Lv.${level}이 되었습니다. 더 높은 등급의 선물이 옵니다.`, 'good');
-    };
-    check();
-    const timer = setInterval(check, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  // 새로 이어진 케미와 새로 얻은 기념품을 알린다. 뽑기 연출 중에는 결과를 흘리지 않게 미룬다.
-  useEffect(() => {
-    let heroes = useGame.getState().heroes;
-    let levels = bondLevels(heroes);
     let relics = useGame.getState().relics;
     const check = () => {
       const s = useGame.getState();
       const ui = useUi.getState();
       if (ui.revealing) return;
-      if (s.heroes !== heroes) {
-        heroes = s.heroes;
-        const now = bondLevels(heroes);
-        BONDS.forEach((b, i) => {
-          const lv = now[i] ?? 0;
-          if (lv <= (levels[i] ?? 0)) return;
-          play('levelup');
-          ui.toast(`케미 '${b.name}' Lv.${lv} 달성`, 'good');
-        });
-        levels = now;
-      }
       if (s.relics !== relics) {
-        for (const id of Object.keys(s.relics)) {
-          if (relics[id]) continue;
+        for (const id of s.relics) {
+          if (relics.includes(id)) continue;
           play('levelup');
           ui.toast(`기념품 '${RELIC_MAP.get(id)?.name ?? ''}' 획득`, 'good');
         }
         relics = s.relics;
       }
       // 휘장은 가장 높이 오른 단계를 지킨다. 첫 판정은 조용히 넘어간다.
-      const tier = cpTierIndex(partyOf(s, 'stage').cp);
+      const tier = cpTierIndex(partyOf(s).cp);
       if (tier > s.cpTier) {
         s.setCpTier(tier);
         if (s.cpTier >= 0) {

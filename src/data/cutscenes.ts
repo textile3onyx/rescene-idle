@@ -12,7 +12,7 @@ export interface SceneSmear {
 }
 
 export interface Cutscene {
-  /** 이명. 도감의 칭호보다 거창하게 부른다 */
+  /** 이명. 멤버 창의 칭호보다 거창하게 부른다 */
   epithet: string;
   /** 등장 대사 한 줄 */
   line: string;

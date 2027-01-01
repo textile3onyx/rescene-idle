@@ -8,9 +8,7 @@ import { PixelIcon } from './PixelIcon';
 import { Num } from './bits';
 
 /** 지금 가진 수. 경험치는 상단 막대가 있고 팬레터는 받는 즉시 멤버에게 가므로 적지 않는다. */
-const HELD: Partial<Record<ItemId, (s: GameState) => number>> = {
-  gold: (s) => s.gold, box: (s) => s.box, stone: (s) => s.stone, scroll: (s) => s.scroll, memory: (s) => s.memory, haste: (s) => s.haste,
-};
+const HELD: Partial<Record<ItemId, (s: GameState) => number>> = { gold: (s) => s.gold };
 
 const PRESSABLE = 'button, a, input, label, [role="button"]';
 /** 손가락으로 누르고 있으면 이만큼 뒤에, 짧게 누르면 뗄 때 뜬다 */
@@ -125,7 +123,7 @@ export function ItemTip() {
     document.documentElement.addEventListener('pointerleave', exit);
     // 탭이나 창이 바뀌면 가리키던 아이콘이 사라진다.
     const unwatch = useUi.subscribe((s, p) => {
-      if (s.tab !== p.tab || s.sheet !== p.sheet) leave();
+      if (s.tab !== p.tab || s.settingsOpen !== p.settingsOpen) leave();
     });
     return () => {
       leave();
@@ -145,7 +143,7 @@ export function ItemTip() {
   return tip && <ItemCard key={tip.id} tip={tip} />;
 }
 
-/** 언박싱 화면의 장비 칸과 창의 틀을 그대로 쓴다: 금테, 아이템 색 칸에 담긴 도트 그림, 명조 이름. */
+/** 금테를 두른 작은 카드: 아이템 색 칸에 담긴 도트 그림과 이름, 설명. */
 function ItemCard({ tip }: { tip: Tip }) {
   const box = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<{ left: number; top: number; tail: number; below: boolean } | null>(null);

@@ -13,7 +13,7 @@ export function partyUnits(party: Party, wear: Readonly<Record<string, string>> 
     name: m.hero.name,
     cls: m.hero.cls,
     element: m.hero.element,
-    cell: m.cell,
+    cell: m.hero.cell,
     star: m.star,
     atk: m.stats.atk,
     hp: m.stats.hp,

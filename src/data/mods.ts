@@ -1,5 +1,5 @@
 /**
- * 모든 성장 요소(장비 옵션·특훈·멤버 효과·기념품·시너지·열 버프)는 같은 키의 합산 표로 환산된다.
+ * 능력치에 붙는 효과(별, 기념품, 유형의 타고난 힘)는 같은 키의 합산 표로 환산된다.
  * 새 효과를 추가할 때는 여기에 키를 더하고 stats.ts 또는 battle.ts에서 한 번만 해석한다.
  */
 export const MOD_KEYS = [
@@ -8,7 +8,7 @@ export const MOD_KEYS = [
   'basicDmg', 'skillDmg', 'counterRate', 'counterDmg', 'dotDmg', 'bossDmg',
   'dmgReduce', 'lifesteal', 'atkSpeed', 'cdr', 'healPower', 'shieldPower', 'statusResist',
   // 파티 단위로 발동하는 트리거
-  'chainChance', 'chainCoef', 'shieldAtk', 'startShield', 'extraHit', 'skillBurn', 'revive', 'judgment',
+  'chainChance', 'chainCoef', 'startShield', 'extraHit', 'skillBurn', 'revive', 'judgment',
 ] as const;
 
 export type ModKey = (typeof MOD_KEYS)[number];
@@ -35,15 +35,12 @@ export const MOD_LABEL: Record<ModKey, string> = {
   statusResist: '상태이상 저항',
   chainChance: '연쇄 스파크 확률',
   chainCoef: '연쇄 스파크 피해',
-  shieldAtk: '보호막 보유 시 공격력',
   startShield: '전투 시작 보호막',
   extraHit: '추가 타격 확률',
   skillBurn: '스킬 열기',
   revive: '부활 횟수',
   judgment: '심판 피해',
 };
-
-export const EMPTY_MODS: Mods = {};
 
 export function addMods(...list: readonly (Mods | null | undefined)[]): Mods {
   const out: Mods = {};
@@ -53,11 +50,5 @@ export function addMods(...list: readonly (Mods | null | undefined)[]): Mods {
       out[key] = (out[key] ?? 0) + (mods[key] ?? 0);
     }
   }
-  return out;
-}
-
-export function scaleMods(mods: Mods, factor: number): Mods {
-  const out: Mods = {};
-  for (const key of Object.keys(mods) as ModKey[]) out[key] = (mods[key] ?? 0) * factor;
   return out;
 }

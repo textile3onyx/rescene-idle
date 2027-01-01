@@ -1,14 +1,11 @@
 import { Check, Lock, MapPin, Trophy } from 'lucide-react';
 import { useState } from 'react';
-import { BONDS, bondState } from '@/data/bonds';
 import { RELICS, TROPHIES } from '@/data/relics';
 import { NPCS } from '@/data/story';
 import { chapterOf, LAST_STAGE, stageLabel, THEMES } from '@/data/stages';
 import { play } from '@/core/sound';
-import { openSheet } from '@/hooks/navigate';
 import { useGame } from '@/store/gameStore';
-import { RelicBadge } from '../relic/RelicSheet';
-import { Button } from '../ui/Button';
+import { RelicBadge } from '../ui/RelicBadge';
 import { Bar } from '../ui/bits';
 
 /** 지금까지 걸어온 장과 앞으로 남은 장. 지난 장의 줄거리는 언제든 다시 읽는다. */
@@ -16,12 +13,10 @@ export function StoryTab() {
   const stage = useGame((s) => s.stage);
   const ended = useGame((s) => s.ended);
   const relics = useGame((s) => s.relics);
-  const heroes = useGame((s) => s.heroes);
   const encore = stage > LAST_STAGE;
   const now = encore ? THEMES.length + 1 : chapterOf(stage);
   const [open, setOpen] = useState(Math.min(now, THEMES.length));
   const cleared = Math.min(LAST_STAGE, stage - 1);
-  const bonds = BONDS.filter((b) => bondState(b, heroes).level > 0).length;
 
   return (
     <div className="scroll-y h-full px-3 pt-2.5 pb-4">
@@ -69,7 +64,7 @@ export function StoryTab() {
                   </p>
                   <ul className="mt-2 space-y-1.5">
                     {souvenirs.map((r) => {
-                      const have = (relics[r.id] ?? 0) > 0;
+                      const have = relics.includes(r.id);
                       const src = TROPHIES[r.id];
                       return (
                         <li key={r.id} className="flex items-center gap-2.5">
@@ -90,8 +85,8 @@ export function StoryTab() {
         })}
       </ol>
 
-      <Button className="mt-3 w-full" onClick={() => openSheet('codex')}>멤버와 케미 보기<span className="text-[13px] text-bone-dim">케미 {bonds}/{BONDS.length}</span></Button>
-      <p className="mt-3 text-center text-xs leading-relaxed break-keep text-bone-mute">
+      <p className="mt-3 text-center text-[13px] break-keep text-bone-dim">기념품 {relics.length}/{RELICS.length}개 · 얻은 기념품의 효과는 저절로 적용됩니다.</p>
+      <p className="mt-2 text-center text-xs leading-relaxed break-keep text-bone-mute">
         팬이 만든 비공식 게임입니다. 줄거리와 대사, 등장하는 사람들은 모두 지어낸 것이고 그림도 새로 그렸습니다.
       </p>
     </div>

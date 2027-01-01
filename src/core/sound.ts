@@ -4,8 +4,8 @@ export type Sfx =
   | 'tap' | 'error' | 'buy' | 'coin' | 'flip'
   // 전투
   | 'hit' | 'slash' | 'crit' | 'skill' | 'thunder' | 'boss' | 'win' | 'lose'
-  // 언박싱·연습
-  | 'hammer' | 'drop' | 'rare' | 'equip' | 'enhance' | 'scrap' | 'level'
+  // 연습
+  | 'level'
   // 해금·각성
   | 'levelup' | 'unlock' | 'oath'
   // 폭주·보스 처치·폭죽·휘장·채팅
@@ -23,7 +23,7 @@ const last = new Map<Sfx, number>();
 
 /** 같은 소리가 너무 촘촘히 겹치지 않게 하는 최소 간격(ms) */
 const GAP: Partial<Record<Sfx, number>> = {
-  hit: 120, slash: 120, crit: 150, skill: 160, thunder: 200, coin: 60, flip: 45, hammer: 70, scrap: 70, enhance: 60, levelup: 800, pop: 250,
+  hit: 120, slash: 120, crit: 150, skill: 160, thunder: 200, coin: 60, flip: 45, levelup: 800, pop: 250,
 };
 
 const level = () => (enabled ? volume * 0.6 : 0);
@@ -165,12 +165,6 @@ const RECIPES: Record<Sfx, () => void> = {
   lose: () => chord([392, 349, 294, 220], 0.17, 0.44, 0.13),
 
   // 깡! 방망이가 닿는 순간의 짧은 파열음 뒤로 쇳소리가 남는다.
-  hammer: () => { noise(0.03, 4200, { filter: 'highpass', gain: 0.34 }); tone(190, 0.07, { to: 90, gain: 0.22 }); clang(1080 + Math.random() * 90, 0.42, 0.2); },
-  drop: () => { tone(420, 0.1, { to: 640, gain: 0.13 }); noise(0.05, 1500, { gain: 0.08 }); },
-  rare: () => chord([523, 659, 880], 0.06, 0.3, 0.14),
-  equip: () => { noise(0.06, 2400, { filter: 'bandpass', gain: 0.16 }); clang(620, 0.2, 0.14, 0.04); },
-  enhance: () => { clang(1500, 0.2, 0.14); tone(720, 0.16, { to: 1180, gain: 0.09, delay: 0.05 }); },
-  scrap: () => { noise(0.14, 2600, { to: 700, gain: 0.2 }); clang(480, 0.1, 0.06); },
   level: () => chord([523, 784], 0.055, 0.16, 0.12),
 
   levelup: () => { chord([392, 523, 659, 784], 0.075, 0.26, 0.13); brass(1046, 0.42, 0.14, 0.3); },

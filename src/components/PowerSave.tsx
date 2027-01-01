@@ -19,11 +19,11 @@ function Body() {
   const awake = useWakeLock();
   const now = useNow(true);
   const [start] = useState(() => {
-    const { counters } = useGame.getState();
-    return { at: Date.now(), gold: counters.earnGold ?? 0, box: counters.earnBox ?? 0, kill: counters.kill ?? 0 };
+    const { gold, counters } = useGame.getState();
+    return { at: Date.now(), gold, kill: counters.kill ?? 0 };
   });
-  const gold = useGame((s) => (s.counters.earnGold ?? 0) - start.gold);
-  const box = useGame((s) => (s.counters.earnBox ?? 0) - start.box);
+  // 덮여 있는 동안에는 하트를 쓸 수 없으니 늘어난 만큼이 곧 모은 양이다.
+  const gold = useGame((s) => Math.max(0, s.gold - start.gold));
   const stage = useGame((s) => s.stage);
   const waves = useGame((s) => s.waves);
   const kills = useGame((s) => s.counters.kill ?? 0);
@@ -40,7 +40,6 @@ function Body() {
       <dl className="w-full max-w-[280px] space-y-3 text-[15px]">
         <div className="flex justify-between"><dt>스테이지</dt><dd className="font-bold text-bone-dim">{stageLabel(stage)} · {waves >= need ? BOSS_TIER[bossTier(stage)].name : `무리 ${waves}/${need}`}</dd></div>
         <div className="flex justify-between"><dt className="flex items-center gap-2"><GameIcon name="gold" size={16} />모은 하트</dt><dd className="font-bold text-bone-dim">{f(gold)}</dd></div>
-        <div className="flex justify-between"><dt className="flex items-center gap-2"><GameIcon name="box" size={16} />받은 선물 상자</dt><dd className="font-bold text-bone-dim">{box.toLocaleString('en-US')}</dd></div>
         <div className="flex justify-between"><dt>물리친 방해꾼</dt><dd className="font-bold text-bone-dim">{(kills - start.kill).toLocaleString('en-US')}</dd></div>
       </dl>
       <DragToUnlock onUnlock={() => useUi.setState({ powerSave: false })} />

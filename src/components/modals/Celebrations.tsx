@@ -1,18 +1,15 @@
-import { Lock, LockOpen } from 'lucide-react';
+import { LockOpen } from 'lucide-react';
 import { useEffect } from 'react';
-import { FEATURE_MAP, isSlotFeature, openSlots, SLOT_FEATURES, unlockText, type FeatureDef } from '@/data/features';
+import { FEATURE_MAP, unlockText } from '@/data/features';
 import { DRAWS } from '@/data/draws';
-import { SLOT_COUNT } from '@/store/types';
 import { ENDING, NPCS } from '@/data/story';
 import { chapterOf, stageLabel, STAGES_PER_CHAPTER, THEMES } from '@/data/stages';
 import { storyCard } from '@/engine/progress';
 import { play } from '@/core/sound';
-import { openTab } from '@/hooks/navigate';
 import { useGame } from '@/store/gameStore';
 import { useUi } from '@/store/uiStore';
 import { Button } from '../ui/Button';
 import { Confetti } from '../ui/Confetti';
-import { HeroPortrait } from '../ui/HeroPortrait';
 import { RewardTiles } from '../ui/rewardView';
 import { Popup } from '../ui/Sheet';
 
@@ -27,7 +24,6 @@ export function UnlockPopup() {
     if (show) play('unlock');
   }, [show, id]);
   if (!def || !show) return null;
-  if (isSlotFeature(def.id)) return <SlotPopup key={def.id} def={def} onClose={close} />;
   return (
     <Popup key={def.id} label={`${def.name} 해금`} onClose={close}>
       <span className="mx-auto grid size-20 animate-unlock place-items-center rounded-full bg-linear-to-b from-[#ffcf7a] to-ember-deep text-[#2a1408] shadow-[0_0_34px_rgba(255,140,60,0.65)]">
@@ -94,43 +90,6 @@ export function StoryCard() {
         </p>
       )}
       <Button size="lg" variant="primary" className="mt-5 w-full" onClick={seeChapter}>시작</Button>
-    </Popup>
-  );
-}
-
-/** 출격 자리가 하나 늘어나는 순간. 다섯 자리 중 새로 열린 칸의 자물쇠가 풀린다. */
-function SlotPopup({ def, onClose }: { def: FeatureDef; onClose: () => void }) {
-  const slot = SLOT_FEATURES.indexOf(def.id) + 1;
-  const heroes = useGame((s) => s.presets.stage.heroes);
-  const open = useGame((s) => openSlots(s.unlocked));
-  const bench = useGame((s) => Object.keys(s.heroes).length > s.presets.stage.heroes.filter(Boolean).length);
-  return (
-    <Popup label={def.name + ' 개방'} onClose={onClose} glow="#ffcf7a">
-      <p className="text-[13px] font-bold text-ember">스테이지 {stageLabel(def.stage)} 클리어</p>
-      <p className="mt-1 font-display text-[26px] leading-tight font-extrabold">{slot + 1}번 출격 자리 개방</p>
-      <div className="mt-5 flex justify-center gap-1.5" aria-hidden="true">
-        {Array.from({ length: SLOT_COUNT }, (_, i) => {
-          const id = heroes[i];
-          if (i === slot)
-            return (
-              <span key={i} className="relative grid size-[58px] shrink-0 animate-slot place-items-center rounded-xl bg-linear-to-b from-[#ffdf9a] to-ember-deep text-[#2a1408] shadow-[0_0_30px_rgba(255,170,80,0.8)]">
-                <LockOpen size={26} strokeWidth={2.4} />
-                <span className="absolute -inset-3 rounded-2xl" style={{ background: 'radial-gradient(circle, #ffdf9a, transparent 65%)', animation: 'flare 0.9s 0.35s ease-out both' }} />
-              </span>
-            );
-          if (i < open && id) return <HeroPortrait key={i} id={id} className="mt-1.5 size-[46px]" />;
-          return (
-            <span key={i} className="mt-1.5 grid size-[46px] shrink-0 place-items-center rounded-[10px] bg-soot-950 text-bone-mute">
-              {i < open ? <span className="font-display text-base font-extrabold">{i + 1}</span> : <Lock size={16} />}
-            </span>
-          );
-        })}
-      </div>
-      <p className="mt-5 text-sm break-keep text-bone-dim">{def.desc}</p>
-      <div className="mt-5 flex gap-2">
-        <Button size="lg" variant={bench ? 'secondary' : 'primary'} className="flex-1" onClick={onClose}>확인</Button>
-        {bench && <Button size="lg" variant="primary" className="flex-1" onClick={() => { onClose(); openTab('party'); }}>편성하기</Button>}
-      </div>
     </Popup>
   );
 }

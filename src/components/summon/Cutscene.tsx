@@ -100,7 +100,7 @@ export function CutsceneScreen({ id, onEnd, hold = false }: { id: string; onEnd:
   );
 }
 
-/** 도감에서 여는 다시보기. 다른 창 위를 덮는다. */
+/** 멤버 창에서 여는 다시보기. 다른 창 위를 덮는다. */
 export function CutsceneReplay({ id, onClose }: { id: string; onClose: () => void }) {
   const { panel } = useDialog(onClose, true);
   const root = document.getElementById('overlay-root');

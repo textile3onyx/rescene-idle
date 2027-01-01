@@ -49,12 +49,12 @@ export interface DrawDef {
 }
 
 export const DRAWS: readonly DrawDef[] = [
-  { id: 'minami', stage: 25, name: '반짝이 폭풍의 주인공', desc: '거대 파우치가 열리자 그 안에서 누군가 걸어 나온다.', heroes: ['minami'], costumes: [], reward: { box: 10, letter: 10 } },
-  { id: 'zena', stage: 35, name: '말로는 못 이기는 막내', desc: '오타 뭉치가 흩어진 자리에 속사포가 남았다.', heroes: ['zena'], costumes: [], reward: { box: 10, letter: 10 } },
-  { id: 'geoje', stage: 40, name: '거제로 가는 짐 가방', desc: '고향에 가려면 옷부터 갈아입어야 한다.', heroes: [], costumes: ['woni:geoje', 'minami:geoje'], reward: { box: 15, letter: 20, haste: 2 } },
-  { id: 'duo', stage: 55, name: '대기실의 두 사람', desc: '자판기를 고치던 둘이 드디어 이름을 말한다.', heroes: ['liv', 'may'], costumes: [], reward: { box: 15, letter: 20 } },
-  { id: 'silla', stage: 60, name: '천년 고도의 초대장', desc: '경주의 밤이 공주님을 부른다.', heroes: [], costumes: ['zena:silla'], reward: { box: 15, letter: 20, memory: 10 } },
-  { id: 'stage', stage: 70, name: '다섯 벌의 무대 의상', desc: '막이 열리는 날에 입을 옷이 도착했다.', heroes: [], costumes: ['woni:stage', 'minami:stage', 'zena:stage', 'liv:stage', 'may:stage'], reward: { box: 20, letter: 30, memory: 20 } },
+  { id: 'minami', stage: 25, name: '반짝이 폭풍의 주인공', desc: '거대 파우치가 열리자 그 안에서 누군가 걸어 나온다.', heroes: ['minami'], costumes: [], reward: { kills: 60, letter: 10 } },
+  { id: 'zena', stage: 35, name: '말로는 못 이기는 막내', desc: '오타 뭉치가 흩어진 자리에 속사포가 남았다.', heroes: ['zena'], costumes: [], reward: { kills: 60, letter: 10 } },
+  { id: 'geoje', stage: 40, name: '거제로 가는 짐 가방', desc: '고향에 가려면 옷부터 갈아입어야 한다.', heroes: [], costumes: ['woni:geoje', 'minami:geoje'], reward: { kills: 80, letter: 20 } },
+  { id: 'duo', stage: 55, name: '대기실의 두 사람', desc: '자판기를 고치던 둘이 드디어 이름을 말한다.', heroes: ['liv', 'may'], costumes: [], reward: { kills: 100, letter: 20 } },
+  { id: 'silla', stage: 60, name: '천년 고도의 초대장', desc: '경주의 밤이 공주님을 부른다.', heroes: [], costumes: ['zena:silla'], reward: { kills: 100, letter: 20 } },
+  { id: 'stage', stage: 70, name: '다섯 벌의 무대 의상', desc: '막이 열리는 날에 입을 옷이 도착했다.', heroes: [], costumes: ['woni:stage', 'minami:stage', 'zena:stage', 'liv:stage', 'may:stage'], reward: { kills: 150, letter: 30 } },
 ];
 
 export const DRAW_MAP: ReadonlyMap<string, DrawDef> = new Map(DRAWS.map((d) => [d.id, d]));
@@ -63,5 +63,8 @@ export const DRAW_MAP: ReadonlyMap<string, DrawDef> = new Map(DRAWS.map((d) => [
 export function availableDraws(cleared: number, drawn: readonly string[]): DrawDef[] {
   return DRAWS.filter((d) => d.stage <= cleared && !drawn.includes(d.id));
 }
+
+/** 이 멤버가 들어 있는 뽑기 */
+export const drawOf = (hero: string): DrawDef | undefined => DRAWS.find((d) => d.heroes.includes(hero));
 
 export const drawCondition = (d: DrawDef): string => `${stageLabel(d.stage)} 클리어`;

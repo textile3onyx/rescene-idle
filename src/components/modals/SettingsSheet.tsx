@@ -11,11 +11,9 @@ import { GameIcon, type CurrencyIcon } from '../ui/GameIcon';
 import { Sheet } from '../ui/Sheet';
 import { Segmented, Toggle } from '../ui/bits';
 
-type Cheat = 'box' | 'gold' | 'misc' | 'letter' | 'chapter';
+type Cheat = 'gold' | 'letter' | 'chapter';
 const CHEATS: { kind: Cheat; icon: CurrencyIcon; label: string; done: string }[] = [
-  { kind: 'box', icon: 'box', label: '선물 상자 +500', done: '선물 상자 500개를 받았습니다.' },
   { kind: 'gold', icon: 'gold', label: '하트 대량 획득', done: '하트를 잔뜩 받았습니다.' },
-  { kind: 'misc', icon: 'scroll', label: '노트·큐빅·필름·단축권', done: '연습 노트, 큐빅, 추억 필름, 시간 단축권을 받았습니다.' },
   { kind: 'letter', icon: 'letter', label: '팬레터 +200', done: '합류한 멤버 모두에게 팬레터 200통이 왔습니다.' },
   { kind: 'chapter', icon: 'exp', label: '다음 장으로 건너뛰기', done: '다음 장의 첫 스테이지로 넘어갔습니다.' },
 ];
@@ -26,7 +24,7 @@ export function SettingsSheet() {
   const cheat = useGame((s) => s.cheat);
   const toast = useUi((s) => s.toast);
   const [arming, setArming] = useState<'wipe' | 'restart' | null>(null);
-  const close = () => useUi.setState({ sheet: null });
+  const close = () => useUi.setState({ settingsOpen: false });
 
   useEffect(() => {
     if (!arming) return;
@@ -96,7 +94,7 @@ export function SettingsSheet() {
           onChange={(damageText) => set({ damageText })}
           options={[{ value: 'all', label: '전체' }, { value: 'crit', label: '치명타만' }, { value: 'off', label: 'OFF' }]}
         />
-        <Button className="mb-1.5 w-full" onClick={() => useUi.setState({ sheet: null, powerSave: true })}><Moon size={16} aria-hidden="true" />절전 모드 켜기</Button>
+        <Button className="mb-1.5 w-full" onClick={() => useUi.setState({ settingsOpen: false, powerSave: true })}><Moon size={16} aria-hidden="true" />절전 모드 켜기</Button>
       </div>
 
       <section className="mt-5">
@@ -130,7 +128,7 @@ export function SettingsSheet() {
             if (arming !== 'restart') return setArming('restart');
             cheat('restart');
             battleController.restart();
-            useUi.setState({ sheet: null, tab: 'forge', growthView: 'gold', anvilOpen: false, enhanceOpen: false, gained: null });
+            useUi.setState({ settingsOpen: false, tab: 'growth', gained: null });
           }}
         >
           {arming === 'restart' ? '한 번 더 누르면 첫 영상 전으로 돌아갑니다' : '처음부터 다시 시작'}

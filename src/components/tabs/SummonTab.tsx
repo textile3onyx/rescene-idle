@@ -1,8 +1,7 @@
-import { BookHeart, Check, Lock, Sparkles } from 'lucide-react';
+import { Check, Lock, Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { COSTUME_MAP, drawCondition, DRAWS, type DrawDef } from '@/data/draws';
 import { getHero } from '@/data/heroes';
-import { openSheet } from '@/hooks/navigate';
 import { play } from '@/core/sound';
 import { useGame, type DrawResult } from '@/store/gameStore';
 import { useUi } from '@/store/uiStore';
@@ -69,10 +68,7 @@ export function SummonTab() {
       <div className="shrink-0 px-3 pt-2.5">
         <p className="font-display text-lg font-bold">확정 뽑기</p>
         <p className="mt-0.5 text-[13px] break-keep text-bone-dim">확률이 없습니다. 적힌 멤버와 의상이 그대로 나오고, 아무것도 들지 않습니다.</p>
-        <div className="mt-1 flex items-center justify-between">
-          <button type="button" onClick={() => { play('tap'); openSheet('codex'); }} className="flex min-h-9 items-center gap-1.5 rounded-lg pr-3 pl-1 text-[13px] font-bold text-bone hover:bg-soot-800">
-            <BookHeart size={17} className="text-ember" aria-hidden="true" />멤버와 케미
-          </button>
+        <div className="mt-1 flex items-center justify-end">
           <span className="flex items-center gap-2 text-[13px] font-semibold text-bone-dim">
             연출 건너뛰기
             <Toggle on={skip} onChange={(on) => setSettings({ skipSummon: on })} label="연출 건너뛰기" />

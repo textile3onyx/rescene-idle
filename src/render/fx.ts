@@ -126,7 +126,7 @@ export function drawSmear(ctx: Ctx, s: Smear): void {
 }
 
 // ── 재화 자석 ───────────────────────────────────────────────
-export type LootKind = 'gold' | 'gem' | 'box' | 'shard';
+export type LootKind = 'gold' | 'letter';
 
 export interface Loot {
   on: boolean;
@@ -181,12 +181,10 @@ export function moveLoot(l: Loot, dt: number, tx: number, ty: number): boolean {
 }
 
 const LOOT_PAL: Palette = {
-  G: '#FFC940', L: '#FFF0A8', D: '#A67914', K: '#5a3a08', W: '#FFFDF7',
-  R: '#F42C56', P: '#FF9DB4', C: '#8C1238', J: '#2CE6D8', j: '#0E7C86', I: '#C8FFF8',
-  B: '#7a8fe0', b: '#4a5aa8', F: '#aab8f4',
+  W: '#FFFDF7', R: '#F42C56', P: '#FF9DB4', C: '#8C1238', E: '#FFE9EF', e: '#E7A9BB', k: '#8a4a60',
 };
 
-/** 하트, 보석, 조각, 선물 상자 */
+/** 하트와 팬레터(하트 봉인이 붙은 봉투) */
 const LOOT_ART: Record<LootKind, readonly (readonly string[])[]> = {
   gold: [
     ['.P.P.', 'PWRRC', 'RRRRC', '.RRC.', '..C..'],
@@ -194,16 +192,9 @@ const LOOT_ART: Record<LootKind, readonly (readonly string[])[]> = {
     ['..P..', '..R..', '..R..', '..R..', '..C..'],
     ['..PP.', '.PRC.', '.RRC.', '..RC.', '..C..'],
   ],
-  gem: [
-    ['.PRR.', 'PWRRC', 'RRRRC', 'RRRCC', '.CCC.'],
-    ['.PPR.', 'PRWRC', 'RRRRC', 'RRRCC', '.CCC.'],
-  ],
-  shard: [
-    ['..I.', '.IJ.', 'IJJj', 'IJJj', 'JJjj', '.jj.'],
-    ['..J.', '.WJ.', 'IWJj', 'JIJj', 'JJjj', '.jj.'],
-  ],
-  box: [
-    ['..G...G..', '...GGG...', 'FFFFGBBBb', 'FBBBGBBBb', '.FBBGBBb.', '.FBBGBBb.', '.FBBGBBb.', '.bbbbbbb.'],
+  letter: [
+    ['kkkkkkk', 'keEEEek', 'kEeEeEk', 'kEERREk', 'kEEEEEk', 'kkkkkkk'],
+    ['.kkkkk.', '.keEek.', '.kERRk.', '.kEEEk.', '.kkkkk.'],
   ],
 };
 
@@ -216,7 +207,7 @@ function lootFrames(kind: LootKind): HTMLCanvasElement[] {
   return made;
 }
 
-const TAIL: Record<LootKind, string> = { gold: '#FF7A9A', gem: '#F42C56', shard: '#2CE6D8', box: '#8FA4F0' };
+const TAIL: Record<LootKind, string> = { gold: '#FF7A9A', letter: '#FFE9EF' };
 
 export function drawLoot(ctx: Ctx, l: Loot): void {
   const all = lootFrames(l.kind);

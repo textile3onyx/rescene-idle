@@ -565,8 +565,8 @@ export function lanternArt(sway: 0 | 1 | 2): HTMLCanvasElement {
   return bakePixelSprite(`lantern:${sway}`, [...rows], { T: '#7a4c2a', G: '#D4A24C', R: '#C8301C', F: '#FF5722', Y: '#FFB347', W: '#FFF6CC', J: '#1FA89E' });
 }
 
-// ── 진형 타일 ───────────────────────────────────────────────
-/** 열마다 새긴 무늬: 후열 반짝임, 중열 하트, 전열 방패 */
+// ── 발판 ───────────────────────────────────────────────────
+/** 열마다 다르게 새긴 장식 무늬. 규칙과는 상관없다 */
 const MARKS: Record<0 | 1 | 2, { rows: Rows; color: string }> = {
   0: { rows: ['X.X.X', '.XXX.', 'X.X.X'], color: '#FF7A3A' },
   1: { rows: ['.X.X.', 'XXXXX', '..X..'], color: '#FFC940' },

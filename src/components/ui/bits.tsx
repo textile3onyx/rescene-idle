@@ -1,7 +1,7 @@
 import { Star } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { STAR_COLORS, STARS_PER_COLOR, starColor, starIndex } from '@/data/stars';
-import { formatNumber, formatPercent } from '@/lib/format';
+import { formatNumber } from '@/lib/format';
 import { useGame } from '@/store/gameStore';
 
 /** 표기 단위 설정을 구독하는 숫자 포맷터 */
@@ -13,21 +13,6 @@ export function useFormat(): (n: number) => string {
 export function Num({ value }: { value: number }) {
   const f = useFormat();
   return <>{f(value)}</>;
-}
-
-/** 증가는 초록 ▲, 감소는 빨강 ▼. 색만으로 구분하지 않도록 기호를 함께 쓴다. */
-export function Delta({ value, percent, className = '' }: { value: number; percent?: boolean; className?: string }) {
-  const f = useFormat();
-  const size = Math.abs(value);
-  if (percent ? size < 0.00005 : size < 0.5) return <span className={`text-bone-mute ${className}`}>-</span>;
-  const up = value > 0;
-  return (
-    <span className={`font-bold whitespace-nowrap ${up ? 'text-patina' : 'text-blood'} ${className}`}>
-      <span aria-hidden="true">{up ? '▲' : '▼'}</span>
-      <span className="sr-only">{up ? '증가 ' : '감소 '}</span>
-      {percent ? formatPercent(size) : f(size)}
-    </span>
-  );
 }
 
 export function Bar({ value, color, className = 'h-2', label }: { value: number; color: string; className?: string; label?: string }) {

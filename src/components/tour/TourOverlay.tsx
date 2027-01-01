@@ -38,10 +38,6 @@ function satisfied(until: TourUntil): boolean {
       return s.guide.index >= until.index;
     case 'growth':
       return s.growth.atk >= until.level;
-    case 'boxOpened':
-      return s.boxesOpened > 0;
-    case 'pendingDone':
-      return s.pending === null;
     case 'drawn':
       return s.drawn.length > 0;
     case 'revealClosed':

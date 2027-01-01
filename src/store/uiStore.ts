@@ -1,14 +1,10 @@
 import { create } from 'zustand';
 import type { TabId } from '../data/features';
 import type { Reward } from '../data/rewards';
-import type { MeterRow } from '../engine/meter';
 
 export type { TabId };
 
 export type BattleMode = 'stage' | 'boss';
-
-/** 화면 전체에서 여는 팝업. 한 번에 하나만 뜬다. */
-export type SheetId = 'settings' | 'codex';
 
 /** 전투 화면의 진행 상황. 저장하지 않는다. */
 export interface Hud {
@@ -34,28 +30,19 @@ export interface OfflineReward {
   seconds: number;
   gold: number;
   exp: number;
-  box: number;
-  scroll: number;
-  stone: number;
 }
 
-export interface UiState {
+interface UiState {
   tab: TabId;
   hud: Hud;
   toasts: Toast[];
   offline: OfflineReward | null;
-  sheet: SheetId | null;
+  settingsOpen: boolean;
   /** 방금 받은 보상 묶음 */
   gained: { id: number; title: string; reward: Reward } | null;
-  growthView: 'gold' | 'tactic';
-  anvilOpen: boolean;
-  /** 언박싱 탭의 자리 강화 창 */
-  enhanceOpen: boolean;
   powerSave: boolean;
   /** 전투 화면의 접이식 옵션이 펼쳐져 있는지 */
   optionsOpen: boolean;
-  meterOn: boolean;
-  meter: MeterRow[];
   /** 방금 승격한 전투력 휘장 번호 */
   tierUp: number | null;
   /** 지금 화면을 짚고 있는 튜토리얼이 있는지 */
@@ -71,19 +58,14 @@ export interface UiState {
 let toastId = 0;
 
 export const useUi = create<UiState>()((set) => ({
-  tab: 'forge',
+  tab: 'growth',
   hud: { mode: 'stage', title: '', timeLeft: 0, timeLimit: 0, foeHp: 1, foeName: '', turn: 0, fever: 0, raging: false },
   toasts: [],
   offline: null,
-  sheet: null,
+  settingsOpen: false,
   gained: null,
-  growthView: 'gold',
-  anvilOpen: false,
-  enhanceOpen: false,
   powerSave: false,
   optionsOpen: false,
-  meterOn: false,
-  meter: [],
   tierUp: null,
   touring: false,
   revealing: false,

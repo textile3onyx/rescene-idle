@@ -34,7 +34,7 @@ export function Toasts() {
 
 /** 총 전투력이 바뀔 때마다 상단 전투력 옆에 증감을 띄운다. 짧은 시간의 연속 변화는 하나로 합친다. */
 export function CpToast() {
-  const cp = useGame((s) => partyOf(s, 'stage').cp);
+  const cp = useGame((s) => partyOf(s).cp);
   const format = useFormat();
   const hold = useUi((s) => s.revealing); // 소환 결과를 미리 흘리지 않는다
   const shown = useRef(cp);

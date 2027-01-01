@@ -24,9 +24,6 @@ function OfflineBody({ reward }: { reward: OfflineReward }) {
   const items: { icon: CurrencyIcon; label: string; value: number }[] = [
     { icon: 'gold', label: '하트', value: reward.gold },
     { icon: 'exp', label: '경험치', value: reward.exp },
-    { icon: 'box', label: '선물 상자', value: reward.box },
-    { icon: 'scroll', label: '연습 노트', value: reward.scroll },
-    { icon: 'stone', label: '큐빅', value: reward.stone },
   ];
   const max = OFFLINE.maxSeconds;
   return (
@@ -36,7 +33,7 @@ function OfflineBody({ reward }: { reward: OfflineReward }) {
       </p>
       <Bar className="mt-2 h-2.5" value={reward.seconds / max} color="#ff5722" label="방치 시간" />
       <p className="mt-1 text-right text-xs text-bone-mute">{reward.seconds >= max ? '보관함이 가득 찼습니다' : `최대 ${max / 3600}시간`}</p>
-      <ul className="mt-3 grid grid-cols-3 gap-2">
+      <ul className="mt-3 grid grid-cols-2 gap-2">
         {items.filter((i) => i.value > 0).map((i, n) => (
           <li key={i.icon} className="flex animate-pop flex-col items-center gap-1 oriental-card px-1 py-3" style={{ animationDelay: `${n * 50}ms`, animationFillMode: 'backwards' }}>
             <GameIcon name={i.icon} size={32} />

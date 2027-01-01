@@ -1,11 +1,11 @@
 import { PASSIVE, type ClassId } from '../data/classes';
-import { elementMultiplier, type ElementId } from '../data/elements';
+import type { ElementId } from '../data/elements';
 import { FEVER } from '../data/fever';
 import type { SkillDef, SkillEffect, SkillVfx, StatusKind } from '../data/heroes';
 import type { MonsterShape } from '../data/monsters';
 import type { ModKey, Mods } from '../data/mods';
 import { pick, pickWeighted, safe, shuffle, type Rng } from '../lib/math';
-import { columnDef, rowOf } from './formation';
+import { aggroOf, rowOf } from './formation';
 import { capped } from './stats';
 
 /** 전투 논리 틱(초). 렌더링 프레임과 무관하게 항상 이 간격으로 진행한다. */
@@ -274,7 +274,7 @@ export function applyStatus(b: Battle, dst: Unit, src: Unit, e: SkillEffect, sta
   const dur = CONTROL.has(e.kind) && dst.init.boss ? e.dur * 0.5 : e.dur;
   // 지속 피해는 건 사람의 공격력으로 고정해 초당 피해량을 저장한다.
   const dot = e.kind === 'bleed' || e.kind === 'burn';
-  const val = dot ? safe(attackOf(b, src) * (e.val ?? 0.1) * (1 + (src.init.mods.dotDmg ?? 0))) : (e.val ?? 0);
+  const val = dot ? safe(attackOf(src) * (e.val ?? 0.1) * (1 + (src.init.mods.dotDmg ?? 0))) : (e.val ?? 0);
   const same = dst.statuses.find((s) => s.kind === e.kind);
   if (same) {
     same.left = Math.max(same.left, dur);
@@ -290,12 +290,9 @@ export function applyStatus(b: Battle, dst: Unit, src: Unit, e: SkillEffect, sta
   }
 }
 
-/** 강화와 보호막 효과까지 반영한 현재 공격력 */
-function attackOf(b: Battle, u: Unit): number {
-  const tm = team(b, u.side);
-  let mult = 1 + statusSum(u, 'atkUp') - Math.min(0.6, statusSum(u, 'atkDown'));
-  if (u.shield > 0) mult += tm.shieldAtk ?? 0;
-  return safe(u.init.atk * mult);
+/** 강화와 약화까지 반영한 현재 공격력 */
+function attackOf(u: Unit): number {
+  return safe(u.init.atk * (1 + statusSum(u, 'atkUp') - Math.min(0.6, statusSum(u, 'atkDown'))));
 }
 
 /** 피해 한 번. 실제로 들어간 피해량을 돌려준다. */
@@ -308,7 +305,7 @@ function dealDamage(b: Battle, src: Unit, dst: Unit, coef: number, kind: DamageK
     if (dst.shield <= 0) b.events.push({ t: 'text', dst: dst.uid, text: '보호막 파괴', tone: 'break' });
   }
 
-  const atk = attackOf(b, src);
+  const atk = attackOf(src);
   let mult = coef;
   if (kind === 'basic') mult *= 1 + (sm.basicDmg ?? 0);
   else if (kind === 'skill') mult *= 1 + (sm.skillDmg ?? 0);
@@ -316,7 +313,6 @@ function dealDamage(b: Battle, src: Unit, dst: Unit, coef: number, kind: DamageK
   if (dst.init.boss) mult *= 1 + (sm.bossDmg ?? 0);
   if (skill?.execute && dst.hp / dst.maxHp <= skill.execute.under) mult *= 1 + skill.execute.bonus;
   mult *= 1 + Math.min(0.6, statusSum(dst, 'mark'));
-  mult *= elementMultiplier(src.init.element, dst.init.element);
   mult *= 1 - capped(dst.init.mods, 'dmgReduce');
 
   const def = Math.max(0, dst.init.def * (1 + statusSum(dst, 'defUp') - Math.min(0.8, statusSum(dst, 'defDown'))));
@@ -428,7 +424,7 @@ function tryCounter(b: Battle, attacker: Unit, victim: Unit): void {
 function chooseByAggro(b: Battle, all: Unit[]): Unit {
   const taunting = all.filter((f) => hasStatus(f, 'taunt'));
   const foes = taunting.length > 0 ? taunting : all;
-  const i = pickWeighted(foes.map((f) => columnDef(f.init.cell).aggro), b.rng);
+  const i = pickWeighted(foes.map((f) => aggroOf(f.init.cell)), b.rng);
   return foes[i] ?? (foes[0] as Unit);
 }
 
@@ -716,10 +712,9 @@ export function stepBattle(b: Battle, dt = TICK): void {
 }
 
 /**
- * 전투 도중 성장·편성이 바뀌면 아군에 바로 반영한다. 체력 비율은 유지한다.
- * swap이 false면 새 영웅을 들이지 않고 능력치만 고친다(보스전 도중 교체로 회복하는 것을 막는다).
+ * 전투 도중 바뀐 능력치와 의상을 반영한다. 생명력은 비율을 지키고, 그사이 합류한 멤버는 바로 무대에 세운다.
  */
-export function syncAllies(b: Battle, inits: readonly UnitInit[], swap: boolean): void {
+export function syncAllies(b: Battle, inits: readonly UnitInit[]): void {
   const old = b.units.filter((u) => u.side === 0);
   const foes = b.units.filter((u) => u.side === 1);
   for (const u of old) {
@@ -731,7 +726,6 @@ export function syncAllies(b: Battle, inits: readonly UnitInit[], swap: boolean)
     u.hp = u.alive ? Math.max(1, u.maxHp * ratio) : 0;
     u.skillCd = init.skill ? Math.max(1.5, init.skill.cd * (1 - capped(init.mods, 'cdr'))) : 0;
   }
-  if (!swap) return;
   const next = inits.map((init) => old.find((u) => u.init.key === init.key) ?? makeUnit(b, init, 0));
   b.units = [...next, ...foes];
 }

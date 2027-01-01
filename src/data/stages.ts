@@ -104,25 +104,28 @@ export function bossTier(stage: number): BossTier {
 export const BOSS_TIER: Record<BossTier, { name: string; hp: number; atk: number; time: number; size: number }> = {
   normal: { name: '보스', hp: 1, atk: 1, time: 40, size: 1.9 },
   mid: { name: '중보스', hp: 3, atk: 2, time: 45, size: 2.15 },
-  chapter: { name: '챕터 보스', hp: 6, atk: 2.7, time: 40, size: 2.5 },
+  chapter: { name: '챕터 보스', hp: 8, atk: 3, time: 40, size: 2.5 },
 };
 
 /**
- * 적 능력치 = 기준값 × early^(min(s, knee)-1) × late^(max(0, s-knee)) × 합류 배율.
- * 첫 장은 가파르게 올라 연습과 언박싱을 배우게 하고, 그 뒤로는 장비가 따라갈 수 있는 기울기로 눕는다.
- * 합류 배율(crowd)은 멤버가 합류한 다음 스테이지부터 생명과 공격에 누적으로 곱한다. 편성이 늘어도 벽이 사라지지 않게 하려는 것이다.
+ * 적 능력치 = 기준값 × early^(min(s, knee)-1) × late^(max(0, s-knee)) × 단계 배율.
+ * 첫 장은 가파르게 올라 연습을 배우게 하고, 그 뒤로는 연습이 따라갈 수 있는 기울기로 눕는다.
+ * 단계 배율(steps)은 그 스테이지부터 생명과 공격에 누적으로 곱한다. 둘째 장과 다섯째 장의 중간, 그리고 멤버가 합류한 다음 스테이지에 둔다.
+ * 인원이 늘어도 챕터 보스마다 벽이 남게 하려는 것이다.
  * 보스는 여기에 일반 보스 배율(bossHp·bossAtk)과 BOSS_TIER를 곱한다. 5·10스테이지마다 벽이 생긴다.
  */
 export const ENEMY = {
   knee: 10,
-  hp: { base: 40, early: 1.37, late: 1.13 },
-  atk: { base: 10, early: 1.27, late: 1.1 },
+  hp: { base: 40, early: 1.37, late: 1.1 },
+  atk: { base: 10, early: 1.27, late: 1.075 },
   def: { base: 2, early: 1.24, late: 1.1 },
-  crowd: [
+  steps: [
+    { from: 11, hp: 1.7, atk: 1.3 },
     { from: 26, hp: 1.3, atk: 1.1 },
     { from: 36, hp: 1.3, atk: 1.1 },
-    { from: 56, hp: 1.7, atk: 1.2 },
-  ],
+    { from: 46, hp: 1.3, atk: 1.1 },
+    { from: 56, hp: 1.6, atk: 1.2 },
+  ] as readonly { from: number; hp: number; atk: number }[],
   bossHp: 10, bossAtk: 1.25, bossDef: 1.2,
 } as const;
 
@@ -137,8 +140,8 @@ export function enemyScale(s: number): EnemyScale {
   const n = Math.max(1, s);
   const curve = (c: { base: number; early: number; late: number }) =>
     safe(c.base * powSafe(c.early, Math.min(n, ENEMY.knee) - 1) * powSafe(c.late, Math.max(0, n - ENEMY.knee)));
-  const crowd = ENEMY.crowd.reduce<{ hp: number; atk: number }>((m, c) => (n >= c.from ? { hp: m.hp * c.hp, atk: m.atk * c.atk } : m), { hp: 1, atk: 1 });
-  return { hp: safe(curve(ENEMY.hp) * crowd.hp), atk: safe(curve(ENEMY.atk) * crowd.atk), def: curve(ENEMY.def) };
+  const step = ENEMY.steps.reduce<{ hp: number; atk: number }>((m, c) => (n >= c.from ? { hp: m.hp * c.hp, atk: m.atk * c.atk } : m), { hp: 1, atk: 1 });
+  return { hp: safe(curve(ENEMY.hp) * step.hp), atk: safe(curve(ENEMY.atk) * step.atk), def: curve(ENEMY.def) };
 }
 
 /** 처치 하트·경험치와 레벨업 요구량의 지수 곡선 */
@@ -161,17 +164,11 @@ export function expToNext(level: number): number {
   return safe(Math.ceil(INCOME.level.base * powSafe(INCOME.level.growth, level - 1) + level * INCOME.level.linear));
 }
 
-/** 처치 드랍 확률과 보스 보상. 아직 열리지 않은 콘텐츠의 재화는 떨어지지 않는다. letter는 합류한 멤버 모두가 받는 팬레터다. */
-export const DROP = {
-  box: 0.035,
-  scroll: 0.02,
-  stone: 0.05,
-  bossGold: 12,
-  boss: {
-    normal: { box: 2, scroll: 2, stone: 3, memory: 0, haste: 0, letter: 6 },
-    mid: { box: 5, scroll: 5, stone: 8, memory: 4, haste: 1, letter: 18 },
-    chapter: { box: 12, scroll: 12, stone: 20, memory: 12, haste: 2, letter: 40 },
-  } satisfies Record<BossTier, { box: number; scroll: number; stone: number; memory: number; haste: number; letter: number }>,
+/** 보스를 이기면 받는 것. gold는 처치 하트의 배수, letter는 합류한 멤버 모두가 받는 팬레터다. */
+export const BOSS_DROP = {
+  gold: 12,
+  exp: 12,
+  letter: { normal: 6, mid: 18, chapter: 40 } satisfies Record<BossTier, number>,
 } as const;
 
 /** 방치 보상 지급률 */
@@ -179,7 +176,4 @@ export const OFFLINE = {
   minSeconds: 60,
   maxSeconds: 12 * 3600,
   killsPerSecond: 0.14,
-  boxesPerMinute: 0.2,
-  scrollsPerHour: 3,
-  stonesPerHour: 6,
 } as const;

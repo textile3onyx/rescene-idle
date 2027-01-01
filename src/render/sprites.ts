@@ -164,7 +164,7 @@ export function shade(f: Frame, color: string): HTMLCanvasElement {
   return tinted(`s:${f.key}:${color}`, () => repaint(f.img, all, color));
 }
 
-/** 강화 단계가 오를수록 두꺼워지는, 손에 든 것의 빛 */
+/** 공격력 연습이 쌓일수록 두꺼워지는, 손에 든 것의 빛 */
 export function weaponGlow(id: string, costume: string | undefined, pose: PoseId, color: string, tier: number): HTMLCanvasElement {
   return tinted(`w:${id}:${costume ?? ''}:${pose}:${color}:${tier}`, () => {
     const src = drawHero(lookOf(id, costume ? { [id]: costume } : {}), pose, motionOf(getHero(id).cls), true);

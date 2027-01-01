@@ -2,46 +2,33 @@ import { Settings } from 'lucide-react';
 import { LEADER_ID } from '@/data/heroes';
 import { chapterName, chapterOf, expToNext } from '@/data/stages';
 import { partyOf } from '@/engine/stats';
-import { openSheet } from '@/hooks/navigate';
+import { openTab } from '@/hooks/navigate';
 import { play } from '@/core/sound';
 import { useGame } from '@/store/gameStore';
+import { useUi } from '@/store/uiStore';
 import { HeroPortrait } from './ui/HeroPortrait';
 import { TierBadge } from './ui/TierBadge';
-import { GameIcon, type CurrencyIcon } from './ui/GameIcon';
+import { GameIcon } from './ui/GameIcon';
 import { useFormat } from './ui/bits';
-
-function Purse({ icon, value, label }: { icon: CurrencyIcon; value: number; label: string }) {
-  const f = useFormat();
-  return (
-    <div data-purse={icon} className="flex h-6 min-w-0 flex-1 items-center gap-1.5 rounded-lg bg-soot-950 pr-2 pl-1.5">
-      <GameIcon name={icon} size={17} />
-      <span className="sr-only">{label}</span>
-      <span className="truncate text-[13px] font-bold">{f(value)}</span>
-    </div>
-  );
-}
 
 export function TopBar() {
   const level = useGame((s) => s.userLevel);
   const exp = useGame((s) => s.userExp);
   const gold = useGame((s) => s.gold);
-  const stone = useGame((s) => s.stone);
-  const scroll = useGame((s) => s.scroll);
-  const cp = useGame((s) => partyOf(s, 'stage').cp);
+  const cp = useGame((s) => partyOf(s).cp);
   const tier = useGame((s) => Math.max(0, s.cpTier));
   const chapter = useGame((s) => chapterName(chapterOf(s.stage)));
   const f = useFormat();
   const ratio = Math.min(1, exp / expToNext(level));
 
   return (
-    <header className="relative z-10 shrink-0 bg-soot-850 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
+    <header className="relative z-10 shrink-0 bg-soot-850 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] pb-1.5 shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
       <div className="flex h-12 items-center gap-1 pr-1 pl-2">
         <button
           type="button"
           data-tour="profile"
           onClick={() => {
-            play('tap');
-            openSheet('codex');
+            if (openTab('members')) play('tap');
           }}
           aria-label={`팀 레벨 ${level}, ${chapter}, 총 전투력 ${f(cp)}. 멤버 보기`}
           className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-xl pr-2 pl-1 text-left hover:bg-soot-800"
@@ -61,22 +48,22 @@ export function TopBar() {
             </span>
           </span>
         </button>
+        <div data-purse="gold" className="flex h-8 max-w-[96px] shrink-0 items-center gap-1.5 rounded-lg bg-soot-950 pr-2.5 pl-2">
+          <GameIcon name="gold" size={18} />
+          <span className="sr-only">하트</span>
+          <span className="truncate text-sm font-bold">{f(gold)}</span>
+        </div>
         <button
           type="button"
           aria-label="설정"
           className="grid size-11 shrink-0 place-items-center rounded-full text-bone-dim hover:bg-soot-700 hover:text-bone"
           onClick={() => {
             play('tap');
-            openSheet('settings');
+            useUi.setState({ settingsOpen: true });
           }}
         >
           <Settings size={21} />
         </button>
-      </div>
-      <div className="flex gap-1.5 px-3 pt-1 pb-1.5">
-        <Purse icon="gold" value={gold} label="하트" />
-        <Purse icon="stone" value={stone} label="큐빅" />
-        <Purse icon="scroll" value={scroll} label="연습 노트" />
       </div>
     </header>
   );

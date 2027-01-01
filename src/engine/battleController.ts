@@ -9,7 +9,6 @@ import {
   createBattle, hpRatio, igniteFever, living, stepBattle, syncAllies, TICK, type Battle, type BattleConfig,
 } from './battle';
 import { partyUnits, stageBoss, stageWave } from './encounterBuilder';
-import { DamageMeter } from './meter';
 import { LEADER_ID } from '../data/heroes';
 import { partyOf, type Party } from './stats';
 
@@ -26,6 +25,7 @@ class BattleController {
   private mode: BattleMode = 'stage';
   private stage = 1;
   private party: Party | null = null;
+  private wear: Readonly<Record<string, string>> = {};
   private acc = 0;
   private lastTime = 0;
   private raf = 0;
@@ -33,16 +33,13 @@ class BattleController {
   private endIn = 0;
   /** 떼창 게이지는 사냥과 보스전을 오가도 이어진다 */
   private heat = { heat: 0, left: 0 };
-  private readonly meter = new DamageMeter();
-  private meterIn = 0;
   /** 재화가 빨려 도착했을 때 화면이 재화 바를 튕긴다 */
   onCollect: ((kind: LootKind) => void) | null = null;
 
   attach(canvas: HTMLCanvasElement): () => void {
     this.renderer = new BattleRenderer(canvas);
     this.renderer.onCollect = (kind) => {
-      if (kind === 'box') play('drop');
-      else playCoin();
+      playCoin();
       this.onCollect?.(kind);
     };
     const fit = () => {
@@ -91,10 +88,11 @@ class BattleController {
     const s = useGame.getState();
     this.mode = 'stage';
     this.stage = s.stage;
-    this.party = partyOf(s, 'stage');
+    this.party = partyOf(s);
+    this.wear = s.wear;
     this.battle = createBattle({
       fever: this.feverSeed(),
-      allies: partyUnits(this.party), allyTeam: this.party.teamMods,
+      allies: partyUnits(this.party, s.wear), allyTeam: this.party.teamMods,
       waves: [stageWave(s.stage, 0)], waveHeal: 0.2, intermission: 0.85,
     });
     this.endIn = 0;
@@ -107,10 +105,11 @@ class BattleController {
     if (this.mode !== 'stage' || s.waves < wavesFor(s.stage)) return false;
     this.mode = 'boss';
     this.stage = s.stage;
-    this.party = partyOf(s, 'boss');
+    this.party = partyOf(s);
+    this.wear = s.wear;
     this.battle = createBattle({
       fever: this.feverSeed(),
-      allies: partyUnits(this.party), allyTeam: this.party.teamMods, waves: [stageBoss(s.stage)], timeLimit: BOSS_TIER[bossTier(s.stage)].time,
+      allies: partyUnits(this.party, s.wear), allyTeam: this.party.teamMods, waves: [stageBoss(s.stage)], timeLimit: BOSS_TIER[bossTier(s.stage)].time,
     });
     this.endIn = 0;
     this.renderer?.reset();
@@ -186,30 +185,28 @@ class BattleController {
       this.pushHud();
     }
     if (!this.renderer || useUi.getState().powerSave) return; // 절전 중에는 계산만 하고 그리지 않는다
-    this.meterIn -= dt;
-    if (this.meterIn <= 0 && b && useUi.getState().meterOn) {
-      this.meterIn = 0.4;
-      useUi.setState({ meter: this.meter.rows(b) });
-    }
-    const { settings, heroes, gear } = useGame.getState();
+    const { settings, heroes, growth } = useGame.getState();
     this.renderer.effectsOn = settings.effects;
     this.renderer.textMode = settings.damageText;
     // 리더의 별 색이 바뀔 때마다 발밑 오라가 한 겹씩 는다.
     this.renderer.rank = Math.floor(((heroes[LEADER_ID]?.star ?? 1) - 1) / 5);
-    this.renderer.enhance = Object.values(gear[0]?.enhance ?? {}).reduce((sum, n) => sum + n, 0);
+    // 공격력 연습이 쌓일수록 리더의 발밑 무늬가 자란다.
+    this.renderer.practice = growth.atk;
     this.renderer.frame(this.battle, themeOf(this.stage).id, dt, speed);
   }
 
   private tick(b: Battle): void {
-    const party = partyOf(useGame.getState(), this.mode === 'boss' ? 'boss' : 'stage');
-    if (party !== this.party) {
+    const state = useGame.getState();
+    const party = partyOf(state);
+    if (party !== this.party || state.wear !== this.wear) {
       this.party = party;
+      this.wear = state.wear;
       b.team[0] = party.teamMods;
-      syncAllies(b, partyUnits(party), this.mode === 'stage');
+      // 새로 합류한 멤버는 싸우던 무대에 바로 끼어들고, 갈아입은 옷도 바로 보인다.
+      syncAllies(b, partyUnits(party, state.wear));
     }
-    if (b.fever) b.fever.auto = useGame.getState().settings.autoFever;
+    if (b.fever) b.fever.auto = state.settings.autoFever;
     stepBattle(b);
-    this.meter.step(b);
     if (b.events.length === 0) return;
     const events = b.events;
     b.events = [];
@@ -226,15 +223,12 @@ class BattleController {
       const fell = e.t === 'death' && b.units.some((u) => u.uid === e.dst && u.side === 1) ? e.dst : 0;
       if (fell && this.mode === 'boss') {
         play('slain');
-        this.spill(b, fell, [...Array<LootKind>(12).fill('gold'), 'shard', 'shard', 'shard', 'box', 'box']);
+        this.spill(b, fell, [...Array<LootKind>(12).fill('gold'), 'letter', 'letter', 'letter']);
       }
       if (this.mode !== 'stage') continue;
       if (fell) {
-        const d = useGame.getState().rewardKill(this.stage);
-        const items: LootKind[] = ['gold', 'gold', 'gold'];
-        if (d.box) items.push('box');
-        if (d.stone || d.scroll) items.push('shard');
-        this.spill(b, fell, items);
+        useGame.getState().rewardKill(this.stage);
+        this.spill(b, fell, ['gold', 'gold', 'gold']);
       }
       if (e.t === 'waveClear') this.onWaveClear(b);
     }

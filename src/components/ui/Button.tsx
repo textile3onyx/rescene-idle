@@ -39,7 +39,7 @@ export function Button({ variant = 'secondary', size = 'md', sfx = 'tap', classN
   );
 }
 
-/** 누르고 있으면 점점 빠르게 반복되는 버튼. 성장·강화처럼 연속으로 누르는 곳에 쓴다. */
+/** 누르고 있으면 점점 빠르게 반복되는 버튼. 연습처럼 연속으로 누르는 곳에 쓴다. */
 export function RepeatButton({ onPress, ...rest }: Omit<ButtonProps, 'onClick'> & { onPress: () => boolean }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const press = useRef(onPress);

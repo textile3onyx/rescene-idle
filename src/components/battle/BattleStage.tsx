@@ -1,13 +1,12 @@
 import { FastForward, Flag, Skull, Timer } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { DamageMeterPanel } from './DamageMeterPanel';
 import { FeverGauge } from './FeverGauge';
 import { BOSS_TIER, bossTier, stageLabel, themeOf, wavesFor } from '@/data/stages';
 import { battleController } from '@/engine/battleController';
 import { play } from '@/core/sound';
 import { useGame } from '@/store/gameStore';
 import { useUi } from '@/store/uiStore';
-import { QuickToggles, SideMenu } from './SideMenu';
+import { QuickToggles } from './QuickToggles';
 
 function SpeedButton() {
   const speed = useGame((s) => s.speed);
@@ -119,8 +118,6 @@ export function BattleStage() {
         {farming ? <StageHud /> : <BossHud />}
         <SpeedButton />
       </div>
-      <DamageMeterPanel />
-      <SideMenu />
       <QuickToggles />
       <FeverGauge />
     </section>

@@ -1,6 +1,6 @@
 import { ELEMENTS } from '../data/elements';
 import { FEVER } from '../data/fever';
-import { getHero, LEADER_ID, RARITIES, type SkillVfx, type StatusKind } from '../data/heroes';
+import { LEADER_ID, type SkillVfx, type StatusKind } from '../data/heroes';
 import type { ThemeId } from '../data/stages';
 import { auraTier } from '../data/tiers';
 import { type Battle, type BattleEvent, type TextTone, type Unit } from '../engine/battle';
@@ -129,6 +129,9 @@ const easeOut = (p: number) => 1 - Math.pow(1 - p, 3);
  * 전투를 저해상도 도트 버퍼에 그린 뒤 정수 배율로 한 번에 키워 붙인다.
  * 버퍼 안의 좌표는 모두 도트 단위이고, 글자만 화면에 붙인 다음 기기 픽셀에 맞춰 따로 찍는다.
  */
+/** 상단 바의 하트 칸이 놓인 가로 위치(전투 화면 너비 대비). 빨려 든 하트가 이쪽으로 날아간다 */
+const PURSE_X = 0.7;
+
 export class BattleRenderer {
   private readonly screen: Ctx;
   private art: Ctx;
@@ -174,10 +177,10 @@ export class BattleRenderer {
   /** 끄면 파티클·투사체·스미어·흔들림을 만들지 않는다 */
   effectsOn = true;
   textMode: DamageTextMode = 'all';
-  /** 주인공 계급. 오라의 색과 크기를 정한다. */
+  /** 리더의 별 색 차례. 오라의 색과 크기를 정한다. */
   rank = 0;
-  /** 1번 슬롯의 총 강화 단계. 마법진과 무기 빛을 정한다. */
-  enhance = 0;
+  /** 공격력 연습 레벨. 리더의 발밑 무늬와 손에 든 것의 빛을 정한다. */
+  practice = 0;
   /** 빨려 간 재화가 도착했을 때 */
   onCollect: ((kind: LootKind) => void) | null = null;
 
@@ -940,7 +943,7 @@ export class BattleRenderer {
       return;
     }
     const leader = isLeader(u);
-    const tier = leader ? auraTier(this.enhance) : 0;
+    const tier = leader ? auraTier(this.practice) : 0;
     if (leader) {
       fine(ctx, x, y, M, () => {
         if (tier > 0) this.drawCircle(tier);
@@ -993,12 +996,12 @@ export class BattleRenderer {
     return AURA[this.rank] ?? '#FF7A3A';
   }
 
-  /** 등 뒤를 떠다니는 4×4 불빛. 높은 등급은 하나 더 거느린다. */
+  /** 등 뒤를 떠다니는 4×4 불빛. 리더는 하나 더 거느린다. */
   private drawWisps(u: Unit, x: number, y: number, dir: 1 | -1, phase: number): void {
     const sp = u.init.sprite;
     if (sp.type !== 'hero') return;
     const art = wispFrames(KIT[u.init.element]);
-    const n = sp.id === LEADER_ID || RARITIES.indexOf(getHero(sp.id).rarity) >= 3 ? 3 : 2;
+    const n = sp.id === LEADER_ID ? 3 : 2;
     for (let i = 0; i < n; i++) {
       const a = this.time * 2.1 + i * 2.2 + u.uid;
       const wx = Math.round((x - dir * (9 + (i % 2) * 3) + Math.sin(a * 0.7) * 2) * M) / M;
@@ -1008,7 +1011,7 @@ export class BattleRenderer {
     }
   }
 
-  /** 강화 단계 마법진. 단계마다 고리·문양·눈금·빛기둥·떠도는 불빛이 하나씩 더해진다. */
+  /** 공격력 연습이 쌓일수록 자라는 발밑 무늬. 단계마다 고리·문양·눈금·빛기둥·떠도는 불빛이 하나씩 더해진다. */
   private drawCircle(tier: number): void {
     const ctx = this.art;
     const color = this.auraColor;
@@ -1185,14 +1188,14 @@ export class BattleRenderer {
     }
   }
 
-  /** 재화는 배속과 상관없이 같은 빠르기로 빨려 든다. 하트·큐빅은 재화 바로, 선물 상자와 그 밖의 것은 리더에게 간다. */
+  /** 재화는 배속과 상관없이 같은 빠르기로 빨려 든다. 하트는 위쪽 하트 칸으로, 팬레터는 리더에게 간다. */
   private drawLoots(b: Battle | null, dt: number): void {
     const leader = b?.units.find(isLeader);
     const me = leader ? this.view(leader) : null;
     for (const l of this.loot.items) {
       if (!l.on) continue;
-      const purse = l.kind === 'gold' || l.kind === 'gem';
-      const tx = purse ? this.w * (l.kind === 'gold' ? 0.09 : 0.42) : (me?.x ?? this.w * 0.3);
+      const purse = l.kind === 'gold';
+      const tx = purse ? this.w * PURSE_X : (me?.x ?? this.w * 0.3);
       const ty = purse ? -3 : (me?.y ?? this.h * 0.7) - 9;
       if (moveLoot(l, dt, tx, ty)) {
         l.on = false;

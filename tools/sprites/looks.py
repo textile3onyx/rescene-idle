@@ -68,10 +68,11 @@ def woni_hair(o):
     h,s,v=hsv(o); y=yy(o); a=o[...,3]>0; g,w=woni_cloth(o); fx,chin,top,fw=face(o); H,W=a.shape; Y,X=np.mgrid[:H,:W]; F=chin-top
     crown=a&(Y<top+F*.10)&(s<.45)                                             # 이마 위는 윤기까지 모두 머리카락
     hair=(a&(v<.56)&(s<.34)|crown)&~skin(o)
-    eyes=(np.abs(X-fx)<fw*.45)&(Y>top+F*.20)&(Y<chin+3)                        # 눈과 눈썹은 그대로 둔다
+    eyes=((np.abs(X-fx)<fw*.45)&(Y>top+F*.20)&(Y<chin+3))|((np.abs(X-fx)<fw*.56)&(Y>top+F*.30)&(Y<top+F*.72))                        # 눈과 눈썹은 그대로 둔다
     cloth=nd.binary_dilation(g|w,iterations=max(1,round(H/110))); legs=(Y>H*.835)&(np.abs(X-fx)<H*.17)
     body=(np.abs(X-fx)<H*.13)&(Y>chin+H*.055)&nd.binary_dilation(g|w,iterations=max(2,round(H/40)))
-    return hair&~eyes&~cloth&~legs&~body
+    ball=(np.hypot(X-fx-H*.115,Y-H*.815)<H*.062)&(H>220)   # 앞모습의 마이크
+    return hair&~eyes&~cloth&~legs&~body&~ball
 def flower(im,cx,cy,r,petal,edge,core,n=5,turn=0.3):
     """다섯 장 꽃. im은 SS배로 키운 그림판"""
     d=ImageDraw.Draw(im)
@@ -131,6 +132,8 @@ def mina_plain(o,pose):
     inner=(np.abs(X-fx)<fw*.47)&(Y<=chin)&(Y>top); cloth=(np.abs(X-fx)<H*.15)&(Y>chin+H*.03)
     yellow=a&(h>18)&(h<66)&(s>.07)&~real&~inner&(~cloth|(v<.8)&(s>.2)&(Y<H*.8))
     hand=a&(Y>top)&~yellow&(np.abs(X-fx)>fw*.5)&((h<24)|(h>330)|((h>170)&(h<345))); hand=nd.binary_opening(hand)
+    palm=nd.binary_opening(skin(o)&(h<31)&(np.abs(X-fx)>fw*.5)&(Y>chin-F*.3),iterations=max(1,round(H/110)))   # 손바닥에서 뻗은 손가락까지 살갗으로 본다
+    yellow&=~(nd.binary_dilation(palm,iterations=max(3,round(H*.075)))&(h<31.5)&(v>.55)&(s<.52)&(np.abs(X-fx)>fw*.5)&(Y<chin+F*.55))
     tone=np.median(o[...,:3][real&inner],axis=0) if (real&inner).any() else hx('#fce2cb')
     o=dye(o,yellow,*BROWN,lo=60,hi=236); o[...,3][a&(Y<top+F*.16)&~hand]=0
     brow=(((X-fx)/(fw*.5))**2+((Y-top-F*.3)/(F*.75))**2<1)&(Y<top+F*.24)&(o[...,3]==0); o[...,:3][brow]=tone.astype(np.uint8); o[...,3][brow]=255

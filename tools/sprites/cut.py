@@ -2,7 +2,7 @@
 
 쓰는 법: python3 tools/sprites/cut.py <멤버 시트 폴더> <방해꾼·인물 시트 폴더>
   멤버 시트: 1.jpg 원이 · 2.jpg 미나미 · 3.jpg 제나 · 4.jpg 리브 · 5.jpg 메이 (2000x1125)
-  나머지 시트: 13.png … 61.png (1536x864). 번호는 art/sheets/prompts.md의 NO.와 같다
+  나머지 시트: 13.png … 61.png, 무대 의상 66.png … 70.png (1536x864). 번호는 art/sheets/prompts.md의 NO.와 같다
 시트 원본은 크고 다른 글자와 장식이 섞여 있어 저장소에 넣지 않는다.
 도면의 남색 바탕과 격자선을 바깥에서부터 채워 지우고, 남은 덩어리 가운데 몸을 고른다.
 """
@@ -79,6 +79,25 @@ def members(no):
         if no==4 and k=='cheer': o[:int(len(o)*.1),int(o.shape[1]*.9):,3]=0   # 머리 옆 반짝이
         d[k]=o
     return f'm{no}',d
+DRESS={66:dict(front=(86,135,246,384),idle=(395,615,500,785),run=(535,622,662,785),act=(700,622,820,785),cheer=(880,618,982,785)),
+67:dict(front=(80,138,232,380),idle=(442,616,548,784),run=(604,616,728,784),act=(782,616,896,784),cheer=(956,616,1064,784)),
+68:dict(front=(106,135,250,360),idle=(410,598,518,770),run=(546,612,674,770),act=(716,598,844,770),cheer=(898,598,1004,770)),
+69:dict(front=(110,124,234,356),idle=(424,590,520,770),run=(566,598,670,770),act=(720,590,828,770),cheer=(900,590,990,770)),
+70:dict(front=(83,148,216,352),idle=(413,600,520,770),run=(573,602,682,770),act=(736,596,846,770),cheer=(916,600,1018,770))}
+# 원이가 정면과 환호에서 쥔 머리 없는 막대: [지울 다각형…], 막대가 머리카락에 걸친 줄
+STICK={'front':([[(0,187),(28,187),(22,199),(22,206),(0,206)],[(143,187),(116,187),(121,199),(121,206),(143,206)]],(181,187),(22,120)),
+'cheer':([[(0,107),(16,107),(14,114),(0,114)]],(103,107),(14,999))}
+def unstick(o,polys,rows,sides):
+    from PIL import ImageDraw
+    im=Image.new('L',o.shape[1::-1]); d=ImageDraw.Draw(im)
+    for q in polys: d.polygon(q,fill=255)
+    o=o.copy(); o[...,3][np.asarray(im)>0]=0; x=np.arange(o.shape[1])[None]; y=np.arange(o.shape[0])[:,None]
+    o[...,:3][(y>=rows[0])&(y<rows[1])&((x<sides[0])|(x>sides[1]))&(o[...,:3].max(-1)>70)]=(30,30,36); return o
+def dress(no):
+    """무대 의상 시트. 순서는 멤버 시트와 같다: 66 원이 … 70 메이"""
+    a=load(no); p=split(a,30); d={k:drop(figure(a,p,bx,shadow=False),NAVY,size=6) for k,bx in DRESS[no].items()}
+    if no==66: d.update({k:unstick(d[k],*q) for k,q in STICK.items()})
+    return f'd{no-65}',d
 KEEP={27,30,31,36,42,44,48,52,56,57}   # 몸에 남색이 들어 있어 얼룩 지우기를 아래쪽만 하는 것
 DARKFOOT={13,14,16,24,42,43,45,49,50,52}
 SHADE=lambda r,g,b:(r<26)&(b<72)&(b>=r+6)
@@ -124,11 +143,11 @@ def person(no):
     lo,hi=(60,262) if PEOPLE[no]=='front' else (881,1190)
     L=[(o[1].start,o[0].start,o[1].stop,o[0].stop,sz[i+1]) for i,o in enumerate(ob) if lo<(o[1].start+o[1].stop)/2<hi and o[0].stop-o[0].start>=95]
     q=max(L,key=lambda q:q[4]); return str(no),{'face':figure(a,p,(max(0,q[0]-4),max(0,q[1]-4),q[2]+4,min(556,q[3]+4)),holes=no not in (25,26,32,33,39,40,46,47,53,54,60,61),shadow=False)}
-def run(x): return members(-x) if x<0 else person(x) if x in PEOPLE else mob(x)
+def run(x): return members(-x) if x<0 else dress(x) if x in DRESS else person(x) if x in PEOPLE else mob(x)
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     with Pool() as pool:
-        for name, poses in pool.imap(run, [-1, -2, -3, -4, -5, *MOBS, *PEOPLE]):
+        for name, poses in pool.imap(run, [-1, -2, -3, -4, -5, *DRESS, *MOBS, *PEOPLE]):
             for pose, o in poses.items():
                 if (name, pose) == ('m5', 'act'): continue   # 메이의 기술 동작은 빛줄기에 몸이 가려져 쓰지 않는다
                 Image.fromarray(o).save(OUT / f'{name}_{pose}.png', optimize=True)

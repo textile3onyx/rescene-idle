@@ -2,7 +2,7 @@
 
 쓰는 법: python3 tools/sprites/build.py  (Pillow, numpy, scipy 필요)
   art/sprites/cut/*.png → public/sprites/heroes.webp · foes.webp, src/render/spriteMap.ts
-시트에 없는 의상(거제·무대·제나 기본)은 looks.py가 색을 바꾸거나 합쳐 만들고, 1장 방해꾼은 chapter1.py가 그려 둔 것을 쓴다.
+시트에 없는 의상(미나미 기본·원이 거제·제나 기본)은 looks.py가 색을 바꾸거나 합쳐 만들고, 1장 방해꾼은 chapter1.py가 그려 둔 것을 쓴다.
 그림의 한 픽셀은 화면의 CSS 1픽셀, 곧 전투 도트의 3분의 1이다.
 """
 from multiprocessing import Pool
@@ -64,17 +64,22 @@ def eyes(o: np.ndarray) -> tuple[float, float, float]:
 
 def make_hero(who: str):
     src, tall = HERO[who]
-    k = tall / looks.rd(f'{src}_idle').shape[0]
+    size = lambda pose: looks.rd(f'{src}_{pose}').shape[0]
     every = looks.all_looks(who)
     out = []
     for look in sorted({n.split('|')[0] for n in every}):
         raw = {p: every[f'{look}|{p}'] for p in ('front', 'idle', 'run', 'act', 'cheer') if f'{look}|{p}' in every}
-        art = dict(zip(raw, pack_colors([shrink(o, .5 if p == 'front' else k) for p, o in raw.items()], 48)))
+        # 무대 의상 시트는 멤버 시트보다 작게 그려져 있어 정면과 대기 그림의 키로 배율을 맞춘다
+        own = look.endswith(':stage')
+        front, k = (.5 * size('front') / raw['front'].shape[0], tall / raw['idle'].shape[0]) if own else (.5, tall / size('idle'))
+        art = dict(zip(raw, pack_colors([shrink(o, front if p == 'front' else k) for p, o in raw.items()], 64 if own else 48)))
         fx, chin, _, _ = looks.face(raw['front'])
-        l, r, e = eyes(raw['idle'])
-        h, w = art['idle'].shape[:2]
-        ax = axis(f'{look}:idle', raw['idle']) * w
-        info = dict(tall=tall, face=[round(fx / 2), round(chin / 2)], eyes=[round(l * w - ax), round(r * w - ax), round(h * (1 - e))])
+        info = dict(tall=tall, face=[round(fx * front), round(chin * front)])
+        if look == who:   # 눈은 합류 장면에서만 쓰고, 그때는 늘 기본 의상이다
+            l, r, e = eyes(raw['idle'])
+            h, w = art['idle'].shape[:2]
+            ax = axis(f'{look}:idle', raw['idle']) * w
+            info['eyes'] = [round(l * w - ax), round(r * w - ax), round(h * (1 - e))]
         out.append((look, art, {p: axis(f'{look}:{p}', o) for p, o in raw.items()}, info))
     return 'hero', out
 
@@ -147,12 +152,12 @@ def main() -> None:
     cell = lambda spot, ax: '[%d, %d, %d, %d, %d]' % (*spot, round(spot[2] * ax))
     t = ['// tools/sprites/build.py가 만든 파일이다. 손으로 고치지 않는다.', '',
          '/** 아틀라스의 한 칸: [x, y, 폭, 높이, 발밑 가운데의 x] (픽셀) */', 'export type Cell = readonly [x: number, y: number, w: number, h: number, ax: number];', '',
-         '/** 멤버와 의상. front는 초상용 큰 그림, face는 그 안의 [얼굴 가운데 x, 턱 y], eyes는 대기 자세의 [왼눈 x, 오른눈 x, 발밑에서 눈까지] */',
+         '/** 멤버와 의상. front는 초상용 큰 그림, face는 그 안의 [얼굴 가운데 x, 턱 y], eyes는 대기 자세의 [왼눈 x, 오른눈 x, 발밑에서 눈까지](기본 의상에만 있다) */',
          'export interface HeroArt {', '  tall: number;', '  front: Cell;', '  idle: Cell;', '  run: Cell;', '  /** 기술 동작. 없으면 run을 쓴다 */', '  act?: Cell;', '  cheer: Cell;',
-         '  face: readonly [x: number, chin: number];', '  eyes: readonly [left: number, right: number, up: number];', '}', '',
+         '  face: readonly [x: number, chin: number];', '  eyes?: readonly [left: number, right: number, up: number];', '}', '',
          'export const HERO_ART: Readonly<Record<string, HeroArt>> = {']
     for look, (art, info) in H.items():
-        t.append(f"  '{look}': {{ tall: {info['tall']}, " + ', '.join(f'{p}: {cell(P[i], a)}' for p, (i, a) in art.items()) + f", face: {info['face']}, eyes: {info['eyes']} }},")
+        t.append(f"  '{look}': {{ tall: {info['tall']}, " + ', '.join(f'{p}: {cell(P[i], a)}' for p, (i, a) in art.items()) + f", face: {info['face']}" + (f", eyes: {info['eyes']}" if 'eyes' in info else '') + ' },')
     t += ['};', '', '/** 방해꾼: 앞모습·공격·피격. 작은 방해꾼은 우두머리로 나올 때의 큰 그림 세 장이 뒤에 더 있다. lift는 떠 있는 높이 */',
           'export interface FoeArt {', '  wide: number;', '  tall: number;', '  lift: number;', '  cells: readonly Cell[];', '}', '', 'export const FOE_ART: Readonly<Record<string, FoeArt>> = {']
     for name, (cells, lift, w, h) in F.items():

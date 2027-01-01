@@ -196,7 +196,7 @@ export function heroFigure(id: string, costume: string | undefined, pose: PoseId
 
 /** 실루엣에서 빛나는 두 눈. 발밑 가운데에서 잰 자리(도트) */
 export function eyesOf(id: string, zoom: number): { x: number; y: number; w: number }[] {
-  const [l, r, up] = artOf(id, undefined).art.eyes;
+  const [l, r, up] = artOf(id, undefined).art.eyes ?? [-4, 6, 36];
   const k = zoom * FINE;
   return [l, r].map((x) => ({ x: (x - 2) * k, y: -(up + 2) * k, w: 4 * k }));
 }

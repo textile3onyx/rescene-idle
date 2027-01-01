@@ -1,0 +1,375 @@
+/* 스캔 범위를 src로 한정한다. 저장소 루트의 다른 파일에서 클래스가 섞여 들어오지 않게 한다. */
+@import 'tailwindcss' source('.');
+
+/* Canvas 글자와 등장 장면에 쓰는 도트 글꼴. 12px의 정수배에서만 또렷하다. (OFL 1.1, assets/fonts/Galmuri-LICENSE.txt) */
+@font-face {
+  font-family: Galmuri11;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./assets/fonts/Galmuri11-Bold.woff2') format('woff2');
+}
+
+/* 제목 글꼴이 걸린 자리에서도 숫자와 영문은 Pretendard로 찍는다. */
+@font-face {
+  font-family: 'Pretendard Figures';
+  font-weight: 45 920;
+  font-display: swap;
+  src: url('../node_modules/pretendard/dist/web/variable/woff2-dynamic-subset/PretendardVariable.subset.91.woff2') format('woff2-variations');
+  unicode-range: U+28-29, U+2C-39, U+3A, U+41-5A, U+61-7A;
+}
+@font-face {
+  font-family: 'Pretendard Figures';
+  font-weight: 45 920;
+  font-display: swap;
+  src: url('../node_modules/pretendard/dist/web/variable/woff2-dynamic-subset/PretendardVariable.subset.87.woff2') format('woff2-variations');
+  unicode-range: U+23, U+25;
+}
+@font-face {
+  font-family: 'Pretendard Figures';
+  font-weight: 45 920;
+  font-display: swap;
+  src: url('../node_modules/pretendard/dist/web/variable/woff2-dynamic-subset/PretendardVariable.subset.88.woff2') format('woff2-variations');
+  unicode-range: U+2B;
+}
+
+:root {
+  --bg-night: #080C1A;        /* 자정 심연 배경 */
+  --bg-panel: #11182E;        /* 기와 남색 메인 패널 */
+  --bg-panel-inner: #18223F;  /* 내부 슬롯/카드 배경 */
+  --border-wood: #2C3A63;     /* 기본 청석 테두리 */
+  --border-gold: #D4A24C;     /* 신기 황금 장식 테두리 */
+  --accent-lantern: #FF5722;  /* 청사초롱 주홍 포인트 (주요 CTA 버튼) */
+  --accent-jade: #2CE6D8;     /* 옥색 도깨비불 (보호막/버프/보조 강조) */
+  --accent-coin: #FFC940;     /* 황금 엽전 */
+  --accent-crimson: #F42C56;  /* 여의주/UR 진홍 */
+  --text-main: #F4F1EA;       /* 한지 미색 본문 텍스트 */
+  --text-sub: #9AA7C7;        /* 보조 청회색 텍스트 */
+}
+
+/* 픽셀 캔버스 칼선 렌더링 강제 */
+canvas.pixel-canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* 동양풍 명패/패널 공통 프레임 */
+.oriental-card {
+  background: linear-gradient(180deg, #151E38 0%, #0E1428 100%);
+  border: 1px solid #2D3C66;
+  box-shadow: inset 0 1px 0 rgba(212, 162, 76, 0.22), 0 6px 16px rgba(0, 0, 0, 0.55);
+  border-radius: 10px;
+}
+
+/* 도깨비 화로/단조 등 핵심 주홍 청사초롱 버튼 */
+.btn-lantern {
+  background: linear-gradient(180deg, #FF6E3A 0%, #D93814 100%);
+  border: 1px solid #FFA06A;
+  box-shadow: 0 3px 0 #7E1B06, 0 0 14px rgba(255, 87, 34, 0.4);
+  color: #FFFDF9;
+  font-weight: 800;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+.btn-lantern:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #7E1B06;
+}
+
+
+/* 위 토큰에 얹는 보조 규칙 */
+.btn-lantern:disabled {
+  background: linear-gradient(180deg, #2c3a63 0%, #18223f 100%);
+  border-color: #3a4a7a;
+  box-shadow: none;
+  color: var(--text-sub);
+}
+/* 체크박스: 청석 칸에 주홍 불을 켠다 */
+.check {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #5a6da6;
+  border-radius: 5px;
+  background: var(--bg-panel-inner);
+}
+.check::after {
+  content: '';
+  width: 5px;
+  height: 9px;
+  margin-top: -2px;
+  border: solid #fffdf9;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  opacity: 0;
+}
+.check:checked { border-color: #ffa06a; background: linear-gradient(180deg, #ff6e3a, #d93814); }
+.check:checked::after { opacity: 1; }
+.check:focus-visible { outline: 2px solid var(--accent-jade); outline-offset: 2px; }
+/* 창 위쪽의 처마: 금빛 한 줄 */
+.eaves {
+  border-top: 2px solid var(--border-gold);
+}
+.ttukttak {
+  -webkit-text-stroke: 4px #07090f;
+  paint-order: stroke fill;
+  animation: ttukttak 0.5s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@theme {
+  --font-pixel: Galmuri11, 'Pretendard Variable', monospace;
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --font-display: 'Pretendard Figures', 'Noto Serif KR Variable', 'Noto Serif KR', 'Nanum Myeongjo', serif;
+
+  /* 밤과 기와: 배경에서 표면까지 */
+  --color-soot-950: #080c1a;
+  --color-soot-900: #0d1326;
+  --color-soot-850: #11182e;
+  --color-soot-800: #18223f;
+  --color-soot-700: #2c3a63;
+  --color-soot-600: #435488;
+
+  /* 한지: 글자 */
+  --color-bone: #f4f1ea;
+  --color-bone-dim: #c3cbe0;
+  --color-bone-mute: #9aa7c7;
+
+  /* 청사초롱: 주요 행동 */
+  --color-ember: #ff5722;
+  --color-ember-deep: #d93814;
+  --color-ember-ink: #3d0f04;
+
+  /* 옥색 도깨비불: 상승·보호 */
+  --color-patina: #2ce6d8;
+  --color-blood: #ff7d8c;
+  --color-gold: #ffc940;
+  --color-brass: #d4a24c;
+  --color-ruby: #f42c56;
+
+  --animate-scroll-open: scroll-open 0.42s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+  --animate-toast: toast 2.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-cp: cp 1.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-sheet: sheet 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-fade: fade 0.2s ease-out;
+  --animate-log: log 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-pop: pop 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-retry: retry 1.1s ease-in-out infinite;
+  --animate-shine: shine 1.8s ease-in-out infinite;
+  --animate-gain: gain 1.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-spot: spot 1.3s ease-in-out infinite;
+  --animate-banner: banner 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-slot: slot 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-unlock: unlock 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes scroll-open {
+  from { opacity: 0; clip-path: inset(46% -12px 46% -12px); transform: translateY(10px); }
+  40% { opacity: 1; }
+  to { clip-path: inset(-6px -12px -6px -12px); transform: none; }
+}
+
+@keyframes toast {
+  0% { opacity: 0; transform: translateY(12px); }
+  10%, 84% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+@keyframes cp {
+  0% { opacity: 0; transform: translateY(14px) scale(0.86); }
+  16% { opacity: 1; transform: translateY(0) scale(1.07); }
+  26%, 72% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-14px); }
+}
+@keyframes sheet {
+  from { transform: translateY(36px); opacity: 0.4; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+}
+@keyframes log {
+  from { opacity: 0; transform: translateY(14px); filter: blur(3px); }
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.88); }
+}
+@keyframes retry {
+  0%, 100% { filter: brightness(1); box-shadow: 0 0 0 0 rgba(255, 87, 34, 0.75); }
+  50% { filter: brightness(1.35); box-shadow: 0 0 0 7px rgba(255, 87, 34, 0); }
+}
+@keyframes shine {
+  from { transform: translateX(-100%); }
+  60%, to { transform: translateX(100%); }
+}
+@keyframes gain {
+  0% { opacity: 0; transform: translateY(18px) scale(0.92); }
+  14%, 76% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-22px); }
+}
+@keyframes spot {
+  0%, 100% { box-shadow: 0 0 0 2px #ffe3a0, 0 0 0 5px rgba(255, 87, 34, 0.55); }
+  50% { box-shadow: 0 0 0 2px #ffe3a0, 0 0 0 11px rgba(255, 87, 34, 0); }
+}
+@keyframes aura {
+  0%, 100% { opacity: 0.45; transform: scale(0.98); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+@keyframes banner {
+  from { clip-path: inset(0 50%); }
+  to { clip-path: inset(0 0); }
+}
+@keyframes blast {
+  from { opacity: 0.95; }
+  to { opacity: 0; }
+}
+@keyframes slot {
+  0% { transform: scale(0.8); filter: grayscale(1) brightness(0.4); }
+  15% { transform: rotate(-7deg) scale(0.84); filter: grayscale(1) brightness(0.4); }
+  30% { transform: rotate(7deg) scale(0.84); filter: grayscale(1) brightness(0.5); }
+  55% { transform: scale(1.22); filter: none; }
+  100% { transform: none; }
+}
+@keyframes unlock {
+  0% { transform: scale(0.4) rotate(-14deg); opacity: 0; }
+  55% { transform: scale(1.12) rotate(4deg); opacity: 1; }
+  100% { transform: none; }
+}
+@keyframes heat {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.95; }
+}
+@keyframes broadcast {
+  0% { opacity: 0; transform: scaleX(0.4); }
+  7% { opacity: 1; transform: none; }
+  94% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes feverflow {
+  to { background-position: -200% 0; }
+}
+@keyframes tierup {
+  0% { opacity: 0; transform: translateY(-34px) scale(0.8); }
+  12% { opacity: 1; transform: translateY(0) scale(1.05); }
+  18%, 88% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-12px); }
+}
+@keyframes ttukttak {
+  0% { opacity: 0; transform: scale(1.7) rotate(-12deg); }
+  20%, 60% { opacity: 1; transform: rotate(-8deg); }
+  100% { opacity: 0; transform: translateY(-14px) rotate(-8deg); }
+}
+@keyframes flare {
+  0% { opacity: 0; transform: scale(0.3); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+@keyframes rise {
+  0% { opacity: 0; transform: translateY(0) scale(0.7); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-90px) scale(0.3); }
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    accent-color: var(--color-ember);
+  }
+  html, body, #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--color-soot-950);
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+    word-break: keep-all;
+    user-select: none;
+  }
+  button, input, select {
+    font: inherit;
+    color: inherit;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  button {
+    touch-action: manipulation;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ember);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-ember-deep);
+    color: var(--color-bone);
+  }
+}
+
+@utility scroll-y {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-soot-600) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+@utility no-bar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* 소환 카드 뒤집기 */
+.flip {
+  perspective: 700px;
+}
+.flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.flip[data-open='true'] .flip-inner {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-front {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  /* 사라지는 시점이 의미를 갖는 알림은 움직임 없이 머물렀다 사라진다. */
+  .animate-toast, .animate-cp, .animate-gain, .broadcast, .tier-up {
+    animation: none !important;
+  }
+}
+
+.broadcast {
+  animation: broadcast var(--span) ease-out both;
+}
+.fever-hot {
+  background: linear-gradient(90deg, #ff4a1a, #ffd36a 35%, #ff7a22 60%, #fff0c0 80%, #ff4a1a) 0 0 / 200% 100%;
+  animation: feverflow 1.1s linear infinite;
+}
+.tier-up {
+  animation: tierup 3.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}

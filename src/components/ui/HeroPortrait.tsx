@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { ELEMENTS } from '@/data/elements';
 import { getHero } from '@/data/heroes';
-import { npcFaceOf, portraitOf } from '@/render/sprites';
+import { npcFaceOf, portraitOf, scaleArt } from '@/render/sprites';
 import { useGame } from '@/store/gameStore';
 
 /** 전신을 담을 때의 창 높이(그림 픽셀). 모자를 쓴 의상까지 들어온다 */
@@ -10,7 +10,7 @@ const BODY = 166;
 const BREATH = [0, 1, 2, 1] as const;
 
 /** 캔버스를 기기 픽셀 크기로 맞추고 비운다. */
-function fit(canvas: HTMLCanvasElement): { ctx: CanvasRenderingContext2D; w: number; h: number } | null {
+export function fit(canvas: HTMLCanvasElement): { ctx: CanvasRenderingContext2D; w: number; h: number } | null {
   const dpr = window.devicePixelRatio || 1;
   const w = Math.round(canvas.clientWidth * dpr);
   const h = Math.round(canvas.clientHeight * dpr);
@@ -23,19 +23,9 @@ function fit(canvas: HTMLCanvasElement): { ctx: CanvasRenderingContext2D; w: num
   return { ctx, w, h };
 }
 
-/** 시트의 네모를 k배로 찍는다. 정수 배로 키운 뒤 남는 만큼만 줄여, 배율이 어중간해도 도트 굵기가 고르다. */
-function put(ctx: CanvasRenderingContext2D, img: HTMLImageElement, sx: number, sy: number, sw: number, sh: number, x: number, y: number, k: number): void {
-  const n = Math.max(1, Math.ceil(k - 0.01));
-  const big = document.createElement('canvas');
-  big.width = sw * n;
-  big.height = sh * n;
-  const g = big.getContext('2d');
-  if (!g) return;
-  g.imageSmoothingEnabled = false;
-  g.drawImage(img, sx, sy, sw, sh, 0, 0, big.width, big.height);
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(big, Math.round(x), Math.round(y), Math.round(sw * k), Math.round(sh * k));
+/** 시트의 네모를 k배로 찍는다. 배율이 어중간해도 도트 굵기가 고르다. */
+export function put(ctx: CanvasRenderingContext2D, img: HTMLImageElement, sx: number, sy: number, sw: number, sh: number, x: number, y: number, k: number): void {
+  ctx.drawImage(scaleArt(img, sx, sy, sw, sh, k), Math.round(x), Math.round(y));
 }
 
 type View = 'bust' | 'body' | 'alive';

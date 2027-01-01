@@ -1,6 +1,6 @@
 import { powSafe, safe } from '../lib/math';
 
-export type ThemeId = 'debut' | 'bear' | 'gyaru' | 'saturi' | 'geoje' | 'duo' | 'silla' | 'stage';
+export type ThemeId = 'debut' | 'bear' | 'gyaru' | 'saturi' | 'geoje' | 'duo' | 'japan' | 'silla' | 'stage';
 
 export interface ThemeDef {
   id: ThemeId;
@@ -18,7 +18,7 @@ export interface ThemeDef {
 }
 
 /**
- * 이야기는 여덟 장이고 한 장이 10스테이지다. 8-10을 넘기면 엔딩이 나오고, 그 뒤로는 처음 장부터 앙코르로 다시 돈다.
+ * 이야기는 아홉 장이고 한 장이 10스테이지다. 9-10을 넘기면 엔딩이 나오고, 그 뒤로는 처음 장부터 앙코르로 다시 돈다.
  * 줄거리는 이 게임이 지어낸 것이다. 실제 영상의 대사나 자막을 옮기지 않는다.
  */
 export const THEMES: readonly ThemeDef[] = [
@@ -53,9 +53,14 @@ export const THEMES: readonly ThemeDef[] = [
     monsters: ['memo', 'screw', 'toolbox'], mid: 'vending', boss: 'stamp', joins: '리브·메이 합류',
   },
   {
+    id: 'japan', name: '미나미 일본편', place: '지바의 바닷마을',
+    story: '이번에는 미나미의 고향이다. 집 앞 공중전화는 아직 그 자리에 서 있고, 신발장에서는 부치지 못한 편지가 날아다닌다. 옛 서예 교실의 문을 열자 붓이 제멋대로 춤을 추기 시작한다.',
+    monsters: ['ink', 'letter', 'payphone'], mid: 'brush', boss: 'scroll',
+  },
+  {
     id: 'silla', name: '신라공주 편', place: '경주의 밤',
-    story: '천년 고도의 밤. 고분 사이로 도깨비불이 떠다니고 흙 인형들이 줄을 맞춰 선다. 공주님을 알아본 수문장이 길을 막아선다.',
-    monsters: ['wisp', 'clay', 'tile'], mid: 'lantern', boss: 'guard', joins: '제나 신라공주 의상',
+    story: '천년 고도의 밤. 고분 사이로 도깨비불이 떠다니고 흙 인형들이 줄을 맞춰 선다. 수문장을 지나면 지붕 위에서 검은 그림자가 내려다본다. 백제에서 온 자객이라는데, 어째 대사를 자꾸 틀린다.',
+    monsters: ['wisp', 'clay', 'tile'], mid: 'guard', boss: 'assassin', joins: '제나 신라공주 의상',
   },
   {
     id: 'stage', name: '엔딩 무대', place: '음악방송 무대',
@@ -73,7 +78,7 @@ export function wavesFor(stage: number): number {
   return stage <= 2 ? 3 : stage <= 5 ? 5 : stage <= STAGES_PER_CHAPTER ? 7 : 10;
 }
 
-/** 1부터 세는 장 번호. 앙코르는 9장, 10장으로 이어 센다 */
+/** 1부터 세는 장 번호. 앙코르는 10장, 11장으로 이어 센다 */
 export const chapterOf = (stage: number): number => Math.floor((Math.max(1, stage) - 1) / STAGES_PER_CHAPTER) + 1;
 
 export function themeOf(stage: number): ThemeDef {
@@ -86,7 +91,7 @@ export function stageLabel(stage: number): string {
   return `${chapterOf(s)}-${((s - 1) % STAGES_PER_CHAPTER) + 1}`;
 }
 
-/** 장의 이름. 여덟 장을 넘긴 뒤는 앙코르로 부른다 */
+/** 장의 이름. 아홉 장을 넘긴 뒤는 앙코르로 부른다 */
 export function chapterName(chapter: number): string {
   const theme = THEMES[(chapter - 1) % THEMES.length] as ThemeDef;
   return chapter > THEMES.length ? `앙코르 · ${theme.name}` : `${chapter}장 ${theme.name}`;

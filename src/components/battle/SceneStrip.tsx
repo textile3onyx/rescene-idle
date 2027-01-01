@@ -1,7 +1,8 @@
 import { ChevronRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { shoutIn } from '@/core/voice';
-import { openingOf, speakerOf } from '@/data/scenes';
+import { helperById } from '@/data/helpers';
+import { openingOf, speakerOf, type Line } from '@/data/scenes';
 import { LAST_STAGE, stageLabel } from '@/data/stages';
 import { pendingAfter, storyCard } from '@/engine/progress';
 import { useGame } from '@/store/gameStore';
@@ -14,31 +15,34 @@ const readTime = (text: string) => 1500 + text.length * 75;
 /**
  * 스테이지에 들어설 때 퀘스트 막대 자리에 흐르는 짧은 장면. 전투를 가리지도 멈추지도 않는다.
  * 가만히 두면 저절로 넘어가고, 누르면 바로 다음 말로 간다. 놓친 장면은 이야기 탭에서 다시 읽는다.
+ * 보스에게 지면 같은 자리에서 응원군이 말을 건넨다.
  */
 export function SceneStrip() {
   const stage = useGame((s) => s.stage);
   const fresh = useGame((s) => s.stage > s.scene && s.stage <= LAST_STAGE && storyCard(s) === null && pendingAfter(s) === 0 && s.celebrate.length === 0);
   const wait = useUi((s) => s.touring || s.revealing || s.powerSave || s.offline !== null || s.visiting !== null);
-  return fresh && !wait ? <Strip key={stage} stage={stage} /> : null;
+  const cheer = useUi((s) => s.cheer);
+  const see = useGame((s) => s.seeScene);
+  if (wait) return null;
+  if (cheer) return <Strip key={`cheer:${cheer}`} stage={stage} lines={helperById(cheer).lines} onEnd={() => useUi.setState({ cheer: null })} />;
+  return fresh ? <Strip key={stage} stage={stage} lines={openingOf(stage)} onEnd={() => see(stage)} /> : null;
 }
 
-function Strip({ stage }: { stage: number }) {
-  const lines = openingOf(stage);
-  const see = useGame((s) => s.seeScene);
+function Strip({ stage, lines, onEnd }: { stage: number; lines: readonly Line[]; onEnd: () => void }) {
   const [at, setAt] = useState(0);
   const line = lines[at];
-  const next = () => (at + 1 < lines.length ? setAt(at + 1) : see(stage));
+  const next = () => (at + 1 < lines.length ? setAt(at + 1) : onEnd());
 
   useEffect(() => {
     if (!line) {
-      see(stage);
+      onEnd();
       return;
     }
     shoutIn(line[1]);
     const timer = setTimeout(next, readTime(line[1]));
     return () => clearTimeout(timer);
     // next는 at에서만 달라진다
-  }, [at, stage]);
+  }, [at]);
 
   if (!line) return null;
   const who = speakerOf(stage, line[0]);

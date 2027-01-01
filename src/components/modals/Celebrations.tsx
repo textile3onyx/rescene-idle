@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { FEATURE_MAP, unlockText } from '@/data/features';
 import { DRAWS } from '@/data/draws';
 import { ENDING, faceOf, NPCS } from '@/data/story';
-import { chapterOf, stageLabel, STAGES_PER_CHAPTER, THEMES } from '@/data/stages';
+import { chapterOf, LAST_STAGE, stageLabel, STAGES_PER_CHAPTER, THEMES } from '@/data/stages';
 import { pendingAfter, storyCard } from '@/engine/progress';
 import { play } from '@/core/sound';
 import { useGame } from '@/store/gameStore';
@@ -41,7 +41,7 @@ export function UnlockPopup() {
 }
 
 /**
- * 새 장에 들어설 때 한 번 뜨는 이야기 카드와, 8-10을 넘긴 뒤 한 번 뜨는 엔딩.
+ * 새 장에 들어설 때 한 번 뜨는 이야기 카드와, 마지막 스테이지를 넘긴 뒤 한 번 뜨는 엔딩.
  * 해금 축하가 모두 끝난 뒤에 뜬다.
  */
 export function StoryCard() {
@@ -60,7 +60,7 @@ export function StoryCard() {
     return (
       <Popup label="엔딩" onClose={closeEnding} glow="#ff6ad8">
         <Confetti />
-        <p className="text-[13px] font-bold text-ember">8-10 클리어</p>
+        <p className="text-[13px] font-bold text-ember">{stageLabel(LAST_STAGE)} 클리어</p>
         <p className="mt-1 font-display text-[26px] leading-tight font-extrabold">무대까지</p>
         <div className="mt-4 space-y-2.5 text-left text-sm leading-relaxed break-keep text-bone-dim">
           {ENDING.map((line) => <p key={line}>{line}</p>)}

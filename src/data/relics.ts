@@ -6,7 +6,7 @@ export interface RelicDef {
   desc: string;
   icon:
     | 'slate' | 'camera' | 'tent' | 'honey' | 'sparkle' | 'disc' | 'bubble' | 'letters' | 'shell' | 'chicken'
-    | 'wrench' | 'stamp' | 'lamp' | 'crown' | 'ticket' | 'mic';
+    | 'wrench' | 'stamp' | 'brush' | 'scroll' | 'lamp' | 'crown' | 'ticket' | 'mic';
   color: string;
   /** 가지고만 있어도 멤버 모두에게 걸리는 효과 */
   mods: Mods;
@@ -29,6 +29,8 @@ export const RELICS: readonly RelicDef[] = [
   { id: 'chicken', name: '이모네 통닭 쿠폰', desc: '열 장 모으면 한 마리 더', icon: 'chicken', color: '#ff9a4a', mods: { bossDmg: 0.12 } },
   { id: 'wrench', name: '뭐든 고치는 스패너', desc: '고치기 전보다 조금 더 고장 난다', icon: 'wrench', color: '#9ad0ff', mods: { atkSpeed: 0.05, dotDmg: 0.12 } },
   { id: 'approved', name: '승인 도장', desc: '반려를 뒤집어 찍었더니 통과였다', icon: 'stamp', color: '#ff5a78', mods: { cdr: 0.06, skillDmg: 0.12 } },
+  { id: 'stroke', name: '종이 밖으로 그은 한 획', desc: '제일 힘찬 획은 늘 선을 넘는다', icon: 'brush', color: '#8fa8ff', mods: { extraHit: 0.05, basicDmg: 0.08 } },
+  { id: 'hanging', name: '잘못 쓴 족자', desc: '틀린 글씨도 그날의 글씨다', icon: 'scroll', color: '#f0dcb0', mods: { atkPct: 0.05, hpPct: 0.06 } },
   { id: 'lamp', name: '꺼지지 않는 석등', desc: '천 년째 누가 기름을 채운다', icon: 'lamp', color: '#ffe27a', mods: { chainChance: 0.14, chainCoef: 0.6 } },
   { id: 'crown', name: '공주의 금관', desc: '무겁지만 벗을 생각은 없다', icon: 'crown', color: '#ffd24c', mods: { lifesteal: 0.02, atkPct: 0.08 } },
   { id: 'ticket', name: '첫 줄 입장권', desc: '쓰러져도 앙코르는 한 번 더 온다', icon: 'ticket', color: '#ffb347', mods: { revive: 1, hpPct: 0.08 } },
@@ -49,7 +51,7 @@ export const TROPHIES: Readonly<Record<string, TrophySource>> = Object.fromEntri
   RELICS.map((r, i) => [r.id, { chapter: Math.floor(i / 2) + 1, boss: i % 2 === 0 ? 'mid' : 'chapter' } satisfies TrophySource]),
 );
 
-/** 이 스테이지의 보스를 처음 이기면 남는 기념품. 앙코르(9장부터)에는 없다 */
+/** 이 스테이지의 보스를 처음 이기면 남는 기념품. 앙코르(10장부터)에는 없다 */
 export const stageTrophy = (stage: number): string | undefined => {
   const n = stage % 10;
   if (n !== 0 && n !== 5) return undefined;

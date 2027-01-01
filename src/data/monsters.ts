@@ -47,11 +47,15 @@ export const MONSTERS: Record<string, MonsterDef> = Object.fromEntries([
   m('memo', '반려된 기획서 비행기', 'light', '#f4f0e4', 1.2, 0.8, 0.7, 1.2, 0),
   m('screw', '풀린 나사', 'dark', '#8a94a8', 1.1, 1.0, 1.1, 1.35, 1),
   m('toolbox', '덜컹 공구함', 'fire', '#d8442a', 1.0, 1.3, 1.2, 1.7, 2),
-  // 7장 신라공주 편
+  // 7장 미나미 일본편
+  m('ink', '먹물 방울', 'dark', '#39415f', 1.1, 0.95, 0.8, 1.3, 1),
+  m('letter', '신발장 러브레터', 'light', '#ff9ab8', 1.25, 0.8, 0.7, 1.25, 0),
+  m('payphone', '외톨이 공중전화', 'nature', '#6fc06a', 1.0, 1.3, 1.25, 1.65, 2),
+  // 8장 신라공주 편
   m('wisp', '도깨비불', 'fire', '#3ac8e8', 1.25, 0.8, 0.7, 1.3, 0),
   m('clay', '토우 병정', 'nature', '#b8875a', 1.05, 1.25, 1.25, 1.6, 2),
   m('tile', '웃는 수막새', 'dark', '#8a8478', 1.1, 1.0, 1.0, 1.35, 1),
-  // 8장 엔딩 무대
+  // 9장 엔딩 무대
   m('fog', '무관심 안개', 'dark', '#8a8fa8', 1.2, 0.9, 0.75, 1.5, 0),
   m('cable', '엉킨 인이어 줄', 'dark', '#3a3e54', 1.15, 1.0, 0.9, 1.25, 1),
   m('dimstick', '꺼진 응원봉', 'light', '#6a7088', 1.05, 1.3, 1.25, 1.6, 2),
@@ -128,15 +132,24 @@ export const BOSSES: Record<string, BossDef> = {
     skill: { name: '반려 쾅쾅쾅', cd: 7, target: 'all', hits: 3, coef: 0.5, buffs: [{ kind: 'atkUp', val: 0.2, dur: 4 }], effects: [{ kind: 'stun', chance: 0.15, dur: 1 }], vfx: 'quake' },
   },
   // 7장
-  lantern: {
-    id: 'lantern', name: '석등 지킴이', element: 'light', color: '#9a968a',
-    skill: { name: '등불 밝히기', cd: 8, target: 'row', hits: 1, coef: 1.5, effects: [{ kind: 'burn', chance: 0.5, dur: 4, val: 0.1 }], vfx: 'flame' },
+  brush: {
+    id: 'brush', name: '제멋대로 큰 붓', element: 'dark', color: '#39415f',
+    skill: { name: '종이 밖으로 한 획', cd: 8, target: 'row', hits: 2, coef: 0.75, effects: [{ kind: 'slow', chance: 0.5, dur: 3, val: 0.25 }], vfx: 'slash' },
   },
-  guard: {
-    id: 'guard', name: '천년 수문장', element: 'dark', color: '#5a4a7c',
-    skill: { name: '길을 막는 일도', cd: 7, target: 'all', hits: 1, coef: 1.2, effects: [{ kind: 'bleed', chance: 0.5, dur: 4, val: 0.12 }], buffs: [{ kind: 'defUp', val: 0.2, dur: 5 }], vfx: 'slash' },
+  scroll: {
+    id: 'scroll', name: '끝없는 두루마리', element: 'light', color: '#f0e4c8',
+    skill: { name: '처음부터 다시 쓰기', cd: 7, target: 'all', hits: 2, coef: 0.65, effects: [{ kind: 'atkDown', chance: 0.4, dur: 4, val: 0.15 }], vfx: 'wave' },
   },
   // 8장
+  guard: {
+    id: 'guard', name: '천년 수문장', element: 'dark', color: '#5a4a7c',
+    skill: { name: '길을 막는 일도', cd: 8, target: 'row', hits: 1, coef: 1.5, effects: [{ kind: 'bleed', chance: 0.5, dur: 4, val: 0.1 }], buffs: [{ kind: 'defUp', val: 0.2, dur: 4 }], vfx: 'slash' },
+  },
+  assassin: {
+    id: 'assassin', name: '백제 자객', element: 'dark', color: '#4a4260',
+    skill: { name: '그림자 베기 (다시)', cd: 7, target: 'all', hits: 2, coef: 0.65, effects: [{ kind: 'bleed', chance: 0.4, dur: 4, val: 0.1 }], vfx: 'slash' },
+  },
+  // 9장
   clock: {
     id: 'clock', name: '끝없는 리허설 시계', element: 'light', color: '#d8a030',
     skill: { name: '한 번만 더', cd: 7, target: 'row', hits: 2, coef: 0.8, effects: [{ kind: 'slow', chance: 0.6, dur: 3, val: 0.3 }], vfx: 'lightning' },

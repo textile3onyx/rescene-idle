@@ -13,7 +13,7 @@ import { TUTORIAL_IDS } from '../data/tutorials';
 import { bump, freshFeatures, giveLetters, giveTrophies, grant, guideContext, guideDone } from '../engine/progress';
 import { setUnitMode } from '../lib/format';
 import { bulkCost, maxAffordable, safe } from '../lib/math';
-import { initialState, restoreSave, SAVE_VERSION } from './initial';
+import { initialState, restoreSave, SAVE_VERSION, upgradeSave } from './initial';
 import { gameStorage, SAVE_KEY } from './storage';
 import type { SaveState, Settings } from './types';
 import type { OfflineReward } from './uiStore';
@@ -34,6 +34,10 @@ interface GameActions {
   waveCleared: () => void;
   stageCleared: (stage: number) => void;
   bossChallenged: () => void;
+  /** 보스에게 졌다. 자동 도전을 멈추고 다음 도전에 응원군을 부른다 */
+  bossLost: () => void;
+  /** 기다리던 응원군이 나섰다 */
+  takeAid: () => void;
   setAutoBoss: (on: boolean) => void;
   toggleSpeed: () => void;
 
@@ -120,6 +124,8 @@ export const useGame = create<GameState>()(
         })),
       waveCleared: () => set((s) => ({ waves: Math.min(wavesFor(s.stage), s.waves + 1) })),
       bossChallenged: () => set((s) => bump(s, { challenge: 1 })),
+      bossLost: () => set((s) => ({ autoBoss: false, losses: s.losses + 1, aid: true })),
+      takeAid: () => set({ aid: false }),
       stageCleared: (stage) =>
         set((s) => {
           if (stage !== s.stage) return s;
@@ -236,7 +242,7 @@ export const useGame = create<GameState>()(
       // 저장할 필드는 initialState가 정한다. 액션은 빠진다.
       partialize: (s): SaveState => Object.fromEntries(SAVE_FIELDS.map((k) => [k, s[k]])) as unknown as SaveState,
       // 형태는 restoreSave가 필드 단위로 복구한다. 옛 스키마의 저장본도 같은 길로 들어온다.
-      migrate: (saved) => restoreSave(saved),
+      migrate: (saved, version) => restoreSave(upgradeSave(saved, version)),
       merge: (saved, current) => (saved ? { ...current, ...restoreSave(saved) } : current),
     },
   ),

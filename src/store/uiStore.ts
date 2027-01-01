@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { TabId } from '../data/features';
+import type { HelperId } from '../data/helpers';
 import type { Reward } from '../data/rewards';
 
 export type { TabId };
@@ -43,7 +44,9 @@ interface UiState {
   powerSave: boolean;
   /** 전투 화면의 접이식 옵션이 펼쳐져 있는지 */
   optionsOpen: boolean;
-  /** 방금 승격한 전투력 휘장 번호 */
+  /** 보스에게 진 뒤 말을 건네는 응원군 */
+  cheer: HelperId | null;
+  /** 방금 승격한 리마인 휘장 번호 */
   tierUp: number | null;
   /** 지금 화면을 짚고 있는 튜토리얼이 있는지 */
   touring: boolean;
@@ -68,6 +71,7 @@ export const useUi = create<UiState>()((set) => ({
   gained: null,
   powerSave: false,
   optionsOpen: false,
+  cheer: null,
   tierUp: null,
   touring: false,
   revealing: false,

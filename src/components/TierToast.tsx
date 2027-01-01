@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { cpTier } from '@/data/tiers';
+import { formatPeople } from '@/lib/format';
 import { useUi } from '@/store/uiStore';
 import { TierBadge } from './ui/TierBadge';
 
-/** 전투력 휘장이 승격한 순간 상단에서 내려오는 팡파르. 조작을 막지 않는다. */
+/** 리마인 휘장이 승격한 순간 상단에서 내려오는 팡파르. 조작을 막지 않는다. */
 export function TierToast() {
   const tier = useUi((s) => s.tierUp);
   useEffect(() => {
@@ -22,7 +23,7 @@ export function TierToast() {
       >
         <TierBadge tier={tier} size={46} />
         <span className="leading-tight">
-          <span className="block text-xs font-bold text-bone-dim">전투력 휘장 승격</span>
+          <span className="block text-xs font-bold text-bone-dim">리마인 {formatPeople(def.at)} 명 돌파</span>
           <span className="block font-display text-xl font-extrabold" style={{ color: def.colors[0] }}>{def.name}</span>
         </span>
       </div>

@@ -4,6 +4,8 @@ export type Sfx =
   | 'tap' | 'error' | 'buy' | 'coin' | 'flip'
   // 전투
   | 'hit' | 'slash' | 'crit' | 'skill' | 'thunder' | 'boss' | 'win' | 'lose'
+  // 응원군: 빵빵, 멍멍
+  | 'horn' | 'bark'
   // 연습
   | 'level'
   // 해금·각성
@@ -168,6 +170,17 @@ const RECIPES: Record<Sfx, () => void> = {
   boss: () => { brass(73, 0.9, 0.3); brass(69, 1.0, 0.24, 0.32); noise(0.7, 260, { gain: 0.24 }); },
   win: () => { brass(392, 0.14, 0.2); brass(523, 0.14, 0.2, 0.12); brass(659, 0.5, 0.24, 0.24); chord([784, 1046], 0.05, 0.5, 0.08, { delay: 0.26 }); },
   lose: () => chord([392, 349, 294, 220], 0.17, 0.44, 0.13),
+
+  horn: () => {
+    for (const d of [0, 0.2]) for (const f of [415, 523]) tone(f, 0.15, { type: 'square', gain: 0.07, delay: d, attack: 0.01 });
+    noise(0.3, 500, { to: 90, gain: 0.3, delay: 0.42 });
+  },
+  bark: () => {
+    for (const d of [0, 0.22, 0.4]) {
+      tone(520, 0.11, { type: 'sawtooth', to: 260, gain: 0.12, delay: d, attack: 0.008 });
+      noise(0.08, 1500, { filter: 'bandpass', to: 700, gain: 0.16, delay: d });
+    }
+  },
 
   // 깡! 방망이가 닿는 순간의 짧은 파열음 뒤로 쇳소리가 남는다.
   level: () => chord([523, 784], 0.055, 0.16, 0.12),

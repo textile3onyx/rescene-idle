@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { Speaker } from '@/data/scenes';
 import { foePortrait } from '@/render/sprites';
-import { HeroPortrait, NpcFace } from './HeroPortrait';
+import { fit, HeroPortrait, NpcFace, put } from './HeroPortrait';
 
 /** 방해꾼과 보스의 정면 그림. shadow면 아직 만나지 않은 검은 그림자로 그린다 */
 export function FoePortrait({ id, className = 'size-9', shadow = false }: { id: string; className?: string; shadow?: boolean }) {
@@ -10,21 +10,13 @@ export function FoePortrait({ id, className = 'size-9', shadow = false }: { id: 
     const canvas = ref.current;
     if (!canvas) return;
     const draw = () => {
-      const dpr = window.devicePixelRatio || 1;
-      const w = Math.round(canvas.clientWidth * dpr);
-      const h = Math.round(canvas.clientHeight * dpr);
       const art = foePortrait(id);
-      const ctx = canvas.getContext('2d');
-      if (!w || !h || !art || !ctx) return;
-      canvas.width = w;
-      canvas.height = h;
+      const to = fit(canvas);
+      if (!art || !to) return;
+      const { ctx, w, h } = to;
       const [sx, sy, sw, sh] = art.cell;
       const k = Math.min(w / sw, h / sh);
-      const dw = Math.round(sw * k);
-      const dh = Math.round(sh * k);
-      ctx.imageSmoothingEnabled = k < 1;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(art.img, sx, sy, sw, sh, (w - dw) >> 1, h - dh, dw, dh);
+      put(ctx, art.img, sx, sy, sw, sh, (w - sw * k) / 2, h - Math.round(sh * k), k);
       if (!shadow) return;
       ctx.globalCompositeOperation = 'source-in';
       ctx.fillStyle = '#060a18';

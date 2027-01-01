@@ -1,11 +1,14 @@
 import { FastForward, Flag, Skull, Timer, Undo2 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { FeverGauge } from './FeverGauge';
+import { helperOf } from '@/data/helpers';
+import { GUESTS } from '@/data/scenes';
 import { BOSS_TIER, bossTier, stageLabel, themeOf, wavesFor } from '@/data/stages';
 import { battleController } from '@/engine/battleController';
 import { play } from '@/core/sound';
 import { useGame } from '@/store/gameStore';
 import { useUi } from '@/store/uiStore';
+import { NpcFace } from '../ui/HeroPortrait';
 import { QuickToggles } from './QuickToggles';
 
 function SpeedButton() {
@@ -33,6 +36,9 @@ function StageHud() {
   const waves = useGame((s) => s.waves);
   const autoBoss = useGame((s) => s.autoBoss);
   const setAutoBoss = useGame((s) => s.setAutoBoss);
+  // 지난번에 졌으면 응원군이 기다린다. 누가 올지 단추에 얼굴을 얹어 알린다.
+  const helper = useGame((s) => (s.aid ? helperOf(s.losses) : null));
+  const guest = helper ? GUESTS[helper.face] : undefined;
   const need = wavesFor(stage);
   const ready = waves >= need;
   // 보스에게 진 뒤에는 같은 자리를 반복한다. 다시 도전할 수 있다는 것을 반짝여 알린다.
@@ -60,8 +66,8 @@ function StageHud() {
         }}
         className={`flex h-9 items-center gap-1 rounded-lg px-2.5 text-[13px] font-extrabold ${retry ? 'animate-retry bg-[#e0391c] text-white' : ready ? 'bg-ember-deep text-white shadow-[inset_0_1px_0_rgba(255,220,190,0.4)]' : 'bg-soot-950/80 text-bone-mute'}`}
       >
-        <Skull size={15} aria-hidden="true" />
-        {retry ? '보스 재도전' : tier}
+        {retry && guest ? <NpcFace face={guest.face} color={guest.color} className="-my-1 -ml-1 size-7" /> : <Skull size={15} aria-hidden="true" />}
+        {retry ? (guest ? '같이 재도전' : '보스 재도전') : tier}
       </button>
     </>
   );
@@ -72,11 +78,8 @@ function VisitHud({ stage }: { stage: number }) {
   return (
     <>
       <div className="min-w-0 flex-1">
-        <p className="flex items-baseline gap-2 font-display leading-none font-bold [text-shadow:0_1px_4px_rgba(0,0,0,0.9)]">
-          <span className="text-[19px]">{stageLabel(stage)}</span>
-          <span className="truncate text-[13px] text-bone-dim">{themeOf(stage).name}</span>
-        </p>
-        <p className="mt-1.5 text-xs leading-none font-bold text-patina [text-shadow:0_1px_3px_#000]">다시 온 스테이지</p>
+        <p className="font-display text-[19px] leading-none font-bold whitespace-nowrap [text-shadow:0_1px_4px_rgba(0,0,0,0.9)]">{stageLabel(stage)}</p>
+        <p className="mt-1.5 truncate text-xs leading-none font-bold text-patina [text-shadow:0_1px_3px_#000]">다시 온 스테이지</p>
       </div>
       <button type="button" onClick={() => { play('tap'); battleController.visit(null); }} className="flex h-9 items-center gap-1 rounded-lg bg-soot-950/80 px-2.5 text-[13px] font-bold">
         <Undo2 size={15} aria-hidden="true" />돌아가기

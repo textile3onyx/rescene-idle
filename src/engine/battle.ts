@@ -1,6 +1,7 @@
 import { PASSIVE, type ClassId } from '../data/classes';
 import type { ElementId } from '../data/elements';
 import { FEVER } from '../data/fever';
+import { HELP, type HelperId } from '../data/helpers';
 import type { SkillDef, SkillEffect, SkillVfx, StatusKind } from '../data/heroes';
 import type { ModKey, Mods } from '../data/mods';
 import { pick, pickWeighted, safe, shuffle, type Rng } from '../lib/math';
@@ -79,6 +80,7 @@ export type BattleEvent =
   | { t: 'judgment'; dst: number[] }
   | { t: 'splash'; dst: number }
   | { t: 'fever'; on: boolean }
+  | { t: 'helper'; id: HelperId }
   | { t: 'death'; dst: number }
   | { t: 'revive'; dst: number }
   | { t: 'spawn'; uids: number[]; boss: boolean }
@@ -99,6 +101,8 @@ export interface BattleConfig {
   fever?: Pick<Fever, 'heat' | 'left' | 'auto'>;
   allies: UnitInit[];
   waves: UnitInit[][];
+  /** 시작하고 곧 한 번 거들고 가는 응원군 */
+  helper?: HelperId | null;
   /** 0이면 무제한 */
   timeLimit?: number;
   allyTeam?: Mods;
@@ -142,6 +146,8 @@ export interface Battle {
   rng: Rng;
   nextUid: number;
   fever: Fever | null;
+  /** 아직 거들지 않은 응원군 */
+  helper: HelperId | null;
 }
 
 const NO_MODS: Mods = {};
@@ -208,6 +214,7 @@ export function createBattle(cfg: BattleConfig): Battle {
     intermission: cfg.intermission ?? 0.9, waveHeal: cfg.waveHeal ?? 0,
     queue: [], rng: cfg.rng ?? Math.random, nextUid: 0,
     fever: cfg.fever ? { ...cfg.fever, hitAt: -1 } : null,
+    helper: cfg.helper ?? null,
   };
   b.units = cfg.allies.map((u) => makeUnit(b, u, 0));
   if (b.units.length === 0) {
@@ -366,6 +373,35 @@ function killUnit(b: Battle, u: Unit): void {
   u.statuses = [];
   b.events.push({ t: 'death', dst: u.uid });
   if (u.side === 1 && b.fever && b.fever.left <= 0) b.fever.heat = Math.min(1, b.fever.heat + FEVER.perKill);
+}
+
+/** 응원군이 저마다의 방식으로 한 번 거든다. */
+function help(b: Battle, id: HelperId): void {
+  b.helper = null;
+  b.events.push({ t: 'helper', id });
+  switch (id) {
+    case 'uncles':
+      for (const u of living(b, 1)) applyDamage(b, null, u, u.maxHp * HELP.crash, true, 'proc');
+      break;
+    case 'mom':
+      for (const u of living(b, 0)) addShield(b, u, u.maxHp * HELP.lunch);
+      break;
+    case 'fans':
+      // 이미 부르고 있었다면 남은 시간만 가득 채운다.
+      if (b.fever && b.fever.left > 0) b.fever.left = FEVER.time;
+      else if (b.fever) {
+        b.fever.heat = 1;
+        igniteFever(b);
+      }
+      break;
+    case 'byeol':
+      for (const u of living(b, 1)) {
+        u.statuses = u.statuses.filter((s) => s.kind !== 'stun');
+        u.statuses.push({ kind: 'stun', left: HELP.bark, val: 0, stacks: 1, src: 0 });
+        b.events.push({ t: 'text', dst: u.uid, text: '멈칫!', tone: 'stun' });
+      }
+      break;
+  }
 }
 
 // ── 신명 폭주 ───────────────────────────────────────────────
@@ -659,6 +695,7 @@ export function stepBattle(b: Battle, dt = TICK): void {
     return;
   }
   b.t += dt;
+  if (b.helper && b.t >= HELP.at - 1e-6) help(b, b.helper);
   if (Math.floor(b.t / TURN_SEC + 1e-6) > b.turn) startTurn(b);
   resolveQueue(b);
 

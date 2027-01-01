@@ -2,8 +2,8 @@ import type { GuideMood } from './quests';
 import { THEMES, type ThemeId } from './stages';
 
 /**
- * 장마다 부탁을 건네는 사람들. 모두 이 게임이 지어낸 이름 없는 인물이고, 말도 지어낸 것이다.
- * 실제 인물의 이름이나 영상 속 대사는 쓰지 않는다.
+ * 장마다 부탁을 건네는 사람들. 이름 대신 하는 일로만 부르고, 말은 모두 이 게임이 지어낸 것이다.
+ * 서예 선생님, 복서님, 종부님처럼 영상에 나온 분에게서 자리만 빌린 경우에도 실명과 영상 속 대사는 쓰지 않고, 얼굴은 닮지 않은 일반적인 그림으로 둔다.
  */
 export interface NpcDef {
   name: string;
@@ -121,6 +121,24 @@ export const NPCS: Record<ThemeId, readonly [NpcDef, NpcDef]> = {
       },
     },
   ],
+  japan: [
+    {
+      name: '서예 선생님', color: '#7a90d8',
+      lines: {
+        fight: '먹물이 또 도망갔네요. 종이에 떨어지기 전에 잡아 주세요.',
+        train: '한 획을 백 번. 글씨도 노래도 그렇게 늡니다.',
+        team: '여럿이 쓰면 글씨가 커져요. 다 같이 붓을 잡아 봐요.',
+      },
+    },
+    {
+      name: '복서님', color: '#e0643c',
+      lines: {
+        fight: '공중전화가 길을 막았어요. 주먹 말고 살살 부탁드려요.',
+        train: '줄넘기 삼백 개면 무대에서도 숨이 안 차요. 같이 해요.',
+        team: '링에 오를 때도 코너에는 사람이 있어야 해요. 다 챙겨 가요.',
+      },
+    },
+  ],
   silla: [
     {
       name: '문화해설사 선생님', color: '#c8a03c',
@@ -131,11 +149,11 @@ export const NPCS: Record<ThemeId, readonly [NpcDef, NpcDef]> = {
       },
     },
     {
-      name: '찻집 사장님', color: '#6fa87a',
+      name: '종갓집 종부님', color: '#6fa87a',
       lines: {
-        fight: '흙 인형들이 찻잔을 자꾸 넘어뜨려요. 좀 말려 줘요.',
-        train: '차 우리는 동안 한 곡만 맞춰 보고 가요.',
-        team: '다섯 잔 준비해 둘게요. 다 같이 오세요.',
+        fight: '흙 인형들이 밥상 앞까지 줄을 섰네요. 좀 돌려보내 줘요.',
+        train: '밥 뜸 들이는 동안 한 곡만 맞춰 보고 와요.',
+        team: '다섯 그릇 퍼 뒀어요. 식기 전에 다 불러와요.',
       },
     },
   ],
@@ -169,10 +187,10 @@ export function npcOf(chapter: number, index: number): NpcDef & { face: string }
 /** 인물 얼굴 그림의 이름(render/spriteMap.ts의 FACE_ART) */
 export const faceOf = (theme: ThemeId, who: 0 | 1): string => `${theme}:${who}`;
 
-/** 8-10을 넘긴 뒤 한 번 나오는 엔딩 글 */
+/** 9-10을 넘긴 뒤 한 번 나오는 엔딩 글 */
 export const ENDING: readonly string[] = [
   '막이 열렸다.',
-  '작은 스튜디오에서 꾸벅 인사하던 날부터, 산과 바다와 대기실과 천년의 밤을 지나 여기까지 왔다.',
+  '작은 스튜디오에서 꾸벅 인사하던 날부터, 산과 바다와 대기실을 지나고, 미나미의 동네와 천년의 밤까지 건너 여기에 왔다.',
   '객석의 안개는 걷혔고, 다섯 개의 마이크가 나란히 섰다.',
   '이 이야기는 여기까지다. 진짜 무대는 게임 밖에서 이어진다.',
 ];

@@ -114,6 +114,19 @@ export const TRACKS: Readonly<Record<ThemeId, Track>> = {
       melody: join("6 - 4 6 1' - . 6", "7 - 5 7 2' - . 7", "5 - 7 5 3 - 5 7", "1' - 6 - 3 . 6 7", "2' - 6 2' 4' - 2' 6", "7 - 2' 7 5 - 7 2'", "1' - 3' 1' 5 - 3 5", "1' . 1' . . . . ."),
     },
   },
+  // 먹을 갈고 바다를 보는 오후
+  japan: {
+    bpm: 112, root: 64, scale: 'major', swing: 0.12, lead: 'pluck',
+    kick: 'x..x....x.x.....', snare: '....x.......x...', hat: '..o...o...o...o.', bass: 'x.....x.x.......', comp: '..x...x...x...x.', wood: 'x...x.x...x.x...',
+    verse: {
+      chords: [1, 4, 2, 5, 1, 4, 5, 1],
+      melody: join("5 . 6 5 1' - . 6", "6 - 5 4 6 - . .", "4 . 5 6 2' - 1' 6", "5 - . 2 5 - . .", "1' . 2' 1' 5 - 6 5", "4 - 6 1' 6 - 5 4", "2 . 4 5 2 - 4 5", "1 - - . 1 2 4 5"),
+    },
+    chorus: {
+      chords: [4, 5, 1, 6, 4, 5, 1, 1],
+      melody: join("1' - 2' 1' 6 - 5 6", "2' - 1' 2' 5 - 6 1'", "5' - 4' 2' 1' - 2' -", "6 1' 2' 1' 6 - . 6", "4' - 2' 4' 1' - 6 1'", "2' - 2' 4' 5' - 4' 2'", "1' - 5 6 1' - 2' 4'", "1' - - - . . . ."),
+    },
+  },
   // 등불이 흔들리는 천년의 밤
   silla: {
     bpm: 84, root: 57, scale: 'minor', swing: 0.1, lead: 'pluck',
@@ -147,7 +160,7 @@ export const TRACKS: Readonly<Record<ThemeId, Track>> = {
  * 어느 곡을 어느 장에 놓을지는 이 게임이 골랐다.
  */
 export const SONGS: Readonly<Record<ThemeId, string>> = {
-  debut: 'UhUh', bear: 'Pinball', gyaru: 'LOVE ATTACK', saturi: 'Glow Up', geoje: 'Deja Vu', duo: 'YoYo', silla: 'Runaway', stage: 'With',
+  debut: 'UhUh', bear: 'Pinball', gyaru: 'LOVE ATTACK', saturi: 'Glow Up', geoje: 'Deja Vu', duo: 'YoYo', japan: 'Bloom', silla: 'Runaway', stage: 'With',
 };
 
 export const songLink = (theme: ThemeId): string => `https://www.youtube.com/results?search_query=${encodeURIComponent(`RESCENE 리센느 ${SONGS[theme]} official`)}`;

@@ -61,8 +61,11 @@ export interface SaveState {
   tutorials: string[];
   guide: GuideQuest;
   counters: Counts;
+  /** 보스에게 진 횟수와, 다음 도전에 응원군이 기다리는지(data/helpers.ts) */
+  losses: number;
+  aid: boolean;
 
-  /** 확인한 전투력 휘장 단계. -1이면 아직 재지 않았다 */
+  /** 확인한 리마인 휘장 단계. -1이면 아직 재지 않았다 */
   cpTier: number;
   /** 소개 카드를 본 가장 높은 장 */
   seenChapter: number;

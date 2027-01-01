@@ -1,5 +1,6 @@
 import { ELEMENTS } from '../data/elements';
 import { FEVER } from '../data/fever';
+import { HELP, type HelperId } from '../data/helpers';
 import { LEADER_ID, type SkillVfx, type StatusKind } from '../data/heroes';
 import type { ThemeId } from '../data/stages';
 import { auraTier } from '../data/tiers';
@@ -13,7 +14,7 @@ import { drawLoot, drawSmear, moveLoot, newLoot, newParticle, newSmear, Pool, ty
 import { dither, Grid, ink, pixelBuffer, toCanvas } from './pixel';
 import { loadPixelFont, pixelText, textWidth, type TextColor } from './pixelText';
 import { ELEMENT_PALETTES } from './pixelArtKit';
-import { bodyGlow, dissolve, drawFrame, ghost, KIT, motionOf, POSES, TALL, unitFrame, wispFrames, type KitElement, type PoseId } from './sprites';
+import { bodyGlow, dissolve, drawFrame, ghost, guestFrame, KIT, motionOf, POSES, TALL, unitFrame, wispFrames, type Frame, type GuestId, type KitElement, type PoseId } from './sprites';
 import { dot, drawVfx, fine, pixelBolt, pixelDisc, pixelFlame, pixelRing } from './vfx';
 
 type Ctx = CanvasRenderingContext2D;
@@ -119,7 +120,7 @@ const HITSTOP = 0.035;
 const AURA: readonly (string | null)[] = [null, '#b06af0', '#ff4c6a', '#3ce6b8'];
 /** 이펙트와 막대를 찍을 때 도트 하나를 나누는 칸 수. 시트 그림의 촘촘한 도트와 굵기를 맞춘다. */
 const M = 3;
-/** 도트 하나의 크기(CSS 픽셀). 기기 배율을 곱해 정수로 맞춘다. */
+/** 도트 하나의 크기(CSS 픽셀). 정수로 맞춘 기기 배율을 곱한다. */
 const DOT = 3;
 
 const easeOut = (p: number) => 1 - Math.pow(1 - p, 3);
@@ -136,6 +137,8 @@ export class BattleRenderer {
   private art: Ctx;
   private cssW = 0;
   private cssH = 0;
+  /** 기기의 배율과, 실제로 그리는 배율 */
+  private ratio = 0;
   private dpr = 1;
   /** 도트 하나의 크기(기기 픽셀)와 글꼴 도트 하나의 크기 */
   private px = 2;
@@ -169,6 +172,12 @@ export class BattleRenderer {
   private shake = 0;
   private time = 0;
   private swings = 0;
+  /** 무대를 가로지르는 응원군과 흐른 시간 */
+  private guest: { id: HelperId; t: number } | null = null;
+  /** 별이가 앉은 자리. 자리가 바뀌면 종종걸음으로 옮긴다 */
+  private pupX = -1;
+  /** 알림 글이 차지한 하늘의 아래 끝(도트). 떠오르는 말은 이 위로 올라가지 않는다 */
+  private bannerFoot = 0;
   private banner: { text: string; sub: string; t: number; color: string } | null = null;
   /** 아직 찍지 않은 자세. 프레임마다 조금씩 미리 만들어 첫 공격이 끊기지 않게 한다. */
   private warm: (() => void)[] = [];
@@ -193,15 +202,21 @@ export class BattleRenderer {
   }
 
   resize(w: number, h: number, dpr: number): void {
-    if (w === this.cssW && h === this.cssH && dpr === this.dpr) return;
+    if (w === this.cssW && h === this.cssH && dpr === this.ratio) return;
     this.cssW = w;
     this.cssH = h;
-    this.dpr = dpr;
-    // 언제나 정수 배율로만 키운다. 소수 배율을 쓰면 도트 크기가 들쭉날쭉해진다.
-    this.px = Math.max(1, Math.round(dpr * DOT));
-    this.tp = Math.max(1, Math.round(dpr));
-    this.canvas.width = Math.round(w * dpr);
-    this.canvas.height = Math.round(h * dpr);
+    // 도트 하나는 언제나 3의 배수 픽셀이다. 그래야 그 3분의 1로 그리는 막대와 테두리의 굵기가 고르다.
+    // 배율이 정수에서 멀거나(1.25, 1.5) 4보다 크면 더 크게 또는 작게 그려 두고 브라우저가 매끄럽게 맞추게 한다.
+    const whole = Math.min(4, Math.max(1, Math.round(dpr)));
+    const near = Math.abs(whole / dpr - 1) <= 0.15;
+    const scale = near ? whole : Math.min(4, Math.ceil(dpr));
+    this.dpr = near ? dpr : scale;
+    this.ratio = dpr;
+    this.px = scale * DOT;
+    this.tp = scale;
+    this.canvas.style.imageRendering = near ? '' : 'auto';
+    this.canvas.width = Math.round(w * this.dpr);
+    this.canvas.height = Math.round(h * this.dpr);
     this.w = Math.ceil(this.canvas.width / this.px);
     this.h = Math.ceil(this.canvas.height / this.px);
     // 좌표는 도트 단위로 쓰되 버퍼는 기기 해상도로 잡는다. 도트는 정수 배율로 커지고 시트 그림은 제 해상도로 찍힌다.
@@ -224,7 +239,16 @@ export class BattleRenderer {
     this.warm = [];
     this.particles.clear();
     this.smears.clear();
+    this.guest = null;
+    this.pupX = -1;
     // 바닥에 떨어진 재화와 처치 배너는 다음 전투로 넘어가도 끝까지 보여 준다.
+  }
+
+  /** 응원군이 무대로 들어온다. 거드는 때는 전투 쪽의 HELP.at과 맞춘다. */
+  callGuest(id: HelperId): void {
+    this.guest = { id, t: 0 };
+    const count = id === 'byeol' ? 4 : 3;
+    for (let n = 0; n < count; n++) this.warm.unshift(() => guestFrame(id, n));
   }
 
   showBanner(text: string, sub: string, color = '#ffb35c'): void {
@@ -339,6 +363,9 @@ export class BattleRenderer {
         case 'fever':
           if (e.on) this.onFever();
           break;
+        case 'helper':
+          this.onHelper(b, e.id);
+          break;
         case 'death': {
           const c = this.center(b, e.dst);
           if (c) this.onDeath(c.x, c.y, c.u);
@@ -356,6 +383,25 @@ export class BattleRenderer {
         default:
       }
     }
+  }
+
+  private onHelper(b: Battle, id: HelperId): void {
+    if (id === 'mom') {
+      for (const u of b.units) {
+        const c = u.side === 0 && u.alive ? this.center(b, u.uid) : null;
+        if (c) this.sparkle(c.x, c.y, '#FFE9A8', 5);
+      }
+      return;
+    }
+    const boss = b.units.find((u) => u.side === 1);
+    const c = boss ? this.center(b, boss.uid) : null;
+    if (!boss || !c || id === 'fans') return;
+    if (id === 'uncles') {
+      this.addShake(7);
+      this.boom(c.x - this.wide(boss) * 0.4, c.foot);
+      this.burst(c.x - this.wide(boss) * 0.4, c.foot - 6, '#FFD257', 18, 60);
+      this.view(boss).kv = 120;
+    } else this.ring(c.x - this.wide(boss) * 0.5, c.foot - 5, 9, 'rgba(255,240,190,0.9)', 0.35);
   }
 
   private onDeath(x: number, y: number, u: Unit): void {
@@ -787,8 +833,18 @@ export class BattleRenderer {
       const alive = new Set(b.units.map((u) => u.uid));
       for (const uid of this.views.keys()) if (!alive.has(uid)) this.views.delete(uid);
       const order = [...b.units].sort((p, q) => this.view(p).y - this.view(q).y || p.uid - q.uid);
-      for (const u of order) this.drawUnit(u, step, dt, walking);
+      const pup = this.pupHome(step);
+      let drawn = false;
+      for (const u of order) {
+        if (!drawn && this.view(u).y > pup.y) {
+          this.drawPup(b, pup, walking);
+          drawn = true;
+        }
+        this.drawUnit(u, step, dt, walking);
+      }
+      if (!drawn) this.drawPup(b, pup, walking);
       for (const u of order) if (u.alive) this.drawBars(u);
+      this.drawGuest(b, step);
     }
     this.drawEffects(step);
     this.drawSmears(step);
@@ -996,6 +1052,110 @@ export class BattleRenderer {
         });
       }
     }
+  }
+
+  // ── 별이와 응원군 ─────────────────────────────────────────
+  /** 원이의 발치, 아랫줄 두 사람 사이의 빈자리. 원이 어머니가 와 있으면 옆으로 비켜 앉는다 */
+  private pupHome(dt: number): { x: number; y: number } {
+    const a = this.cellPos(0, 7);
+    const x = a.x + (this.guest?.id === 'mom' ? this.colGap * 0.62 : 0);
+    this.pupX = this.pupX < 0 ? x : this.pupX + (x - this.pupX) * Math.min(1, dt * 6);
+    return { x: this.pupX, y: a.y + 1 };
+  }
+
+  /** 보스의 코앞 */
+  private bossFront(b: Battle): { x: number; y: number } {
+    const at = this.cellPos(1, 4);
+    const boss = b.units.find((u) => u.side === 1);
+    return { x: at.x - (boss ? this.wide(boss) * 0.42 : 10), y: at.y };
+  }
+
+  private putGuest(f: Frame, x: number, y: number, dir: 1 | -1 = 1): void {
+    const ctx = this.art;
+    ctx.fillStyle = 'rgba(4,6,14,0.5)';
+    fine(ctx, x, y, M, () => pixelDisc(ctx, 0, 0, f.wide * 0.4 * M, Math.min(8, f.wide * 0.08 * M)));
+    drawFrame(ctx, f.img, f, Math.round(x * M) / M, Math.round(y * M) / M, dir);
+  }
+
+  /** 강아지 별이. 늘 원이를 따라다니고, 응원군 차례가 오면 보스 앞까지 달려가 짖고 온다. 싸움의 셈에는 들지 않는다. */
+  private drawPup(b: Battle, home: { x: number; y: number }, walking: boolean): void {
+    const trot = Math.floor(this.time * 9) % 2;
+    const run = (up: number) => guestFrame('byeol', 1 + trot, 0, up);
+    if (this.guest?.id === 'byeol') {
+      const { t } = this.guest;
+      const goal = this.bossFront(b);
+      const gx = goal.x - 6;
+      const gy = goal.y + this.rowGap * 0.3;
+      const back = HELP.at + 1.3;
+      if (t < HELP.at) {
+        const k = t / HELP.at;
+        this.putGuest(run(trot * 2), home.x + (gx - home.x) * k, home.y + (gy - home.y) * k);
+        return;
+      }
+      if (t < back) {
+        const beat = Math.floor((t - HELP.at) * 7) % 2;
+        this.putGuest(guestFrame('byeol', 3, 0, beat * 3), gx, gy);
+        return;
+      }
+      const k = (t - back) / 0.9;
+      if (k < 1) {
+        this.putGuest(run(trot * 2), gx + (home.x - gx) * k, gy + (home.y - gy) * k, -1);
+        return;
+      }
+      this.guest = null;
+    }
+    const raging = (b.fever?.left ?? 0) > 0;
+    const f = walking ? run(trot * 2) : raging ? guestFrame('byeol', trot ? 3 : 0, 0, trot * 3) : guestFrame('byeol', 0, Math.floor(this.time * 2.4) % 2);
+    this.putGuest(f, home.x, home.y);
+  }
+
+  /** 응원군이 들어와 한 번 거들고 나간다. 글씨가 뒤집히지 않도록 차와 팻말은 늘 앞을 본다. */
+  private drawGuest(b: Battle, step: number): void {
+    const g = this.guest;
+    if (!g) return;
+    g.t += step;
+    if (g.id === 'byeol') return; // 별이는 제자리 순서에서 그린다
+    const { t } = g;
+    const beat = Math.floor(t * 8) % 2;
+    const frame = (n: number, bob = 0, up = 0) => guestFrame(g.id as GuestId, n, bob, up);
+    if (g.id === 'uncles') {
+      const half = frame(1).wide / 2;
+      const goal = this.bossFront(b);
+      const from = -half - 3;
+      const hit = goal.x - half * 0.86;
+      const y = goal.y + this.rowGap * 0.55;
+      const leave = HELP.at + 0.6;
+      if (t < HELP.at) this.putGuest(frame(1, 0, beat), from + (hit - from) * (t / HELP.at) ** 1.5, y);
+      else if (t < leave) this.putGuest(frame(2), hit, y);
+      else {
+        const k = (t - leave) / 1.2;
+        if (k >= 1) this.guest = null;
+        else this.putGuest(frame(0, beat), hit + (from - hit) * k * k, y);
+      }
+      return;
+    }
+    if (g.id === 'mom') {
+      const spot = this.cellPos(0, 7);
+      const from = -10;
+      const leave = HELP.at + 1.8;
+      if (t < HELP.at) this.putGuest(frame(beat, 0, beat), from + (spot.x - from) * easeOut(t / HELP.at), spot.y);
+      else if (t < leave) this.putGuest(frame(2, beat), spot.x, spot.y);
+      else {
+        const k = (t - leave) / 1;
+        if (k >= 1) this.guest = null;
+        else this.putGuest(frame(beat, 0, beat), spot.x + (from - spot.x) * k, spot.y, -1);
+      }
+      return;
+    }
+    // 리마인: 무대 앞줄에서 일어나 함께 부르고 앉는다
+    const f = frame(1 + beat, 0, beat * 2);
+    const x = this.w * 0.52;
+    const seat = this.h - 5 * this.unit;
+    const sink = f.tall + 8;
+    const leave = HELP.at + 3.2;
+    const rise = t < HELP.at ? 1 - easeOut(t / HELP.at) : t < leave ? 0 : (t - leave) / 0.7;
+    if (rise >= 1 && t > leave) this.guest = null;
+    else drawFrame(this.art, f.img, f, Math.round(x), Math.round(seat + sink * rise), 1);
   }
 
   private get auraColor(): string {
@@ -1275,6 +1435,7 @@ export class BattleRenderer {
       t.vy += 19 * step;
       t.x += t.vx * step;
       t.y += t.vy * step;
+      if (t.display && this.banner) t.y = Math.max(t.y, this.bannerFoot);
       live.push(t);
       // 사라질 때는 흐려지는 대신 깜빡인다.
       if (t.t > t.dur * 0.8 && Math.floor(t.t * 24) % 2) continue;
@@ -1342,6 +1503,7 @@ export class BattleRenderer {
     const gap = 5 * this.tp;
     const mainW = textWidth(bn.text, this.tp, bn.color);
     const lines = bn.sub ? this.wrapSub(bn.sub, mainW + gap) : [];
+    this.bannerFoot = (y + (lines.length > 0 && !lines[0]?.beside ? lines.length * 14 : 0) * this.tp + 22 * this.tp) / this.px;
     // 한 줄에 들어가면 나란히, 아니면 설명을 제목 아래에 접어 쓴다.
     const inline = lines.length === 1 && lines[0]?.beside === true;
     const subW = inline ? textWidth(lines[0]?.text ?? '', this.tp, SUB_INK) + gap : 0;

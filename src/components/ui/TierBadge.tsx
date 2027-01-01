@@ -3,7 +3,7 @@ import { cpTier } from '@/data/tiers';
 
 const SHIELD = 'M16 3.500 27 7v9.500c0 6.500-4.500 10.500-11 13-6.500-2.500-11-6.500-11-13V7Z';
 
-/** 전투력 휘장. 단계가 오를수록 날개·별·왕관·불꽃이 더해진다. 0은 빈 방패. */
+/** 리마인 휘장. 단계가 오를수록 날개·별·왕관·불꽃이 더해진다. 0은 빈 방패. */
 export function TierBadge({ tier, size = 24, className = '' }: { tier: number; size?: number; className?: string }) {
   const id = useId();
   const def = cpTier(tier);

@@ -21,6 +21,7 @@ const { partyOf } = await import('../src/engine/stats');
 const { guideDone } = await import('../src/engine/progress');
 const { availableDraws } = await import('../src/data/draws');
 const { BOSS_TIER, bossTier, stageLabel, wavesFor, LAST_STAGE } = await import('../src/data/stages');
+const { helperOf } = await import('../src/data/helpers');
 const { GROWTH, GROWTH_IDS } = await import('../src/data/growth');
 const { HEROES } = await import('../src/data/heroes');
 const { canPromote } = await import('../src/data/stars');
@@ -86,7 +87,10 @@ function run(until: number): { marks: Map<number, number>; seconds: number; fail
     const party = partyOf(s);
     if (ready && party.cp >= retryCp) {
       g().bossChallenged();
-      const b = createBattle({ fever: { ...fever, auto: true }, allies: partyUnits(party), allyTeam: party.teamMods, waves: [stageBoss(stage)], timeLimit: BOSS_TIER[bossTier(stage)].time });
+      // 진 뒤의 도전에는 응원군이 따라온다. NO_HELP=1이면 없이 잰다.
+      const helper = s.aid && !process.env.NO_HELP ? helperOf(s.losses).id : null;
+      g().takeAid();
+      const b = createBattle({ helper, fever: { ...fever, auto: true }, allies: partyUnits(party), allyTeam: party.teamMods, waves: [stageBoss(stage)], timeLimit: BOSS_TIER[bossTier(stage)].time });
       const won = runToEnd(b, 120) === 'win';
       if (b.fever) fever = { heat: b.fever.heat, left: b.fever.left };
       spend(b.t, won ? 1.25 : 1.1);
@@ -96,6 +100,7 @@ function run(until: number): { marks: Map<number, number>; seconds: number; fail
         retryCp = 0;
       } else {
         fails += 1;
+        g().bossLost();
         failAt.set(stage, (failAt.get(stage) ?? 0) + 1);
         if (process.env.SIM_LOG) {
           const boss = b.units.find((u) => u.side === 1);
@@ -121,7 +126,7 @@ function run(until: number): { marks: Map<number, number>; seconds: number; fail
 
 const runs = Number(process.argv[2] ?? 3);
 const until = Number(process.argv[3] ?? LAST_STAGE);
-const CHECK = [5, 9, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80].filter((n) => n <= until);
+const CHECK = [5, 9, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90].filter((n) => n <= until);
 const all: number[][] = [];
 for (let i = 0; i < runs; i++) {
   const r = run(until);

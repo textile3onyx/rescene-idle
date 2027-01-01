@@ -1,11 +1,13 @@
 import { Settings } from 'lucide-react';
 import { LEADER_ID } from '@/data/heroes';
 import { chapterName, chapterOf, expToNext } from '@/data/stages';
+import { fansOf } from '@/data/tiers';
 import { partyOf } from '@/engine/stats';
 import { openTab } from '@/hooks/navigate';
 import { play } from '@/core/sound';
 import { useGame } from '@/store/gameStore';
 import { useUi } from '@/store/uiStore';
+import { formatPeople } from '@/lib/format';
 import { HeroPortrait } from './ui/HeroPortrait';
 import { TierBadge } from './ui/TierBadge';
 import { GameIcon } from './ui/GameIcon';
@@ -15,7 +17,7 @@ export function TopBar() {
   const level = useGame((s) => s.userLevel);
   const exp = useGame((s) => s.userExp);
   const gold = useGame((s) => s.gold);
-  const cp = useGame((s) => partyOf(s).cp);
+  const fans = useGame((s) => fansOf(partyOf(s).cp));
   const tier = useGame((s) => Math.max(0, s.cpTier));
   const chapter = useGame((s) => chapterName(chapterOf(s.stage)));
   const f = useFormat();
@@ -30,7 +32,7 @@ export function TopBar() {
           onClick={() => {
             if (openTab('members')) play('tap');
           }}
-          aria-label={`팀 레벨 ${level}, ${chapter}, 총 전투력 ${f(cp)}. 멤버 보기`}
+          aria-label={`팀 레벨 ${level}, ${chapter}, 리마인 ${formatPeople(fans)}명. 멤버 보기`}
           className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-xl pr-2 pl-1 text-left hover:bg-soot-800"
         >
           <HeroPortrait id={LEADER_ID} className="size-[42px]" />
@@ -41,8 +43,11 @@ export function TopBar() {
             </span>
             <span className="mt-0.5 flex h-[22px] items-center gap-1.5">
               <TierBadge tier={tier} size={21} />
-              <span className="shrink-0 font-display text-[21px] leading-[22px] font-extrabold text-[#ffdca8]">{f(cp)}</span>
-              <span className="ml-1.5 block h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-black/55" role="progressbar" aria-label="경험치" aria-valuenow={Math.round(ratio * 100)} aria-valuemin={0} aria-valuemax={100}>
+              <span className="flex shrink-0 items-baseline gap-1 text-[11px] leading-[22px] font-bold text-[#e8b98a]">
+                리마인
+                <span><span className="font-display text-[20px] font-extrabold text-[#ffdca8]">{formatPeople(fans)}</span>명</span>
+              </span>
+              <span className="ml-1 block h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-black/55" role="progressbar" aria-label="경험치" aria-valuenow={Math.round(ratio * 100)} aria-valuemin={0} aria-valuemax={100}>
                 <span className="block h-full rounded-full bg-[#6fc0ec]" style={{ width: `${ratio * 100}%` }} />
               </span>
             </span>

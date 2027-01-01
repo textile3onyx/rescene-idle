@@ -27,6 +27,7 @@ export const PALETTES: Record<ThemeId, Palette> = {
   saturi: { sky: ['#1a1020', '#5a2a3c', '#f08a4a'], moon: '#ffe0a0', far: '#6a3a4a', mid: '#24141e', rim: '#ffb070', ground: '#40283a', tile: '#8a5a6a', motes: ['#ffc940', '#ff7a3a'], drift: -0.3 },
   geoje: { sky: ['#08182e', '#14508a', '#58b8d8'], moon: '#f4ffff', far: '#1c5a8a', mid: '#0a2038', rim: '#9ae4f8', ground: '#20486a', tile: '#4a90b8', motes: ['#d8fbff', '#ffe08a'], drift: 0.6 },
   duo: { sky: ['#10101c', '#2c2c4a', '#6a6a8a'], moon: '#ffeec0', far: '#3a3a5c', mid: '#16161f', rim: '#b0b8d0', ground: '#2c2c40', tile: '#62688a', motes: ['#ffd24c', '#9ad0ff'], drift: -0.2 },
+  japan: { sky: ['#1c2a5c', '#6a5a9a', '#ffb088'], moon: '#fff2c8', far: '#4a5a94', mid: '#1a1e3c', rim: '#ffc090', ground: '#3a3a5c', tile: '#7a7aa0', motes: ['#ffd0dc', '#ff9ab8'], drift: 0.5 },
   silla: { sky: ['#070a1c', '#1a1f58', '#6a4a90'], moon: '#ffe6a4', far: '#262e6c', mid: '#0e1230', rim: '#d4b060', ground: '#1e2650', tile: '#4a5898', motes: ['#ffd86a', '#2ce6d8'], drift: -0.5 },
   stage: { sky: ['#0a0618', '#2a1058', '#9a2a80'], moon: '#ffffff', far: '#401c74', mid: '#120828', rim: '#ff6ad8', ground: '#2a1650', tile: '#5c3a98', motes: ['#6ae8ff', '#ff6ad8'], drift: -0.9 },
 };
@@ -239,6 +240,57 @@ const CRATES: Rows = [
   'KTTTTKKTTTTK',
 ];
 
+/** 바닷마을의 이층집. 격자창에 불이 들어와 있다 */
+const MACHIYA: Rows = [
+  '.......RRRRRRRR.......',
+  '.....RRKTKTKTKTRR.....',
+  '...RRKTKTKTKTKTKTRR...',
+  '..RKKKKKKKKKKKKKKKKR..',
+  '....KKKKKKKKKKKKKK....',
+  '....KLKLLKKKKLLKLK....',
+  '....KLKLLKKKKLLKLK....',
+  '....KKKKKKKKKKKKKK....',
+  'RRRRRRRRRRRRRRRRRRRRRR',
+  'KTKTKTKTKTKTKTKTKTKTKK',
+  '.KKKKKKKKKKKKKKKKKKKK.',
+  '..KLKLKLKKKKKBBKBBKK..',
+  '..KLKLKLKKKKKBBKBBKK..',
+  '..KKKKKKKKKKKBBKBBKK..',
+  '..KLKLKLKKKKKBBKBBKK..',
+  '..KLKLKLKKKKKKKKKKKK..',
+];
+
+/** 길가에 홀로 선 공중전화 */
+const PHONE_BOX: Rows = [
+  '.RRRRRRR.',
+  'RKKKKKKKR',
+  '.KTTTTTK.',
+  '.RLLLLLK.',
+  '.RLLKKLK.',
+  '.RLLKKLK.',
+  '.RLLLLLK.',
+  '.RLLLLLK.',
+  '.RLLLLLK.',
+  '.RTTTTTK.',
+  '.KKKKKKK.',
+];
+
+/** 바람에 휜 해송 */
+const SEA_PINE: Rows = [
+  '....RRRRR.......',
+  '..RRKKKKKRR.....',
+  '.RKKKKKKKKKR....',
+  '..KKKKKKKKK.....',
+  '......KK..RRRR..',
+  '.......KKRKKKKR.',
+  '.......KKKKKKK..',
+  '......KK........',
+  '......KK........',
+  '.....KK.........',
+  '.....KK.........',
+  '.....KKK........',
+];
+
 /** 기와집. 처마 끝이 들려 있다 */
 const HOUSE = mirror([
   '....................RRRR',
@@ -384,6 +436,7 @@ const PROPS: Record<ThemeId, readonly Prop[]> = {
   saturi: [{ rows: STALL }, { rows: POLE }, { rows: BUILDING }, { rows: STALL }],
   geoje: [{ rows: LIGHTHOUSE }, { rows: ROCK }, { rows: BOAT }, { rows: ROCK }],
   duo: [{ rows: WAREHOUSE }, { rows: CRATES }, { rows: POLE }, { rows: CRATES }],
+  japan: [{ rows: MACHIYA, hang: [[3, 10]] }, { rows: PHONE_BOX }, { rows: SEA_PINE }, { rows: POLE }, { rows: BOAT }],
   silla: [{ rows: MOUND }, { rows: STONE_TOWER }, { rows: HOUSE, hang: [[3, 9], [44, 9]] }, { rows: PAGODA, hang: [[1, 17], [20, 17]] }],
   stage: [{ rows: TRUSS }, { rows: SCREEN }, { rows: TRUSS }, { rows: SPEAKER }],
 };

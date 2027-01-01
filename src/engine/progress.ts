@@ -81,7 +81,7 @@ export const ALERTS = {
 /** 아직 보지 않은 보스 뒷이야기의 스테이지. 없으면 0. 해금 축하와 장 소개, 튜토리얼보다 먼저 나온다 */
 export const pendingAfter = (s: Pick<SaveState, 'stage' | 'after'>): number => nextAfter(s.stage, s.after);
 
-/** 지금 보여 줄 이야기 카드. 8-10을 넘겼으면 엔딩, 처음 들어선 장이면 장 소개, 없으면 null */
+/** 지금 보여 줄 이야기 카드. 마지막 스테이지를 넘겼으면 엔딩, 처음 들어선 장이면 장 소개, 없으면 null */
 export function storyCard(s: Pick<SaveState, 'stage' | 'seenChapter' | 'ended'>): 'chapter' | 'ending' | null {
   if (s.stage > LAST_STAGE) return s.ended ? null : 'ending';
   return chapterOf(s.stage) > s.seenChapter ? 'chapter' : null;

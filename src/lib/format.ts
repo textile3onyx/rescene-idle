@@ -59,6 +59,21 @@ export function formatNumber(input: number, mode: UnitMode = currentMode): strin
   return scaled(value, step, unit);
 }
 
+/** 사람 수. 표기 단위 설정과 상관없이 늘 우리말로 센다: 9,999 → 1.2만 → 123만 → 1.2억 */
+export function formatPeople(input: number): string {
+  const n = Math.floor(safe(input) + 1e-6);
+  if (n < 1e4) return n.toLocaleString('en-US');
+  let tier = Math.min(KOREAN_UNITS.length - 1, Math.floor(Math.log10(n) / 4 + 1e-12));
+  let value = n / Math.pow(1e4, tier);
+  // 사람은 올려 세지 않는다. 10만을 채우기 전에는 9.9만이다.
+  value = value < 100 ? Math.floor(value * 10 + 1e-9) / 10 : Math.floor(value);
+  if (value < 1) {
+    tier -= 1;
+    value *= 1e4;
+  }
+  return value.toLocaleString('en-US') + (KOREAN_UNITS[tier] ?? '');
+}
+
 /** 0.153 → "15.3%" */
 export function formatPercent(ratio: number, digits = 1): string {
   const value = safe(ratio) * 100;

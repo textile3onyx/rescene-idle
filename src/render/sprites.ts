@@ -4,7 +4,7 @@ import type { UnitInit } from '../engine/battle';
 import { dither } from './pixel';
 import { bakePixelSprite, ELEMENT_PALETTES } from './pixelArtKit';
 import { sheetImage, type SheetId } from './spriteAssets';
-import { FACE_ART, FOE_ART, FOE_BIG, HERO_ART, type Cell } from './spriteMap';
+import { DENSE, FACE_ART, FOE_ART, FOE_BIG, GUEST_ART, HERO_ART, type Cell } from './spriteMap';
 
 /** 구워 낸 도트 한 장. x·y는 그림 안에서 발밑이 놓이는 자리(픽셀) */
 export interface Frame {
@@ -17,7 +17,7 @@ export interface Frame {
   /** 몸의 키와 폭(도트). 손에 든 것과 이펙트는 뺀 크기 */
   tall: number;
   wide: number;
-  /** 그림의 한 픽셀이 차지하는 도트 수. 전투에서는 3분의 1이라 화면의 CSS 1픽셀이 된다 */
+  /** 그림의 한 픽셀이 차지하는 도트 수. 전투에서는 CSS 3분의 2픽셀, 배율 3인 휴대폰에서 기기 픽셀 두 칸이다 */
   k: number;
 }
 
@@ -39,8 +39,9 @@ export const KIT: Record<ElementId, KitElement> = { fire: 'fire', water: 'ice', 
 
 const frames = new Map<string, Frame>();
 
-/** 시트 그림 한 픽셀은 전투 도트의 3분의 1이다. */
-const FINE = 1 / 3;
+/** CSS 1픽셀은 전투 도트의 3분의 1이고, 그림은 그보다 DENSE배 촘촘하다. */
+const CSS = 1 / 3;
+const FINE = CSS / DENSE;
 
 /** 한 자세: 어느 그림을 어떻게 기울이고 누르는지. 시트 몇 장으로 열네 자세를 만든다. */
 interface Move<A> {
@@ -157,7 +158,7 @@ function keep(key: string, tall: number, wide: number, make: () => { img: HTMLCa
   const hit = frames.get(key);
   if (hit) return hit;
   const { img, x, y } = make();
-  const frame: Frame = { key, img, white: repaint(img, all, '#FFFFFF'), x, y, tall: tall * FINE, wide: wide * FINE, k: FINE };
+  const frame: Frame = { key, img, white: repaint(img, all, '#FFFFFF'), x, y, tall: tall * CSS, wide: wide * CSS, k: FINE };
   frames.set(key, frame);
   return frame;
 }
@@ -196,17 +197,56 @@ export function heroFigure(id: string, costume: string | undefined, pose: PoseId
 
 /** 실루엣에서 빛나는 두 눈. 발밑 가운데에서 잰 자리(도트) */
 export function eyesOf(id: string, zoom: number): { x: number; y: number; w: number }[] {
-  const [l, r, up] = artOf(id, undefined).art.eyes ?? [-4, 6, 36];
+  const [l, r, up] = artOf(id, undefined).art.eyes ?? [-6, 9, 54];
   const k = zoom * FINE;
-  return [l, r].map((x) => ({ x: (x - 2) * k, y: -(up + 2) * k, w: 4 * k }));
+  return [l, r].map((x) => ({ x: (x - 3) * k, y: -(up + 3) * k, w: 6 * k }));
+}
+
+/** 기기 픽셀에 맞춰 키운 그림. 원본이 버려지면 함께 사라진다 */
+const fitted = new WeakMap<HTMLCanvasElement, { z: number; img: HTMLCanvasElement }>();
+
+/** 그림을 z배로 만든다. 정수 배로 키운 뒤 남는 만큼만 줄여, 배율이 어중간한 기기에서도 픽셀 굵기가 고르다. */
+function resized(img: HTMLCanvasElement, z: number): HTMLCanvasElement {
+  const hit = fitted.get(img);
+  if (hit && Math.abs(hit.z - z) < 0.001) return hit.img;
+  const out = scaleArt(img, 0, 0, img.width, img.height, z);
+  fitted.set(img, { z, img: out });
+  return out;
+}
+
+/** 그림의 네모를 z배로 옮긴 새 캔버스 */
+export function scaleArt(img: CanvasImageSource, sx: number, sy: number, sw: number, sh: number, z: number): HTMLCanvasElement {
+  const n = Math.max(1, Math.ceil(z - 0.01));
+  const big = document.createElement('canvas');
+  big.width = sw * n;
+  big.height = sh * n;
+  const g = big.getContext('2d');
+  if (g) {
+    g.imageSmoothingEnabled = false;
+    g.drawImage(img, sx, sy, sw, sh, 0, 0, big.width, big.height);
+  }
+  if (Math.abs(n - z) < 0.01) return big;
+  const out = document.createElement('canvas');
+  out.width = Math.max(1, Math.round(sw * z));
+  out.height = Math.max(1, Math.round(sh * z));
+  const ctx = out.getContext('2d');
+  if (ctx) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(big, 0, 0, out.width, out.height);
+  }
+  return out;
 }
 
 /** 프레임을 발밑 (x, y)에 찍는다. img는 원본·실루엣·잔상처럼 같은 크기의 그림이면 무엇이든 된다. */
 export function drawFrame(ctx: CanvasRenderingContext2D, img: HTMLCanvasElement, f: Frame, x: number, y: number, dir: 1 | -1): void {
+  const px = ctx.getTransform().a;
+  const z = f.k * px;
+  const art = resized(img, z);
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(dir * f.k, f.k);
-  ctx.drawImage(img, -f.x, -f.y);
+  ctx.scale(dir / px, 1 / px);
+  ctx.drawImage(art, -Math.round(f.x * z), -Math.round(f.y * z));
   ctx.restore();
 }
 
@@ -217,7 +257,7 @@ export const TALL = 21;
 export function heroFrame(id: string, costume: string | undefined, pose: PoseId): Frame {
   const { key, art } = artOf(id, costume);
   const move = HERO_MOVES[pose];
-  return keep(`h:${key}:${pose}`, art.tall, 48, () => shape('heroes', (move.art === 'act' ? art.act : undefined) ?? art[move.art === 'act' ? 'run' : move.art], move, 0, 1));
+  return keep(`h:${key}:${pose}`, art.tall, 48, () => shape('heroes', (move.art === 'act' ? art.act : undefined) ?? art[move.art === 'act' ? 'run' : move.art], move, 0, DENSE));
 }
 
 /** 우두머리로 나온 작은 방해꾼은 크게 구워 둔 그림을 쓴다. */
@@ -229,8 +269,18 @@ export function foeFrame(id: string, size: number, pose: PoseId): Frame {
   const move = FOE_MOVES[pose];
   const cell = art.cells[move.art + (big ? 3 : 0)];
   if (!cell) throw new Error(`자세가 없는 방해꾼: ${id}`);
-  const lift = Math.round(art.lift * grow);
-  return keep(`m:${id}:${big ? 'big' : ''}:${pose}`, art.tall * grow + lift, art.wide * grow, () => shape('foes', cell, move, lift, art.tall * grow > 70 ? 1.5 : 1));
+  const lift = art.lift * grow;
+  return keep(`m:${id}:${big ? 'big' : ''}:${pose}`, art.tall * grow + lift, art.wide * grow, () => shape('foes', cell, move, Math.round(lift * DENSE), (art.tall * grow > 70 ? 1.5 : 1) * DENSE));
+}
+
+export type GuestId = keyof typeof GUEST_ART;
+
+/** 응원군과 별이. n은 `GUEST_ART`에 적힌 자세의 차례, bob은 내려앉는 픽셀, up은 뜨는 픽셀 */
+export function guestFrame(id: GuestId, n: number, bob = 0, up = 0): Frame {
+  const cells: readonly Cell[] = GUEST_ART[id];
+  const cell = cells[n] ?? cells[0];
+  if (!cell) throw new Error(`그림이 없는 손님: ${id}`);
+  return keep(`g:${id}:${n}:${bob}:${up}`, cell[3] / DENSE, cell[2] / DENSE, () => shape('heroes', cell, { art: n, bob, up }, 0, DENSE));
 }
 
 export function unitFrame(init: UnitInit, pose: PoseId): Frame {

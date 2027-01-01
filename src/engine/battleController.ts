@@ -1,4 +1,5 @@
 import { FEVER } from '../data/fever';
+import { helperById, helperOf } from '../data/helpers';
 import { BOSS_TIER, bossTier, stageLabel, themeOf, wavesFor } from '../data/stages';
 import { jukebox } from '../core/music';
 import { play, playCoin, type Sfx } from '../core/sound';
@@ -49,7 +50,7 @@ class BattleController {
     };
     const fit = () => {
       const box = canvas.getBoundingClientRect();
-      this.renderer?.resize(box.width, box.height, Math.min(3, window.devicePixelRatio || 1));
+      this.renderer?.resize(box.width, box.height, window.devicePixelRatio || 1);
     };
     fit();
     const observer = new ResizeObserver(fit);
@@ -114,12 +115,17 @@ class BattleController {
     this.stage = this.visiting ?? s.stage;
     this.party = partyOf(s);
     this.wear = s.wear;
+    // 지난번에 졌으면 응원군 한 팀이 따라와 시작할 때 거든다.
+    const helper = !again && s.aid ? helperOf(s.losses).id : null;
+    if (helper) s.takeAid();
+    useUi.setState({ cheer: null });
     this.battle = createBattle({
-      fever: this.feverSeed(),
+      helper, fever: this.feverSeed(),
       allies: partyUnits(this.party, s.wear), allyTeam: this.party.teamMods, waves: [again ? replayBoss(this.stage, s.stage) : stageBoss(this.stage)], timeLimit: BOSS_TIER[bossTier(this.stage)].time,
     });
     this.endIn = 0;
     this.renderer?.reset();
+    if (helper) this.renderer?.callGuest(helper);
     const boss = living(this.battle, 1)[0];
     this.renderer?.showBanner(boss?.init.name ?? '보스', `${stageLabel(this.stage)} ${BOSS_TIER[bossTier(this.stage)].name}`, '#ff8f70');
     play('boss');
@@ -152,7 +158,7 @@ class BattleController {
     const at = stage !== null && stage >= 1 && stage < useGame.getState().stage ? stage : null;
     useUi.setState({ visiting: at });
     this.startStage();
-    this.renderer?.showBanner(`스테이지 ${stageLabel(this.stage)}`, at === null ? '' : '다시 왔어요');
+    this.renderer?.showBanner(at === null ? `스테이지 ${stageLabel(this.stage)}` : themeOf(this.stage).name, '');
   }
 
   private has(hero: string): boolean {
@@ -184,10 +190,12 @@ class BattleController {
         const moved = themeOf(next).id !== themeOf(this.stage - 1 || 1).id;
         this.renderer?.showBanner(`스테이지 ${stageLabel(next)}`, moved ? themeOf(next).name : '');
       } else {
-        // 지면 자동 도전을 끄고 사냥으로 돌아가 성장할 시간을 준다.
-        s.setAutoBoss(false);
+        // 지면 자동 도전을 끄고 사냥으로 돌아가 성장할 시간을 준다. 그사이 응원군이 말을 건넨다.
+        s.bossLost();
         play('lose');
-        useUi.getState().toast('보스전 패배. 스테이지를 이어 갑니다. 더 강해져서 다시 도전하세요.', 'bad');
+        const helper = helperOf(useGame.getState().losses);
+        useUi.getState().toast(`보스전 패배. ${helper.promise}`, 'bad');
+        useUi.setState({ cheer: helper.id });
         this.startStage();
       }
       return;
@@ -260,6 +268,11 @@ class BattleController {
         const key = b.units.find((u) => u.uid === e.src)?.init.key ?? '';
         const id = SKILL_SHOUT[key];
         if (id) this.cry(b, key, id);
+      }
+      if (e.t === 'helper') {
+        const h = helperById(e.id);
+        this.renderer?.showBanner(h.title, h.effect, '#ffe27a');
+        play(e.id === 'uncles' ? 'horn' : e.id === 'byeol' ? 'bark' : 'levelup');
       }
       if (e.t === 'fever' && e.on) {
         play('fever');

@@ -72,7 +72,9 @@ export const ALERTS = {
   growth: (s: SaveState) => {
     const g = GROWTH.atk;
     const h = GROWTH.hp;
-    return s.gold >= Math.min(bulkCost(g.cost, g.costGrowth, s.growth.atk, 5), bulkCost(h.cost, h.costGrowth, s.growth.hp, 5));
+    // 끝까지 올린 연습은 살 수 없으니 셈에서 뺀다.
+    return (s.growth.atk < g.cap && s.gold >= bulkCost(g.cost, g.costGrowth, s.growth.atk, 5))
+      || (s.growth.hp < h.cap && s.gold >= bulkCost(h.cost, h.costGrowth, s.growth.hp, 5));
   },
   members: (s: SaveState) => Object.values(s.heroes).some(canPromote),
   summon: (s: SaveState) => availableDraws(s.stage - 1, s.drawn).length > 0,

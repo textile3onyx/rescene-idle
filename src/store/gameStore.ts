@@ -67,6 +67,8 @@ interface GameActions {
   setSettings: (patch: Partial<Settings>) => void;
   /** 처음부터 다시 시작. 설정은 그대로 둔다 */
   restart: () => void;
+  /** 저장 코드에서 읽은 진행으로 통째로 바꾼다 */
+  loadSave: (save: SaveState) => void;
   /** 확인용. 설정의 테스트 도구에서만 부른다 */
   cheat: (kind: 'gold' | 'letter' | 'unlock' | 'chapter') => void;
 }
@@ -111,6 +113,9 @@ export function offlineReward(s: SaveState, now: number): OfflineReward | null {
 }
 
 const SAVE_FIELDS = Object.keys(initialState()) as (keyof SaveState)[];
+
+/** 저장할 필드만 고른다. 액션은 빠진다 */
+export const saveOf = (s: SaveState): SaveState => Object.fromEntries(SAVE_FIELDS.map((k) => [k, s[k]])) as unknown as SaveState;
 
 export const useGame = create<GameState>()(
   persist(
@@ -217,6 +222,10 @@ export const useGame = create<GameState>()(
         set((s) => ({ settings: { ...s.settings, ...patch } }));
       },
       restart: () => set((s) => ({ ...initialState(), settings: s.settings })),
+      loadSave: (save) => {
+        setUnitMode(save.settings.unit);
+        set(save);
+      },
       cheat: (kind) =>
         set((s) => {
           switch (kind) {
@@ -243,7 +252,7 @@ export const useGame = create<GameState>()(
       version: SAVE_VERSION,
       storage: gameStorage,
       // 저장할 필드는 initialState가 정한다. 액션은 빠진다.
-      partialize: (s): SaveState => Object.fromEntries(SAVE_FIELDS.map((k) => [k, s[k]])) as unknown as SaveState,
+      partialize: (s): SaveState => saveOf(s),
       // 형태는 restoreSave가 필드 단위로 복구한다. 옛 스키마의 저장본도 같은 길로 들어온다.
       migrate: (saved, version) => restoreSave(upgradeSave(saved, version)),
       merge: (saved, current) => (saved ? { ...current, ...restoreSave(saved) } : current),

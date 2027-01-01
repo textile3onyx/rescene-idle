@@ -21,7 +21,8 @@ function nextTutorial(s: SaveState): Tutorial | null {
   if (s.celebrate.length > 0) return null;
   for (const t of TUTORIALS) {
     if (s.tutorials.includes(t.id)) continue;
-    if (t.after ? s.unlocked.includes(t.after) : t.id === 'intro' || s.guide.index > 0 || guideDone(s)) return t;
+    // 첫 보상 안내는 1-1의 여는 장면이 끝나기를 기다린다. 먼저 뜨면 대화를 덮은 채 스테이지가 넘어간다.
+    if (t.after ? s.unlocked.includes(t.after) : t.id === 'intro' || (s.scene > 0 && (s.guide.index > 0 || guideDone(s)))) return t;
   }
   return null;
 }

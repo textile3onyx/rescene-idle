@@ -5,7 +5,7 @@ import { HELP, type HelperId } from '../data/helpers';
 import type { SkillDef, SkillEffect, SkillVfx, StatusKind } from '../data/heroes';
 import type { ModKey, Mods } from '../data/mods';
 import { pick, pickWeighted, safe, shuffle, type Rng } from '../lib/math';
-import { aggroOf, rowOf } from './formation';
+import { aggroOf, CLASS_AGGRO, rowOf } from './formation';
 import { capped } from './stats';
 
 /** 전투 논리 틱(초). 렌더링 프레임과 무관하게 항상 이 간격으로 진행한다. */
@@ -459,7 +459,7 @@ function tryCounter(b: Battle, attacker: Unit, victim: Unit): void {
 function chooseByAggro(b: Battle, all: Unit[]): Unit {
   const taunting = all.filter((f) => hasStatus(f, 'taunt'));
   const foes = taunting.length > 0 ? taunting : all;
-  const i = pickWeighted(foes.map((f) => aggroOf(f.init.cell)), b.rng);
+  const i = pickWeighted(foes.map((f) => (f.init.cls !== null ? CLASS_AGGRO[f.init.cls] : aggroOf(f.init.cell))), b.rng);
   return foes[i] ?? (foes[0] as Unit);
 }
 
@@ -497,7 +497,7 @@ function basicAttack(b: Battle, u: Unit): void {
   } else if (u.init.cls === 'fighter') {
     b.events.push({ t: 'attack', src: u.uid, dst: [target.uid], style: 'melee' });
     for (let i = 0; i < PASSIVE.fighterHits; i++) {
-      enqueue(b, 0.2 + i * 0.1, u, target, PASSIVE.fighterCoef, 'basic', false, i === 0, i === PASSIVE.fighterHits - 1 ? [BLEED] : []);
+      enqueue(b, 0.2 + i * 0.1, u, target, PASSIVE.fighterCoef, 'basic', false, i === 0, [BLEED]);
     }
   } else {
     b.events.push({ t: 'attack', src: u.uid, dst: [target.uid], style: u.init.boss ? 'heavy' : 'melee' });

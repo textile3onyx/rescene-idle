@@ -1,7 +1,7 @@
-import { useState } from 'react';
 import { GROWTH, GROWTH_IDS, growthValue, type GrowthId } from '@/data/growth';
 import { play } from '@/core/sound';
 import { growthPlan, useGame, type Multiplier } from '@/store/gameStore';
+import { useUi } from '@/store/uiStore';
 import { RepeatButton } from '../ui/Button';
 import { GameIcon } from '../ui/GameIcon';
 import { Num, Segmented, useFormat } from '../ui/bits';
@@ -15,11 +15,11 @@ const MULTI: { value: Multiplier; label: string }[] = [
 
 /** 하트로 올리는 연습 세 가지. 멤버 모두에게 똑같이 더해진다. */
 export function GrowthTab() {
-  const [multi, setMulti] = useState<Multiplier>(1);
+  const multi = useUi((s) => s.multi);
   return (
     <div className="flex h-full flex-col">
       <div className="shrink-0 px-3 pt-2.5">
-        <Segmented label="한 번에 올릴 레벨" value={multi} onChange={(v) => { play('tap'); setMulti(v); }} options={MULTI} />
+        <Segmented label="한 번에 올릴 레벨" value={multi} onChange={(v) => { play('tap'); useUi.setState({ multi: v }); }} options={MULTI} />
       </div>
       <div className="scroll-y min-h-0 flex-1 px-3 pt-2 pb-4">
         <ul className="space-y-1.5">

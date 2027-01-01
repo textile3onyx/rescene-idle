@@ -6,6 +6,7 @@ import { costumesOf } from '@/data/draws';
 import { ELEMENTS } from '@/data/elements';
 import { describeSkill, getHero } from '@/data/heroes';
 import { canPromote, MAX_STAR, STAR_COLORS, starColor, starCost, starName, starPower, starSkill } from '@/data/stars';
+import { capped, partyOf } from '@/engine/stats';
 import { formatPercent } from '@/lib/format';
 import { play } from '@/core/sound';
 import { useGame } from '@/store/gameStore';
@@ -13,7 +14,7 @@ import { CutsceneReplay } from '../summon/Cutscene';
 import { Button } from '../ui/Button';
 import { HeroArt } from '../ui/HeroPortrait';
 import { Sheet } from '../ui/Sheet';
-import { Bar, Stars } from '../ui/bits';
+import { Bar, Stars, useFormat } from '../ui/bits';
 import { TypeLine } from './heroBits';
 
 /** 별이 올리는 두 가지를 지금 값과 다음 값으로 나란히 보여 준다. */
@@ -49,7 +50,36 @@ function StarEffects({ star }: { star: number }) {
   );
 }
 
-/** 합류한 멤버 한 명의 자세한 모습: 별, 의상, 기술 */
+/** 연습·팀 레벨·별·기념품까지 모두 반영한 지금 능력치. 전투가 쓰는 값과 같다. */
+function StatCard({ id }: { id: string }) {
+  const member = useGame((s) => partyOf(s).members.find((m) => m.hero.id === id));
+  const f = useFormat();
+  if (!member) return null;
+  const { atk, hp, def, critRate, critDmg, mods } = member.stats;
+  const rows = [
+    { name: '공격력', value: f(atk) },
+    { name: '생명력', value: f(hp) },
+    { name: '방어력', value: f(def) },
+    { name: '치명타 확률', value: formatPercent(critRate) },
+    { name: '치명타 피해', value: `+${formatPercent(critDmg)}` },
+    { name: '공격 간격', value: `${(CLASSES[member.hero.cls].interval / (1 + capped(mods, 'atkSpeed'))).toFixed(2)}초` },
+  ];
+  return (
+    <section className="mt-2 oriental-card p-3">
+      <h3 className="text-sm font-bold">능력치</h3>
+      <dl className="mt-1.5 grid grid-cols-3 gap-x-2 gap-y-2">
+        {rows.map((r) => (
+          <div key={r.name} className="min-w-0">
+            <dt className="text-xs text-bone-mute">{r.name}</dt>
+            <dd className="truncate text-sm font-bold tabular-nums">{r.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+/** 합류한 멤버 한 명의 자세한 모습: 별, 의상, 능력치, 기술 */
 export function HeroSheet({ id, onClose }: { id: string; onClose: () => void }) {
   const hero = getHero(id);
   const state = useGame((s) => s.heroes[id]);
@@ -129,6 +159,7 @@ export function HeroSheet({ id, onClose }: { id: string; onClose: () => void }) 
         </section>
       )}
 
+      <StatCard id={id} />
       <StarEffects star={star} />
 
       <section className="mt-2 oriental-card p-3">

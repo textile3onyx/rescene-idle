@@ -129,8 +129,6 @@ class BattleController {
     const boss = living(this.battle, 1)[0];
     this.renderer?.showBanner(boss?.init.name ?? '보스', `${stageLabel(this.stage)} ${BOSS_TIER[bossTier(this.stage)].name}`, '#ff8f70');
     play('boss');
-    // 지난 보스를 다시 부르는 것은 도전 횟수로 세지 않는다.
-    if (!again) s.bossChallenged();
     if (this.has('minami')) this.cry(this.battle, 'minami', 'oide');
     this.pushHud();
     return true;
@@ -182,6 +180,8 @@ class BattleController {
         this.renderer?.showBanner(won ? '다시 이겼다!' : '이번엔 졌다!', stageLabel(this.stage), won ? '#ffb35c' : '#ff8f70');
         return;
       }
+      // 끝까지 싸운 도전만 센다. 들어가자마자 물러나거나 지난 보스를 다시 부른 것은 세지 않는다.
+      s.bossChallenged();
       if (won) {
         s.stageCleared(this.stage);
         play('win');
@@ -203,11 +203,18 @@ class BattleController {
     this.startStage();
   }
 
+  /** 첫 장 소개와 첫 안내를 읽는 동안, 그리고 방치 보상 창이 떠 있는 동안에는 싸움을 멈추고 서 있는 모습만 그린다. */
+  private get held(): boolean {
+    if (useUi.getState().offline !== null) return true;
+    const s = useGame.getState();
+    return s.stage === 1 && (s.seenChapter === 0 || !s.tutorials.includes('intro'));
+  }
+
   // ── 프레임 ───────────────────────────────────────────────
   private update(dt: number): void {
     const speed = useGame.getState().speed;
     const b = this.battle;
-    if (b) {
+    if (b && !this.held) {
       if (b.over) {
         this.endIn -= dt;
         if (this.endIn <= 0) this.finish();

@@ -27,7 +27,7 @@ export const CLASSES: Record<ClassId, ClassDef> = {
   },
   fighter: {
     id: 'fighter', name: '몰아치기형', color: '#e07a5a', passiveName: '연속 스텝',
-    passive: '일반 공격이 3연타로 들어가고, 연타마다 35% 확률로 여운(4초, 최대 5중첩)을 남긴다.',
+    passive: '일반 공격이 3연타로 들어가고, 연타마다 25% 확률로 여운(4초, 최대 5중첩)을 남긴다.',
     atk: 1.08, hp: 1.1, def: 0.9, interval: 1.4,
   },
   strategist: {
@@ -45,7 +45,7 @@ export const PASSIVE = {
   counterCoef: 1.2,
   fighterHits: 3,
   fighterCoef: 0.42,
-  bleedChance: 0.35,
+  bleedChance: 0.25,
   bleedCoef: 0.1,
   bleedDur: 4,
   bleedMax: 5,

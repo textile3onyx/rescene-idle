@@ -1,6 +1,7 @@
 import { Check, Lock, MapPin, MessageCircle, Trophy } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { extraOpen, EXTRAS, type Extra } from '@/data/extras';
+import { describeMods } from '@/data/mods';
 import { RELICS, TROPHIES } from '@/data/relics';
 import { faceOf, NPCS } from '@/data/story';
 import { SONGS, songLink } from '@/data/music';
@@ -82,6 +83,7 @@ export function StoryTab() {
                           <span className="min-w-0 flex-1">
                             <span className={`block truncate text-[13px] font-bold ${have ? '' : 'text-bone-mute'}`}>{r.name}</span>
                             <span className="block truncate text-xs text-bone-mute">{have ? r.desc : `${stageLabel((chapter - 1) * 10 + (src?.boss === 'mid' ? 5 : 10))} 보스를 처음 이기면`}</span>
+                            {have && <span className="block text-xs leading-snug font-semibold break-keep text-patina">{describeMods(r.mods)}</span>}
                           </span>
                           {have && <Trophy size={14} className="shrink-0 text-gold" aria-label="얻음" />}
                         </li>

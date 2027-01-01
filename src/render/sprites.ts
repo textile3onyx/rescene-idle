@@ -312,8 +312,13 @@ const tints = new Map<string, HTMLCanvasElement>();
 
 function tinted(key: string, make: () => HTMLCanvasElement): HTMLCanvasElement {
   const hit = tints.get(key);
-  if (hit) return hit;
-  if (tints.size > 260) tints.clear();
+  if (hit) {
+    // 최근에 쓴 것을 뒤로 보내 오래된 것부터 하나씩 버린다.
+    tints.delete(key);
+    tints.set(key, hit);
+    return hit;
+  }
+  if (tints.size >= 260) tints.delete(tints.keys().next().value ?? '');
   const canvas = make();
   tints.set(key, canvas);
   return canvas;

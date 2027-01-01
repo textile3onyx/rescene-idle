@@ -1,3 +1,5 @@
+import { formatPercent } from '../lib/format';
+
 /**
  * 능력치에 붙는 효과(별, 기념품, 유형의 타고난 힘)는 같은 키의 합산 표로 환산된다.
  * 새 효과를 추가할 때는 여기에 키를 더하고 stats.ts 또는 battle.ts에서 한 번만 해석한다.
@@ -21,7 +23,7 @@ export const MOD_LABEL: Record<ModKey, string> = {
   critRate: '치명타 확률',
   critDmg: '치명타 피해',
   basicDmg: '일반 공격 피해',
-  skillDmg: '스킬 피해',
+  skillDmg: '기술 피해',
   counterRate: '받아치기 확률',
   counterDmg: '받아치기 피해',
   dotDmg: '지속 피해',
@@ -29,7 +31,7 @@ export const MOD_LABEL: Record<ModKey, string> = {
   dmgReduce: '받는 피해 감소',
   lifesteal: '피해 흡혈',
   atkSpeed: '공격 속도',
-  cdr: '스킬 쿨타임 감소',
+  cdr: '기술 쿨타임 감소',
   healPower: '회복량',
   shieldPower: '보호막 강도',
   statusResist: '상태이상 저항',
@@ -37,10 +39,23 @@ export const MOD_LABEL: Record<ModKey, string> = {
   chainCoef: '연쇄 스파크 피해',
   startShield: '전투 시작 보호막',
   extraHit: '추가 타격 확률',
-  skillBurn: '스킬 열기',
+  skillBurn: '기술 열기',
   revive: '부활 횟수',
   judgment: '심판 피해',
 };
+
+/** 더해지는 값이 아니라 그 크기 그대로인 것. 이름이 이미 '감소'인 것도 부호를 붙이지 않는다 */
+const PLAIN: ReadonlySet<ModKey> = new Set<ModKey>(['dmgReduce', 'cdr', 'chainCoef']);
+
+/** 효과를 한 줄로 적는다: "부활 1회 · 생명력 +8%" */
+export function describeMods(mods: Mods): string {
+  return (Object.keys(mods) as ModKey[]).map((key) => {
+    const v = mods[key] ?? 0;
+    if (key === 'revive') return `부활 ${v}회`;
+    if (key === 'judgment') return `5턴마다 ${MOD_LABEL[key]} ${formatPercent(v)}`;
+    return `${MOD_LABEL[key]} ${PLAIN.has(key) ? '' : '+'}${formatPercent(v)}`;
+  }).join(' · ');
+}
 
 export function addMods(...list: readonly (Mods | null | undefined)[]): Mods {
   const out: Mods = {};

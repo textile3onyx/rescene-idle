@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { TabId } from '../data/features';
 import type { HelperId } from '../data/helpers';
 import type { Reward } from '../data/rewards';
+import type { Multiplier } from './gameStore';
 
 export type { TabId };
 
@@ -54,6 +55,10 @@ interface UiState {
   revealing: boolean;
   /** 다시 찾아간 지난 스테이지. 저장하지 않는다 */
   visiting: number | null;
+  /** 연습 탭에서 한 번에 올릴 레벨. 탭을 옮겼다 돌아와도 남는다 */
+  multi: Multiplier;
+  /** 저장 코드를 불러온 횟수. 통째로 바뀐 진행을 새로 얻은 것으로 알리지 않게 한다 */
+  loads: number;
   setTab: (tab: TabId) => void;
   setHud: (hud: Partial<Hud>) => void;
   toast: (text: string, tone?: Toast['tone']) => void;
@@ -76,6 +81,8 @@ export const useUi = create<UiState>()((set) => ({
   touring: false,
   revealing: false,
   visiting: null,
+  multi: 1,
+  loads: 0,
   setTab: (tab) => set({ tab }),
   setHud: (hud) => set((s) => ({ hud: { ...s.hud, ...hud } })),
   toast: (text, tone = 'info') =>

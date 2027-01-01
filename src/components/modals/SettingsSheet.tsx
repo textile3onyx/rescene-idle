@@ -3,7 +3,9 @@ import { useEffect, useState } from 'react';
 import { battleController } from '@/engine/battleController';
 import { formatNumber } from '@/lib/format';
 import { play } from '@/core/sound';
-import { offlineReward, useGame } from '@/store/gameStore';
+import { stageLabel } from '@/data/stages';
+import { offlineReward, saveOf, useGame } from '@/store/gameStore';
+import { decodeSave, encodeSave } from '@/store/saveCode';
 import { wipeSave } from '@/store/storage';
 import { useUi } from '@/store/uiStore';
 import { Button } from '../ui/Button';
@@ -48,6 +50,78 @@ function TestTools({ close }: { close: () => void }) {
       </div>
       <Button className="mt-2 w-full" sfx="win" onClick={() => { cheat('unlock'); toast('모든 콘텐츠를 해금했습니다.', 'good'); }}>모든 콘텐츠 즉시 해금</Button>
     </section>
+  );
+}
+
+/** 진행을 글로 복사해 두었다가 다른 기기나 새 주소에서 불러온다. */
+function SaveCode() {
+  const toast = useUi((s) => s.toast);
+  const [open, setOpen] = useState(false);
+  const [code, setCode] = useState('');
+  /** 불러올 저장의 스테이지. 한 번 더 누를 때까지 기다리는 중이면 값이 있다 */
+  const [arming, setArming] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (arming === null) return;
+    const timer = setTimeout(() => setArming(null), 4000);
+    return () => clearTimeout(timer);
+  }, [arming]);
+
+  const copy = async () => {
+    const text = encodeSave(saveOf(useGame.getState()));
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('저장 코드를 복사했습니다.', 'good');
+    } catch {
+      // 클립보드를 막아 둔 브라우저에서는 칸에 띄워 직접 복사하게 한다.
+      setCode(text);
+      setOpen(true);
+      toast('자동으로 복사하지 못했습니다. 칸의 코드를 직접 복사하세요.', 'bad');
+    }
+  };
+
+  const load = () => {
+    const save = decodeSave(code);
+    if (!save) {
+      play('error');
+      setArming(null);
+      toast('읽을 수 없는 저장 코드입니다.', 'bad');
+      return;
+    }
+    play('tap');
+    if (arming === null) return setArming(save.stage);
+    useGame.getState().loadSave(save);
+    useUi.setState((s) => ({ settingsOpen: false, tab: 'growth', gained: null, cheer: null, loads: s.loads + 1 }));
+    battleController.restart();
+    toast(`${stageLabel(save.stage)}부터 이어서 합니다.`, 'good');
+  };
+
+  return (
+    <>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <Button className="!px-2" onClick={() => void copy()}>저장 코드 복사</Button>
+        <Button className="!px-2" aria-expanded={open} onClick={() => setOpen(!open)}>저장 코드 불러오기</Button>
+      </div>
+      {open && (
+        <div className="mt-2 oriental-card p-3">
+          <textarea
+            value={code}
+            onChange={(e) => { setCode(e.target.value); setArming(null); }}
+            rows={3}
+            aria-label="저장 코드"
+            placeholder="복사해 둔 저장 코드를 붙여 넣으세요"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            className="block w-full resize-none rounded-lg bg-soot-950 px-3 py-2 text-base leading-snug break-all text-bone shadow-[inset_0_0_0_1px_var(--border-wood)] placeholder:text-bone-mute"
+          />
+          <Button variant="danger" className="mt-2 w-full" sfx={null} disabled={code.trim() === ''} onClick={load}>
+            {arming === null ? '불러오기' : `한 번 더 누르면 ${stageLabel(arming)} 진행으로 바뀝니다`}
+          </Button>
+        </div>
+      )}
+      <p className="mt-2 text-[13px] break-keep text-bone-mute">다른 기기로 옮길 때 씁니다. 불러오면 지금 진행은 사라집니다.</p>
+    </>
   );
 }
 
@@ -145,6 +219,7 @@ export function SettingsSheet() {
 
       <section className="mt-5">
         <h3 className="font-display text-base font-bold">진행</h3>
+        <SaveCode />
         <Button
           variant="danger"
           className="mt-2 w-full"

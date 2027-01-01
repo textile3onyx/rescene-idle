@@ -21,6 +21,8 @@ export function openTab(tab: TabId): boolean {
 }
 
 function toBattle(): void {
+  // 지난 스테이지를 구경하던 중이면 먼저 지금 스테이지로 돌아온다. 퀘스트는 늘 지금 진행을 가리킨다.
+  if (useUi.getState().visiting !== null) battleController.visit(null);
   const s = useGame.getState();
   if (s.waves >= wavesFor(s.stage)) {
     s.setAutoBoss(true);

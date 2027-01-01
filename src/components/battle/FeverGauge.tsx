@@ -18,16 +18,19 @@ export function FeverGauge() {
       disabled={!full}
       onClick={() => battleController.ignite()}
       aria-label={raging ? '떼창 타임 중' : full ? '떼창 타임 터뜨리기' : `떼창 타임 게이지 ${Math.floor(heat * 100)}%`}
-      className={`absolute right-[52px] bottom-0 left-[52px] flex h-6 items-end pb-1 ${full && !auto ? 'animate-retry rounded-full' : ''}`}
+      className="absolute right-[52px] bottom-0 left-[52px] flex h-10 items-end disabled:pointer-events-none"
     >
-      <span className="relative h-3 flex-1 overflow-hidden rounded-full bg-black/70 shadow-[inset_0_0_0_1px_rgba(255,190,120,0.28)]">
-        <span
-          className={`absolute inset-y-0 left-0 rounded-full transition-[width] duration-150 ${raging || full ? 'fever-hot' : ''}`}
-          style={{ width: `${heat * 100}%`, background: raging || full ? undefined : 'linear-gradient(90deg, #8a2410, #ff6e3a 70%, #ffc65a)' }}
-        />
-        <span className="absolute inset-0 flex items-center justify-center gap-1 text-[10px] leading-none font-extrabold text-white [text-shadow:0_0_3px_#000,0_1px_2px_#000]">
-          <Flame size={10} fill="currentColor" className={raging || full ? 'text-[#ffe9a0]' : 'text-[#ffb35c]'} aria-hidden="true" />
-          {label}
+      {/* 누르는 자리는 위로 넉넉히 두고, 보이는 막대는 그대로 아래 가장자리에 붙인다. */}
+      <span className={`flex h-6 flex-1 items-end pb-1 ${full && !auto ? 'animate-retry rounded-full' : ''}`}>
+        <span className="relative h-3 flex-1 overflow-hidden rounded-full bg-black/70 shadow-[inset_0_0_0_1px_rgba(255,190,120,0.28)]">
+          <span
+            className={`absolute inset-y-0 left-0 rounded-full transition-[width] duration-150 ${raging || full ? 'fever-hot' : ''}`}
+            style={{ width: `${heat * 100}%`, background: raging || full ? undefined : 'linear-gradient(90deg, #8a2410, #ff6e3a 70%, #ffc65a)' }}
+          />
+          <span className="absolute inset-0 flex items-center justify-center gap-1 text-[10px] leading-none font-extrabold text-white [text-shadow:0_0_3px_#000,0_1px_2px_#000]">
+            <Flame size={10} fill="currentColor" className={raging || full ? 'text-[#ffe9a0]' : 'text-[#ffb35c]'} aria-hidden="true" />
+            {label}
+          </span>
         </span>
       </span>
     </button>

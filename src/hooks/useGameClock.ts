@@ -27,10 +27,15 @@ export function useGameClock(): void {
   // 새로 얻은 기념품과 오른 휘장을 알린다. 뽑기 연출 중에는 결과를 흘리지 않게 미룬다.
   useEffect(() => {
     let relics = useGame.getState().relics;
+    let loads = useUi.getState().loads;
     const check = () => {
       const s = useGame.getState();
       const ui = useUi.getState();
       if (ui.revealing) return;
+      if (ui.loads !== loads) {
+        loads = ui.loads;
+        relics = s.relics;
+      }
       if (s.relics !== relics) {
         for (const id of s.relics) {
           if (relics.includes(id)) continue;

@@ -10,14 +10,14 @@ export interface CostumeDef {
 }
 
 export const COSTUMES: readonly CostumeDef[] = [
-  { id: 'woni:geoje', hero: 'woni', name: '거제 갸루', desc: '꿀빛 머리에 커다란 꽃, 표범 무늬 치마' },
+  { id: 'woni:geoje', hero: 'woni', name: '거제 갸루', desc: '꿀빛 머리에 커다란 꽃, 분홍 카디건과 표범 무늬 치마' },
   { id: 'minami:geoje', hero: 'minami', name: '거제 갸루', desc: '고양이 귀 모자와 반짝이는 전화기' },
   { id: 'zena:silla', hero: 'zena', name: '신라공주', desc: '꽃 장식과 붉은 비단 치마' },
-  { id: 'woni:stage', hero: 'woni', name: '무대 의상', desc: '은빛 리본을 매고 밑단에 별을 두른 흰 드레스' },
-  { id: 'minami:stage', hero: 'minami', name: '무대 의상', desc: '분홍 리본을 매고 층층이 퍼지는 흰 드레스' },
-  { id: 'zena:stage', hero: 'zena', name: '무대 의상', desc: '금빛 허리띠와 흰 꽃, 길게 흐르는 치마' },
-  { id: 'liv:stage', hero: 'liv', name: '무대 의상', desc: '하늘빛 리본과 짧은 망토, 흰 주름치마' },
-  { id: 'may:stage', hero: 'may', name: '무대 의상', desc: '민트 리본과 꽃잎처럼 겹친 흰 치마' },
+  { id: 'woni:stage', hero: 'woni', name: '무대 의상', desc: '은빛 머리핀과 어깨를 드러낸 흰 드레스, 길게 날리는 뒷자락' },
+  { id: 'minami:stage', hero: 'minami', name: '무대 의상', desc: '나비 머리핀과 층층이 겹친 흰 치마, 흰 부츠' },
+  { id: 'zena:stage', hero: 'zena', name: '무대 의상', desc: '땋은 머리에 흰 꽃, 은빛 허리띠와 비스듬한 흰 치마' },
+  { id: 'liv:stage', hero: 'liv', name: '무대 의상', desc: '높게 묶은 머리와 은빛 핀, 어깨를 드러낸 흰 드레스' },
+  { id: 'may:stage', hero: 'may', name: '무대 의상', desc: '금빛 별 머리핀과 층층이 겹친 흰 드레스, 흰 부츠' },
 ];
 
 export const COSTUME_MAP: ReadonlyMap<string, CostumeDef> = new Map(COSTUMES.map((c) => [c.id, c]));

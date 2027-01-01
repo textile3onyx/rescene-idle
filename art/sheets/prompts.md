@@ -808,28 +808,16 @@
 
 ## 무대 의상 (NO.66~70)
 
-연말 시상식 무대의 '맞춰 입은 흰 드레스'라는 분위기만 빌렸다. 실제 의상을 베끼지 않고 멤버마다 다르게 지었다. 얼굴과 머리는 멤버 시트 그대로다. 게임의 무대 의상은 이 다섯 장에서 오려 낸 것이다.
-
-그림체는 멤버 시트에 맞춘다. 도면 틀째 뽑으면 몸이 길고 눈이 작아져 멤버 시트와 어긋났으므로, 멤버 의상(NO.62~64)과 무대 의상은 글자와 격자가 없는 **한 줄 그림**으로 뽑는다. 아래 글에 항목의 외형과 의상을 영어로 옮겨 붙인다. 기준 그림을 첨부할 수 있는 도구라면 멤버 시트도 함께 넣는다. 지금 그림은 Figma의 이미지 생성(gemini-3.1-flash-image, 16:9)으로 뽑았다.
-
-```text
-Pixel art sprite sheet on a plain flat steel-blue background (#2e5c8a), 16:9, no grid, no frames, no text, no labels. One horizontal row of FIVE full-body sprites of the same character, equal height, evenly spaced with wide empty gaps, feet on the same baseline: 1 front view standing; 2 idle standing turned slightly right; 3 running to the right, face turned toward the viewer so both eyes are visible; 4 <기술 동작>, mouth open and eyes open; 5 <환호 동작>, happy closed-eye smile.
-
-STYLE, very important: polished, finely shaded super-deformed chibi sprite for a 2D side-scrolling RPG, slightly under two heads tall. The head is huge: top of hair to chin is 54% of total height. Wide soft round face with soft cheeks. Big sparkling almond-round eyes: thick dark-brown upper lash line with a small outer lash flick, large iris shaded from near-black at the top to warm brown at the bottom, a white highlight, thin soft brown eyebrows showing through the bangs. No visible nose, tiny curved smile, soft pink blush. Hair painted with four or five tones: separate fine strands, pointed see-through bang tips, and a broken glossy lighter highlight band across the crown. Skin #fce2cc with soft peach shading. Short small body, sloping shoulders, short soft legs, tiny hands. Small crisp square pixels, about 90 pixels tall per sprite, soft low-saturation colours, smooth shading steps, and a THIN one-pixel outline in very dark brown, never a thick black border. In all sprites BOTH eyes stay visible; no side profile.
-
-CHARACTER: <외형과 의상>. Identical character, hair and outfit in every sprite. Nothing else in the picture: no sparkles, effects, shadows or props. Original costume, modest, no logos.
-```
-
-머리색은 멤버 시트에서 잰 값을 적는다: 원이 #2d2c32(거제 갸루는 #d9b27c), 미나미 #6b4a44, 제나 #423138, 리브 #352b31, 메이 #dfbc8a. 옷에 남색이 있으면(미나미 기본) 바탕을 초록(#4f8a5c)으로 바꿔야 깨끗하게 오려진다.
+연말 시상식 무대의 '맞춰 입은 흰 드레스' 분위기다. 게임에 들어간 시트는 사용자가 멤버 시트를 첨부해 도면 틀째 뽑은 것이고, 아래 항목의 외형과 의상은 그 시트에 그려진 대로 적었다. 얼굴과 머리 비율은 멤버 시트 그대로다.
 
 ### NO.66 원이 · 무대 의상
 
 ```text
 - 번호 / 이름: NO.66 WONI (원이 - RESCENE 리센느 • STAGE DRESS / 무대 의상)
-- 외형 / 헤어: 긴 검은 생머리와 일자 앞머리. 옆에 작은 은색 리본 핀
-- 의상 / 소품: 흰 새틴 윗옷에 짧은 소매, 허리에 넓은 은색 리본, 무릎 길이 치마 밑단에 작은 은색 별. 흰 양말과 흰 구두. 손에 은색 마이크
-- 시그니처 포즈 (히어로 포즈1 & 모션 03): 얼굴이 보이게 숙여 인사하며 한 팔을 앞으로 뻗는다 + 말풍선 "잘 부탁드립니다!"
-- 4x 확대 디테일: 허리의 은색 리본, 별이 놓인 치마 밑단
+- 외형 / 헤어: 긴 검은 생머리와 일자 앞머리. 옆에 은색 머리핀
+- 의상 / 소품: 어깨를 드러낸 흰 윗옷과 은실 자수, 따로 낀 흰 소매, 층층이 겹친 흰 치마와 뒤로 길게 날리는 자락, 흰 부츠. 손에 은색 마이크
+- 시그니처 포즈 (히어로 포즈1 & 모션 03): 한 손을 배에 대고 다른 팔을 오른쪽으로 내민다 + 말풍선 "잘 부탁드립니다!"
+- 4x 확대 디테일: 은실 자수를 놓은 흰 튤, 부츠와 겹친 밑단
 - 표정 4종: IDLE / 집중 / 환한 웃음 / 벅참
 ```
 
@@ -837,10 +825,10 @@ CHARACTER: <외형과 의상>. Identical character, hair and outfit in every spr
 
 ```text
 - 번호 / 이름: NO.67 MINAMI (미나미 - RESCENE 리센느 • STAGE DRESS / 무대 의상)
-- 외형 / 헤어: 물결치는 긴 밤색 머리와 앞머리, 호박색 눈. 머리에 연분홍 리본
-- 의상 / 소품: 봉긋한 퍼프 소매, 허리에 큰 연분홍 리본, 밑단이 두 겹으로 퍼지는 흰 치마. 프릴 양말과 흰 구두. 손에 은색 마이크
-- 시그니처 포즈 (히어로 포즈1 & 모션 03): 몸을 내밀고 입가에 손을 모아 외치며 다른 손은 브이 + 말풍선 "야호~!"
-- 4x 확대 디테일: 퍼프 소매, 층진 치마 위의 분홍 리본
+- 외형 / 헤어: 물결치는 긴 꿀빛 갈색 머리와 앞머리, 호박색 눈. 옆에 나비 모양 은빛 머리핀
+- 의상 / 소품: 어깨를 드러낸 짧은 흰 윗옷과 봉긋한 소매, 층층이 겹친 흰 치마와 뒤로 날리는 자락, 흰 부츠. 손에 은색 마이크
+- 시그니처 포즈 (히어로 포즈1 & 모션 03): 입가에 손을 대고 오른쪽으로 외친다 + 말풍선 "야호~!"
+- 4x 확대 디테일: 어깨를 드러낸 튤 소매, 층진 흰 치마와 부츠
 - 표정 4종: IDLE / 외침 / 윙크 / 깔깔
 ```
 
@@ -848,10 +836,10 @@ CHARACTER: <외형과 의상>. Identical character, hair and outfit in every spr
 
 ```text
 - 번호 / 이름: NO.68 ZENA (제나 - RESCENE 리센느 • STAGE DRESS / 무대 의상)
-- 외형 / 헤어: 가르마를 탄 짙은 갈색 긴 머리와 정수리의 땋은 머리. 옆에 흰 꽃 세 송이
-- 의상 / 소품: 앞을 여민 얇은 흰 윗옷과 넓은 종 모양 소매, 가는 금색 허리띠, 발목까지 흐르는 긴 치마. 흰 구두. 손에 금색 마이크
-- 시그니처 포즈 (히어로 포즈1 & 모션 03): 마이크에 대고 빠르게 말하며 앞을 가리킨다 + 말풍선 "내 말 좀 들어 보이소!"
-- 4x 확대 디테일: 땋은 머리의 흰 꽃, 금색 허리띠
+- 외형 / 헤어: 가르마를 탄 짙은 갈색 긴 머리와 정수리의 땋은 머리. 양옆에 흰 꽃
+- 의상 / 소품: 비스듬히 두른 흰 윗옷과 따로 낀 흰 소매, 은빛 허리띠, 비스듬한 흰 치마, 흰 부츠. 손에 은색 마이크
+- 시그니처 포즈 (히어로 포즈1 & 모션 03): 마이크에 대고 말하며 오른쪽을 가리킨다 + 말풍선 "내 말 좀 들어 보이소!"
+- 4x 확대 디테일: 땋은 머리의 흰 꽃, 은빛 허리띠와 비스듬한 밑단
 - 표정 4종: IDLE / 속사포 / 시치미 / 깔깔
 ```
 
@@ -859,10 +847,10 @@ CHARACTER: <외형과 의상>. Identical character, hair and outfit in every spr
 
 ```text
 - 번호 / 이름: NO.69 LIV (리브 - RESCENE 리센느 • STAGE DRESS / 무대 의상)
-- 외형 / 헤어: 정수리의 큰 똥머리, 성긴 앞머리와 긴 옆머리
-- 의상 / 소품: 목에 하늘색 리본을 맨 둥근 깃, 어깨를 덮는 짧은 흰 망토, 긴 흰 소매, 은색 허리띠, 밑단에 줄 하나가 들어간 주름치마. 흰 부츠. 손에 은색 마이크
-- 시그니처 포즈 (히어로 포즈1 & 모션 03): 넓게 버티고 서서 손바닥을 앞으로 민다 + 말풍선 "뚝딱, 다 됐어!"
-- 4x 확대 디테일: 망토와 하늘색 리본, 은색 허리띠와 주름
+- 외형 / 헤어: 높이 묶은 검은 긴 머리와 앞머리. 옆에 은색 머리핀 둘
+- 의상 / 소품: 어깨를 드러낸 흰 튤 윗옷과 따로 낀 흰 소매, 비스듬한 흰 치마, 흰 무대 부츠. 손에 은색 마이크
+- 시그니처 포즈 (히어로 포즈1 & 모션 03): 한 손을 배에 대고 다른 팔을 오른쪽으로 내민다 + 말풍선 "함께해요, 리마인!"
+- 4x 확대 디테일: 어깨를 드러낸 튤 윗옷, 비스듬한 치마와 부츠
 - 표정 4종: IDLE / 집중 / 씩 웃음 / 신남
 ```
 
@@ -870,16 +858,16 @@ CHARACTER: <외형과 의상>. Identical character, hair and outfit in every spr
 
 ```text
 - 번호 / 이름: NO.70 MAY (메이 - RESCENE 리센느 • STAGE DRESS / 무대 의상)
-- 외형 / 헤어: 끝이 바깥으로 말린 꿀빛 단발과 앞머리. 옆에 민트색 리본 핀
-- 의상 / 소품: 작은 둥근 깃과 꽃잎 소매, 허리에 민트색 리본, 꽃잎 세 겹으로 부푼 종 모양 치마. 흰 양말과 둥근 구두. 손에 은색 마이크
-- 시그니처 포즈 (히어로 포즈1 & 모션 03): 한 걸음 내디디며 손을 활짝 펴 응원한다 + 말풍선 "한 스푼 더!"
-- 4x 확대 디테일: 치마의 꽃잎 겹, 민트색 허리 리본과 깃
+- 외형 / 헤어: 금빛 단발과 앞머리. 옆에 별 모양 금빛 머리핀
+- 의상 / 소품: 한쪽 어깨에 걸친 흰 튤 윗옷과 따로 낀 흰 소매, 층층이 겹친 흰 치마, 흰 부츠. 손에 은색 마이크
+- 시그니처 포즈 (히어로 포즈1 & 모션 03): 두 손으로 마이크를 쥐고 웃는다 + 말풍선 "리마인, 사랑해요!"
+- 4x 확대 디테일: 단발과 흰 튤, 층진 흰 치마와 부츠
 - 표정 4종: IDLE / 응원 / 윙크 / 행복
 ```
 
 ## 멤버 의상 (NO.62~64)
 
-무대 의상과 같은 한 줄 그림으로 뽑는다. 위의 글을 그대로 쓴다. 대기(IDLE) 칸은 반드시 몸과 얼굴이 오른쪽을 보게 한다. 정면을 보면 전투에서 혼자만 객석을 보게 된다.
+무대 의상과 같이 멤버 시트를 첨부해 도면 틀째 뽑은 시트다.
 
 ### NO.62 원이 · 거제 갸루
 
@@ -896,10 +884,10 @@ CHARACTER: <외형과 의상>. Identical character, hair and outfit in every spr
 
 ```text
 - 번호 / 이름: NO.63 MINAMI (미나미 - RESCENE 리센느 • BASIC / 기본)
-- 외형 / 헤어: 살짝 물결치는 긴 밤색 머리와 부드러운 앞머리, 호박색 눈. 모자 없음
-- 의상 / 소품: 둥근 깃의 흰 반소매 블라우스와 작은 빨간 리본, 밑단에 흰 줄이 있는 무릎 길이 파란 주름치마, 흰 발목 양말과 갈색 로퍼. 손에 분홍 폴더폰
-- 시그니처 포즈 (히어로 포즈1 & 모션 03): 오른쪽으로 몸을 기울여 입가에 손을 대고 외친다 + 말풍선 "오이데 오이데~!"
-- 4x 확대 디테일: 빨간 리본, 치마 밑단
+- 외형 / 헤어: 물결치는 긴 꿀빛 갈색 머리와 부드러운 앞머리, 호박색 눈. 모자 없음
+- 의상 / 소품: 짙은 갈색 트렌치코트와 흰 티, 남색 주름치마, 흰 양말과 갈색 로퍼. 손에 분홍 폴더폰
+- 시그니처 포즈 (히어로 포즈1 & 모션 03): 윙크하며 브이를 하고 폴더폰을 든다 + 말풍선 "오이데 오이데~!"
+- 4x 확대 디테일: 트렌치코트와 깃, 분홍 폴더폰
 - 표정 4종: IDLE / 외침 / 윙크 / 깔깔
 ```
 
@@ -908,9 +896,9 @@ CHARACTER: <외형과 의상>. Identical character, hair and outfit in every spr
 ```text
 - 번호 / 이름: NO.64 ZENA (제나 - RESCENE 리센느 • BASIC / 기본)
 - 외형 / 헤어: 가르마를 타고 이마를 드러낸 짙은 갈색 긴 머리, 정수리를 두른 땋은 머리
-- 의상 / 소품: 초록과 크림색 줄무늬 긴소매 럭비 셔츠, 밤색 일자바지, 흰 운동화. 손에 은색 마이크
-- 시그니처 포즈 (히어로 포즈1 & 모션 03): 오른쪽을 가리키며 마이크에 대고 속사포로 말한다 + 말풍선 "내 말 좀 들어 보이소!"
-- 4x 확대 디테일: 땋은 머리, 줄무늬 깃
+- 의상 / 소품: 크림색 줄무늬 스웨터와 흰 셔츠 깃, 짙은 바지, 흰 운동화. 손에 은색 마이크
+- 시그니처 포즈 (히어로 포즈1 & 모션 03): 왼쪽을 가리키며 마이크에 대고 속사포로 말한다 + 말풍선 "내 말 좀 들어 보이소!"
+- 4x 확대 디테일: 줄무늬 스웨터와 흰 깃, 땋은 머리
 - 표정 4종: IDLE / 속사포 / 시치미 / 깔깔
 ```
 
@@ -1071,12 +1059,12 @@ CHARACTER: <외형과 의상>. Identical character, hair and outfit in every spr
 ### NO.83 리마인 응원단 (응원군)
 
 ```text
-- 번호 / 이름: NO.83 FAN CREW (리마인 응원단 - HELPERS • 응원군)
-- 외형 / 실루엣: 어깨를 맞댄 팬 셋. 안경과 민트색 후드, 단발과 분홍 후드, 노란 모자와 주황 점퍼
-- 의상 / 소품: 흰 손잡이에 분홍빛 관이 달린 평범한 응원봉. 공식 응원봉을 닮지 않게 한다
-- 모션: 서기 / 왼쪽으로 흔들기 / 오른쪽으로 흔들기
-- 4x 확대 디테일: 응원봉, 머리 리본
-- 표정 4종: 행복 / 환호 / 울먹 / 신남
+- 번호 / 이름: NO.83 REMINE (리마인 - RESCENE FANDOM • CHEERING FANS / 응원단)
+- 외형 / 실루엣: 팬 셋. 안경을 쓴 짧은 검은 머리, 남색 모자와 묶은 머리, 양 갈래 똥머리
+- 의상 / 소품: RESCENE 남색 후드와 청바지, 남색 야구 점퍼와 회색 치마, 크림색 후드와 남색 치마. 둥근 응원봉, 리센느 수건, REMINE·RESCENE 현수막
+- 모션: 서기 / 뛰며 환호 / 외치기와 손뼉
+- 4x 확대 디테일: 응원봉, 응원 수건
+- 표정 4종: 신남 / 외침 / 울먹 / 행복
 ```
 
 ## 게임에 넣을 때

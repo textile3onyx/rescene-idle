@@ -39,7 +39,7 @@ GUEST = {
     'uncles': (80, 92, ('idle', 'run', 'bump')), 'mom': (81, 60, ('idle', 'run', 'cheer')),
     'fans': (83, 58, ('idle', 'cheer', 'sway')), 'byeol': (82, 30, ('idle', 'run', 'gather', 'bark')),
 }
-SHORT = {'minami': 60, 'liv:stage': 67}   # 시트의 미나미는 모자까지 잰 키고, 무대 의상의 리브는 똥머리가 더 커서 따로 적는다
+SHORT = {'minami': 60, 'minami:stage': 60, 'liv:stage': 62}   # 멤버 시트의 미나미는 모자까지, 리브는 똥머리까지 잰 키다
 BIG = 1.66   # X-1…X-9의 우두머리로 나올 때의 배율
 WIDE = 68    # 작은 방해꾼의 폭 제한
 # 몸이 그림의 가운데가 아닌 자세: 발밑 가운데의 자리(폭에 대한 비율)

@@ -367,7 +367,7 @@ export const GUESTS: Readonly<Record<string, { name: string; face: string; color
   seonmin: { name: '선민 삼촌', face: 'seonmin', color: '#ff9a3c' },
   yeongwoo: { name: '영우 삼촌', face: 'yeongwoo', color: '#4fb06a' },
   mom: { name: '원이 어머니', face: 'mom', color: '#f08a7a' },
-  remine: { name: '리마인', face: 'stage:1', color: '#ff8ac8' },
+  remine: { name: '리마인', face: 'remine', color: '#ff8ac8' },
   byeol: { name: '별이', face: 'byeol', color: '#ffd24c' },
   boxer: { name: '복서님', face: 'boxer', color: '#e0643c' },   // 번외 이야기의 식당 서버
 };

@@ -33,27 +33,22 @@ def face(o):
     return int(np.median(xs)),int(np.percentile(ys,99)),int(np.percentile(ys,1)),xs.max()-xs.min()
 def trim(o):
     ys,xs=np.where(o[...,3]>40); return o[ys.min():ys.max()+1,xs.min():xs.max()+1]
-def woni_turned():
-    """나아가는 쪽을 보는 대기 자세. 시트의 대기 그림은 정면이라 혼자만 객석을 본다.
-    달리기 그림의 윗몸에, 옆으로 돌아선 다리(m1_legs)를 잇는다."""
-    o=rd('m1_run'); H,W=o.shape[:2]; X=np.arange(W)
-    hem=np.interp(X,[0,39,40,45,49,58,72,80,87,91,92,W],[101,101,104,112,117,121,122.5,121.5,118.5,115,101,101])   # 치맛단
-    o[...,3][np.arange(H)[:,None]>hem[None]]=0
-    legs=rd('m1_legs'); C=Image.new('RGBA',(W,150)); C.alpha_composite(Image.fromarray(legs),(50,123)); C.alpha_composite(Image.fromarray(o))
+# 원이의 기본과 거제 대기 그림: 달리기 그림에서 치맛단 위만 남기는 선(x, y)과, 그 아래 이을 선 다리(그림, x0, x1, y0, 놓을 자리)
+SKIRT=([0,39,40,45,49,58,72,80,87,91,92,130],[101,101,104,112,117,121,122.5,121.5,118.5,115,101,101])
+STAND={'m1':(SKIRT,('m1_legs',0,33,0,(50,123))),'c62':(SKIRT,('c62_idle',29,68,129,(53,119)))}
+def woni_turned(src):
+    """나아가는 쪽을 보는 대기 자세. 시트의 대기 그림은 정면이라 혼자만 객석을 본다."""
+    (X,Y),(n,x0,x1,y0,at)=STAND[src]; o=rd(f'{src}_run'); H,W=o.shape[:2]
+    o[...,3][np.arange(H)[:,None]>np.interp(np.arange(W),X,Y)[None]]=0
+    C=Image.new('RGBA',(W,160)); C.alpha_composite(Image.fromarray(rd(n)[y0:,x0:x1].copy()),at); C.alpha_composite(Image.fromarray(o))
     return trim(np.asarray(C).copy())
-# 모습마다의 밑그림. m은 멤버 시트, c는 의상 그림(NO.62~64), d는 무대 의상 그림(NO.66~70)
+# 모습마다의 밑그림. m은 멤버 시트, c는 의상 시트(NO.62~64), d는 무대 의상 시트(NO.66~70)
 SOURCE={'woni':{'woni':'m1','woni:geoje':'c62','woni:stage':'d1'},
 'minami':{'minami':'c63','minami:geoje':'m2','minami:stage':'d2'},   # 멤버 시트의 갸루 차림이 거제 의상이다
 'zena':{'zena':'c64','zena:silla':'m3','zena:stage':'d3'},
 'liv':{'liv':'m4','liv:stage':'d4'},'may':{'may':'m5','may:stage':'d5'}}
-# 새로 그린 의상은 멤버 시트보다 몸이 길게 나왔다. 턱 아래만 세로로 줄여 머리 비율을 멤버 시트에 맞춘다: (턱 높이의 비율, 몸 길이 배율)
-SHORTEN={'c62':(.45,.82),'d1':(.45,.82),'c64':(.44,.82),'d3':(.43,.8),'d4':(.5,.84)}
-def proportion(src,o):
-    if src not in SHORTEN: return o
-    chin,k=SHORTEN[src]; y=round(len(o)*chin); low=Image.fromarray(o[y:]).convert('RGBa'); low=low.resize((low.width,round(low.height*k)),Image.BOX).convert('RGBA')
-    return np.concatenate([o[:y],np.asarray(low)])
 def all_looks(who):
     """멤버 한 명의 모든 모습. 열쇠는 `멤버 또는 의상 id|동작`"""
-    out={f'{look}|{p}':proportion(src,rd(f'{src}_{p}')) for look,src in SOURCE[who].items() for p in ('front','idle','run','act','cheer') if (CUT/f'{src}_{p}.png').exists()}
-    if who=='woni': out['woni|idle']=woni_turned()
+    out={f'{look}|{p}':rd(f'{src}_{p}') for look,src in SOURCE[who].items() for p in ('front','idle','run','act','cheer') if (CUT/f'{src}_{p}.png').exists()}
+    if who=='woni': out|={f'{look}|idle':woni_turned(src) for look,src in SOURCE[who].items() if src in STAND}
     return out

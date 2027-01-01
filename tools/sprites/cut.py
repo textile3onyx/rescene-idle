@@ -2,7 +2,8 @@
 
 쓰는 법: python3 tools/sprites/cut.py <멤버 시트 폴더> <방해꾼·인물 시트 폴더>
   멤버 시트: 1.jpg 원이 · 2.jpg 미나미 · 3.jpg 제나 · 4.jpg 리브 · 5.jpg 메이 (2000x1125)
-  나머지 시트: 13.png … 61.png, 일본편·백제 자객·응원군 71.png … 83.png (1536x864), 멤버 의상 62·63·64·66 … 70.png와 77.png (1376x768, 글자 없는 한 줄 그림). 번호는 art/sheets/prompts.md의 NO.와 같다
+  나머지 시트: 번호는 art/sheets/prompts.md의 NO.와 같다. 멤버 의상과 안무 선생님·리마인은 멤버 시트와 같은 도면 틀(1344x756), 77.png는 글자 없는 한 줄 그림(1376x768), 그 밖은 1536x864다
+  뒤에 번호를 적으면 그 시트만 다시 오린다: cut.py <폴더> <폴더> 66 69
 시트 원본은 크고 다른 글자와 장식이 섞여 있어 저장소에 넣지 않는다.
 도면의 남색 바탕과 격자선을 바깥에서부터 채워 지우고, 남은 덩어리 가운데 몸을 고른다.
 """
@@ -80,10 +81,6 @@ def members(no):
         d[k]=o
     return f'm{no}',d
 BG=lambda r,g,b:(r<38)&(g>44)&(b>84)&(b-r>58)&(g-r>26)&(b<155)&(g>b*.5)   # 팔과 몸 사이에 갇힌 도면 바탕
-# 의상 시트(1376x768): 글자도 격자도 없는 바탕에 정면·대기·달리기·기술·환호가 한 줄로 서 있다.
-# 62 원이 거제 갸루 · 63 미나미 기본(초록 바탕) · 64 제나 기본 · 66 원이 … 70 메이 무대 의상
-ROW={62:'c62',63:'c63',64:'c64',66:'d1',67:'d2',68:'d3',69:'d4',70:'d5'}
-POSES=('front','idle','run','act','cheer')
 def plain(a,tol=26):
     """단색 바탕을 지운다. 팔과 머리카락 사이에 갇힌 바탕도 함께 지운다."""
     h,w,_=a.shape; edge=np.concatenate([a[:60].reshape(-1,3),a[-60:].reshape(-1,3)]); bg=np.median(edge,0)
@@ -97,10 +94,20 @@ def bodies(no,count):
     for i in big:
         y,x=ob[i-1]; out.append(np.dstack([a[y,x],(lab[y,x]==i)*255.]).astype(np.uint8))
     return out
-def row(no):
-    d=dict(zip(POSES,bodies(no,5)))
-    if no==63: d['front']=d['idle']   # 정면 그림은 휴대폰이 턱을 가린다
-    return ROW[no],d
+# 멤버 시트와 같은 도면 틀로 받은 시트(16:9). 기술 동작은 아래 모션 칸보다 크게 그려진 가운데 포즈에서 오린다
+BLUE={62:'c62',63:'c63',64:'c64',66:'d1',67:'d2',68:'d3',69:'d4',70:'d5',12:'12'}
+CELL=dict(front=(150,195,395,512),idle=(520,895,690,1068),run=(725,895,930,1068),act3=(955,895,1142,1068),cheer=(1235,895,1410,1068))
+def blue(no):
+    a=np.asarray(Image.open(Path(sys.argv[2])/f'{no}.png').convert('RGB').resize((2000,1125),Image.LANCZOS)).astype(np.float32); p=split(a,30)
+    fg=p[0].copy(); fg[560:636,912:1056]&=no!=62; p=(fg,)+p[1:]   # 머리의 꽃에 말풍선이 붙어 있다
+    f=fg.copy(); f[:560]=0; f[792:]=0; f[:,1600:]=0; lab,n=nd.label(nd.binary_opening(f,iterations=2)); ob=nd.find_objects(lab); sz=nd.sum(f,lab,np.arange(n+1))
+    # 가운데 줄의 포즈 두 칸: 색표와 말풍선은 낮고, 몸만 키가 크다
+    L=sorted((o[1].start,o[0].start,o[1].stop,o[0].stop) for i,o in enumerate(ob) if o[0].stop-o[0].start>170 and o[1].stop-o[1].start<230 and o[1].start>620 and sz[i+1]>6000)
+    x0,y0,x1,y1=L[0]; box={**CELL,**({'front':(150,195,425,512)} if no in (63,67) else {}),'act':(x0-4,y0-4,x1+4,y1+4)}
+    d={k:drop(figure(a,p,bx,holes=True,shadow=k!='front'),BG,size=6) for k,bx in box.items()}
+    small=d.pop('act3'); big=Image.fromarray(d['act']).convert('RGBa'); k=len(small)/len(d['act'])
+    d['act']=np.asarray(big.resize((round(big.width*k),len(small)),Image.BOX).convert('RGBA'))
+    return BLUE[no],{'face':d['front']} if no<60 else d
 PAIR={77:('77','84')}   # 한 장에 두 사람: 복서님(식당 서버 차림)과 문구점 사장님
 def pair(no): return 'pair',dict(zip(PAIR[no],bodies(no,2)))
 KEEP={27,30,31,36,42,44,48,52,56,57,71,74,78}   # 몸에 남색이 들어 있어 얼룩 지우기를 아래쪽만 하는 것
@@ -153,16 +160,37 @@ def person(no):
 # 응원군과 별이: 온몸을 쓴다. 차는 두 삼촌이 탄 채로 오린다
 GUEST={80:dict(idle=(488,592,678,730),run=(690,580,886,722),bump=(900,592,1078,730),seonmin=(640,146,806,382),yeongwoo=(862,150,1002,382)),
 81:dict(front=(80,140,214,350),idle=(482,616,566,770),run=(618,616,706,770),cheer=(896,614,1002,768)),
-82:dict(idle=(460,642,562,748),run=(600,646,724,748),gather=(766,648,874,748),bark=(918,646,1012,748),front=(76,168,220,322)),
-83:dict(idle=(380,602,560,730),cheer=(586,602,786,730),sway=(796,602,992,730))}
+82:dict(idle=(460,642,562,748),run=(600,646,724,748),gather=(766,648,874,748),bark=(918,646,1012,748),front=(76,168,220,322))}
+# 리마인 시트(도면 틀, 1344x756 기준 자리): 세 사람이 따로 서 있어 한 무리로 세운다. 배율은 가운데 줄의 키에 맞춘다
+FANS=dict(idle=((.7,(98,138,250,346)),(.7,(584,138,752,346)),(.7,(1082,142,1228,346))),
+cheer=((1,(400,386,520,528)),(1,(616,388,740,531)),(1,(862,388,970,532))),
+sway=((.7,(98,138,250,346)),(1.35,(672,606,760,717)),(1.35,(850,606,922,717))))
+DENIM=((160,298,214,344),(438,492,482,524),(703,684,740,702))   # 바탕과 빛깔이 비슷한 청바지와 치마
+def fans():
+    a=np.asarray(Image.open(Path(sys.argv[2])/'83.png').convert('RGB').resize((2000,1125),Image.LANCZOS)).astype(np.float32); p=split(a,30); u=2000/1344; out={}; fg=p[0].copy(); keep=np.zeros_like(fg)
+    for bx in DENIM:
+        x0,y0,x1,y1=(round(v*u) for v in bx); m=nd.binary_fill_holes(nd.binary_closing(np.pad(fg[y0:y1,x0:x1],4),iterations=2))[4:-4,4:-4]
+        if bx[0]==438: m|=nd.binary_fill_holes(nd.binary_opening(np.sqrt(((a[y0:y1,x0:x1]-np.array([27,74,114]))**2).sum(-1))>24))   # 뛰는 다리는 윤곽이 끊겨 있다
+        fg[y0:y1,x0:x1]|=m; keep[y0:y1,x0:x1]=m
+    p=(fg,p[1]&~keep)+p[2:]
+    for k,row in FANS.items():
+        who=[]
+        for z,bx in row:
+            o=drop(figure(a,p,tuple(round(v*u) for v in bx),holes=True,shadow=z!=.7),BG,size=6); q=Image.fromarray(o).convert('RGBa'); who.append(q.resize((round(q.width*z),round(q.height*z)),Image.BOX).convert('RGBA'))
+        if k=='idle': out['face']=np.asarray(who[2])
+        C=Image.new('RGBA',(620,320)); at=(110,246,374)
+        for i in (0,2,1): q=who[i]; C.alpha_composite(q,(at[i]-q.width//2,312-q.height-(10 if k=='cheer' and i==0 else 0)))
+        c=np.asarray(C); ys,xs=np.where(c[...,3]>40); out[k]=c[ys.min():312,xs.min():xs.max()+1].copy()
+    return 'g83',out
 def guest(no):
     a=load(no); p=split(a,30); car=lambda k:no==80 and k in ('idle','run','bump')   # 차창 너머는 바탕색 그대로 유리로 쓴다
     return f'g{no}',{k:figure(a,p,bx,holes=False,shadow=True) if car(k) else drop(figure(a,p,bx,holes=False,shadow=False),BG,size=6) for k,bx in GUEST[no].items()}
-def run(x): return members(-x) if x<0 else row(x) if x in ROW else pair(x) if x in PAIR else guest(x) if x in GUEST else person(x) if x in PEOPLE else mob(x)
+def run(x): return members(-x) if x<0 else blue(x) if x in BLUE else pair(x) if x in PAIR else guest(x) if x in GUEST else fans() if x==83 else person(x) if x in PEOPLE else mob(x)
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     with Pool() as pool:
-        for name, poses in pool.imap(run, [-1, -2, -3, -4, -5, *ROW, *PAIR, *MOBS, *PEOPLE, *GUEST]):
+        every = [-1, -2, -3, -4, -5, *BLUE, *PAIR, *MOBS, *PEOPLE, *GUEST, 83]
+        for name, poses in pool.imap(run, [int(x) for x in sys.argv[3:]] or every):
             for pose, o in poses.items():
                 if name == 'pair': name_, pose_ = pose, 'face'
                 else: name_, pose_ = name, pose

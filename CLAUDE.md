@@ -34,7 +34,9 @@
 - `npm run preview`: 빌드 결과 확인
 - `npm run sim -- [반복] [끝 스테이지]`: 진행 속도 시뮬레이션(`tools/sim.ts`). 곡선이나 수입을 바꾸면 다시 잰다.
 
-배포 설정은 아직 없다. GitHub Pages에 올리려면 Pages 워크플로를 더하고 저장소 Settings → Pages → Source를 **GitHub Actions**로 지정한다. `vite.config.ts`의 `base`는 `'./'`를 유지한다.
+## 배포
+
+`main`에 푸시하면 `.github/workflows/deploy.yml`이 빌드해 GitHub Pages(`https://textile3onyx.github.io/rescene-idle/`)에 올린다. 다른 브랜치는 배포하지 않는다. 저장소 Settings → Pages의 Source가 GitHub Actions여야 하고, 켜기 전의 푸시는 건너뛴다. 하위 경로에서 열리므로 파일 주소는 상대 경로(`base: './'`, `import.meta.env.BASE_URL`)로 쓴다.
 
 ## 기술 스택
 

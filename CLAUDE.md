@@ -40,8 +40,6 @@
 
 `main`에 푸시하면 `.github/workflows/deploy.yml`이 빌드해 GitHub Pages(`https://textile3onyx.github.io/rescene-idle/`)에 올린다. 다른 브랜치는 배포하지 않는다. 저장소 Settings → Pages의 Source가 GitHub Actions여야 하고, 켜기 전의 푸시는 건너뛴다. 하위 경로에서 열리므로 파일 주소는 상대 경로(`base: './'`, `import.meta.env.BASE_URL`)로 쓴다.
 
-열두 가지를 고치기 전 버전(`d1d46a2`, 브랜치 `backup/before-gemini-fixes`)도 `/rescene-idle/before/`에 함께 올린다. 커밋을 못박아 두었으므로 `main`을 고쳐도 바뀌지 않는다. 두 주소는 저장 칸(`rescene-idle-save`)을 같이 쓰므로 진행이 이어진다. 그래서 저장 형식을 바꿀 때는 옛 버전이 새 저장본을 잘못 읽지 않도록 이 단계를 빼거나 저장 칸을 나눈다.
-
 ## 기술 스택
 
 Vite, React 19, TypeScript strict(`noUncheckedIndexedAccess` 포함), Tailwind CSS 4, Zustand persist, lucide-react. 멤버와 인물(`heroes`), 방해꾼(`foes`), 참격 이펙트(`smear_vfx`)는 스프라이트 시트 세 장에서 나오고, 배경과 아이콘은 코드의 매트릭스 도트다. 글꼴은 셋이다. 본문과 UI는 Pretendard(jsDelivr), 제목과 대사는 Noto Serif KR(Google Fonts)이고 둘 다 `index.html`의 `<link>`로 CDN에서 받는다. 제목 속 숫자와 로마자는 같은 CDN의 Pretendard 조각 세 개를 `Pretendard Figures`로 묶어 쓴다(`index.css`). 전투와 등장 장면의 글자만 저장소에 든 `src/assets/fonts/Galmuri11-Bold.woff2`(SIL OFL 1.1, 허가문은 같은 폴더)다.
